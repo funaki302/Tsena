@@ -13,7 +13,7 @@ if (empty($ariane)) {
 ?>
 <nav class="ariane" aria-label="Fil d'Ariane">
 	<?php foreach ($ariane as $i => [$libelle, $lien]): ?>
-		<?php if ($i > 0): ?><span aria-hidden="true">/</span><?php endif; ?>
+		<?php if ($i > 0): ?><span aria-hidden="true">›</span><?php endif; ?>
 		<?php if ($i === array_key_last($ariane)): ?><span aria-current="page"><?= e($libelle) ?></span>
 		<?php elseif ($lien !== null): ?><a href="<?= e($lien) ?>"><?= e($libelle) ?></a>
 		<?php else: ?><span><?= e($libelle) ?></span><?php endif; ?>

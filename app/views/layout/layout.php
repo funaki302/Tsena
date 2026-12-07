@@ -32,5 +32,6 @@ $vueFlash = __DIR__ . '/flash.php';
 	</main>
 
 	<?php include __DIR__ . '/pied.php'; ?>
+	<script src="/js/app.js" nonce="<?= e(\Flight::get('csp_nonce')) ?>"></script>
 </body>
 </html>

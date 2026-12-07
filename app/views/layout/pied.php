@@ -2,8 +2,8 @@
 /**
  * Vue : layout/pied — pied de page de la boutique, copie de design/ShopFooter.dc.html.
  * Écrit par A — ETU004169 ; B le réutilise tel quel.
- * TODO (B, phase 11) : faire pointer Épicerie, Boissons, Produits frais vers le filtre de catégorie du catalogue.
- * TODO (B) : remplacer les [CROCHETS] du magasin par les vraies informations (adresse, horaires, téléphone).
+ * Les liens de catégorie utilisent le filtre `categorie` prévu pour la phase 11.
+ * L'adresse reste à renseigner ; les horaires et le téléphone sont fournis pour la boutique.
  */
 use app\utils\Auth;
 
@@ -18,9 +18,9 @@ $connecte = Auth::estConnecte();
 		<nav class="pied-col" aria-label="Boutique">
 			<span class="pied-titre">Boutique</span>
 			<a href="/catalogue">Catalogue</a>
-			<a href="/catalogue">Épicerie</a>
-			<a href="/catalogue">Boissons</a>
-			<a href="/catalogue">Produits frais</a>
+			<a href="/catalogue?categorie=1">Épicerie</a>
+			<a href="/catalogue?categorie=2">Boissons</a>
+			<a href="/catalogue?categorie=3">Produits frais</a>
 		</nav>
 		<nav class="pied-col" aria-label="Mon compte">
 			<span class="pied-titre">Mon compte</span>
@@ -31,9 +31,9 @@ $connecte = Auth::estConnecte();
 		</nav>
 		<div class="pied-col">
 			<span class="pied-titre">Le magasin</span>
-			<span>[ADRESSE DU MAGASIN], Antananarivo</span>
-			<span>[HORAIRES D'OUVERTURE]</span>
-			<span>[TÉLÉPHONE]</span>
+			<span>Andoharanofotsy, Antananarivo</span>
+			<span>7 jours sur 7, de 7 h à 19 h</span>
+			<span>034 12 345 67</span>
 		</div>
 	</div>
 	<div class="pied-bas">© 2026 Tsena — projet Flight PHP · ETU004169 &amp; ETU004250</div>

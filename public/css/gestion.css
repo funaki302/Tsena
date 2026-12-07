@@ -110,6 +110,7 @@ fieldset.filtre legend { margin-bottom: 6px; }
 .pagination { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pagination a { min-width: 40px; min-height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid #D9D9D9; color: #111; text-decoration: none; box-sizing: border-box; }
 .pagination a[aria-current="page"] { background: #111; border-color: #111; color: #fff; }
+.pagination-ellipsis { min-width: 24px; text-align: center; }
 
 /* Fiche */
 .fiche-identite { display: flex; align-items: center; gap: 18px; }

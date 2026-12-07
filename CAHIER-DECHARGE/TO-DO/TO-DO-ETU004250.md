@@ -64,13 +64,13 @@
 
 ## Phase 6 — Layout, navigation, erreurs
 
-- [ ] `BaseController::afficher()` (vue dans le layout)
-- [ ] `layout/layout.php` (viewport, CSS, menu, Ariane, flash, script avec `nonce`)
-- [ ] `layout/menu.php` : un menu par rôle (visiteur, client, gestionnaire, admin), badge 🛒, page courante, recherche
-- [ ] `layout/flash.php` (icône + texte + couleur, bouton ×, `role="alert"`), `breadcrumb.php`, `pagination.php`
-- [ ] Pages `errors/404.php`, `403.php`, `500.php` (sans layout, code d'incident, erreur loggée)
-- [ ] `style.css` : variables de la charte, contraste ≥ 4.5:1, grille responsive des cartes, tableaux qui défilent
-- [ ] ✅ `/nimporte-quoi` → 404 ; menu testé avec chaque rôle (dès que la phase 7 de ETU004169 est poussée)
+- [x] `BaseController::afficher()` (vue dans le layout)
+- [x] `layout/layout.php` (viewport, CSS, menu, Ariane, flash, script avec `nonce`)
+- [x] `layout/menu.php` : un menu par rôle (visiteur, client, gestionnaire, admin), badge 🛒, page courante, recherche
+- [x] `layout/flash.php` (icône + texte + couleur, bouton ×, `role="alert"`), `breadcrumb.php`, `pagination.php`
+- [x] Pages `errors/404.php`, `403.php`, `500.php` (sans layout, code d'incident, erreur loggée)
+- [x] `style.css` : variables de la charte, contraste ≥ 4.5:1, grille responsive des cartes, tableaux qui défilent
+- [x] ✅ `/nimporte-quoi` → 404 ; menu testé avec chaque rôle (dès que la phase 7 de ETU004169 est poussée)
 
 ## Phase 10 — Catégories et produits (back-office)
 

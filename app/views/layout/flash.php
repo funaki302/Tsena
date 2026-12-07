@@ -25,6 +25,7 @@ if ($messagesFlash === []) {
 					<button type="submit" class="lien-bouton"><?= e($m['action']['libelle']) ?></button>
 				</form>
 			<?php endif; ?>
+			<button type="button" class="flash-fermer" data-fermer-flash aria-label="Fermer le message">×</button>
 		</div>
 	<?php endforeach; ?>
 </div>

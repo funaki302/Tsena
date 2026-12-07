@@ -15,7 +15,10 @@
 @font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/poppins-latin-600-normal.woff2") format("woff2"); }
 
 :root {
-	--rouge: #C93A3A; --rouge-fonce: #A82E2E; --texte: #111111; --texte-doux: #444444; --gris: #8C8C8C;
+	--couleur-primaire: #C93A3A; --couleur-primaire-foncee: #A82E2E;
+	--rouge: var(--couleur-primaire); --rouge-fonce: var(--couleur-primaire-foncee);
+	--espace-1: 4px; --espace-2: 8px; --espace-3: 12px; --espace-4: 16px; --espace-6: 24px;
+	--texte: #111111; --texte-doux: #444444; --gris: #8C8C8C;
 	--bord: #D9D9D9; --vert-clair: #E9F0EE; --vert: #3D5E56;
 	--titre: "Inter", system-ui, sans-serif; --corps: "Poppins", system-ui, sans-serif;
 }
@@ -44,6 +47,8 @@ svg { flex: none; }
 .flash-info   { background: #E6F0FF; color: #173E80; align-items: flex-start; padding: 14px 16px; }
 .flash-action { margin: 0 0 0 auto; }
 .flash-action .lien-bouton { min-height: 24px; font-weight: 600; color: inherit; }
+.flash-fermer { width: 44px; min-width: 44px; height: 44px; border: 0; border-radius: 4px; background: transparent; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+.flash-fermer:hover { background: rgb(0 0 0 / 8%); }
 
 /* ── En-tête de la boutique — design/ShopHeader.dc.html ─────────────────────────────────── */
 .boutique-entete { width: 100%; background: #FFFFFF; border-bottom: 1px solid #E5E5E5; color: #111; }
@@ -68,6 +73,7 @@ svg { flex: none; }
 .pastille-point { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 4px; background: var(--rouge); }
 .entete-personne { display: flex; align-items: center; gap: 8px; padding: 0 8px; min-height: 44px; color: #111; text-decoration: none; font-size: 14px; }
 .entete-personne:hover { color: #111; }
+.entete-personne[aria-current="page"] { border-radius: 4px; background: #FBECEC; color: var(--rouge-fonce); }
 .avatar { width: 32px; height: 32px; border-radius: 16px; background: var(--rouge); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex: none; }
 .entete-deconnexion { margin: 0; }
 .entete-deconnexion button { min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: #444; font-size: 13px; cursor: pointer; text-decoration: underline; }
@@ -75,6 +81,14 @@ svg { flex: none; }
 .lien-connexion:hover { color: #111; }
 .bouton-inscription { min-height: 44px; display: flex; align-items: center; padding: 0 20px; border-radius: 4px; background: var(--rouge); color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 500; }
 .bouton-inscription:hover { background: var(--rouge-fonce); color: #FFFFFF; }
+.icone-lien[aria-current="page"] { border-radius: 4px; background: #FBECEC; color: var(--rouge-fonce); }
+.lien-connexion[aria-current="page"], .bouton-inscription[aria-current="page"] { outline: 2px solid var(--rouge-fonce); outline-offset: 2px; }
+
+/* Grille partagée pour les cartes de produits de la boutique. */
+.grille-produits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.erreur-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--espace-2); }
+.erreur-autonome { max-width: 680px; margin: 10vh auto; padding: 32px 24px; }
+.erreur-autonome h1 { font-size: 30px; }
 
 /* Contenu de la boutique (pages sans maquette plein écran : profil, notifications, 403…) */
 .boutique-page { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px; }
@@ -158,6 +172,7 @@ svg { flex: none; }
 /* ── Petits écrans ──────────────────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
 	.gestion-main { padding: 24px 20px 48px; }
+	.grille-produits { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
 	.compte { padding: 24px 0 64px; }
@@ -165,5 +180,6 @@ svg { flex: none; }
 	.compte-panneau { max-width: none; }
 	.deux-colonnes { grid-template-columns: 1fr; }
 	.nav-principale { gap: 20px; }
+	.grille-produits { grid-template-columns: 1fr; }
 }
 .fond-gestion { background: #F7F7F7; }

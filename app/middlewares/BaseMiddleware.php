@@ -36,7 +36,17 @@ abstract class BaseMiddleware
     {
         // Dans la mise en page de la gestion pour le personnel, de la boutique sinon (MiseEnPage::choisir()).
         $retour = Auth::estGestionnaire() ? ['/gestion', 'Retour au tableau de bord'] : ['/', "Retour à l'accueil"];
-        $html   = MiseEnPage::pageSimple('Accès refusé', $message, [], $retour[0], $retour[1]);
+        $contenu = $this->app->view()->fetch('errors/403', [
+            'message'      => $message,
+            'ariane'       => [['Accueil', '/'], ['Accès refusé', null]],
+            'lienRetour'   => $retour[0],
+            'libelleRetour'=> $retour[1],
+        ]);
+        $html = $this->app->view()->fetch(MiseEnPage::choisir(), [
+            'titre'      => 'Accès refusé',
+            'contenu'    => $contenu,
+            'pleinePage' => false,
+        ]);
         $this->app->halt(403, $html);
     }
 }

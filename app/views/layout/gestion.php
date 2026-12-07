@@ -29,5 +29,6 @@
 			<?= $contenu ?? '' ?>
 		</main>
 	</div>
+	<script src="/js/app.js" nonce="<?= e(\Flight::get('csp_nonce')) ?>"></script>
 </body>
 </html>

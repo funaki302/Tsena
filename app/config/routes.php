@@ -20,6 +20,53 @@ use flight\net\Router;
  * @var Engine $app
  */
 
+// Flight doit laisser notre handler afficher une page 500 sûre au lieu du détail technique.
+$app->set('flight.handle_errors', true);
+
+$app->map('notFound', static function () use ($app): void {
+    (new SecurityHeadersMiddleware($app))->before([]);
+    $contenu = $app->view()->fetch('errors/404');
+    $html = $app->view()->fetch(MiseEnPage::choisir(), [
+        'titre'      => 'Page introuvable',
+        'contenu'    => $contenu,
+        'pleinePage' => false,
+    ]);
+
+    $response = $app->response();
+    $response->cache(0);
+    $response->clearBody();
+    $response->status(404);
+    $response->header('Content-Type', 'text/html; charset=UTF-8');
+    $response->write($html)->send();
+});
+
+$app->map('error', static function (Throwable $erreur) use ($app): void {
+    (new SecurityHeadersMiddleware($app))->before([]);
+    $codeIncident = strtoupper(bin2hex(random_bytes(6)));
+    $entree = json_encode([
+        'date'      => date(DATE_ATOM),
+        'incident'  => $codeIncident,
+        'classe'    => get_class($erreur),
+        'message'   => $erreur->getMessage(),
+        'fichier'   => $erreur->getFile(),
+        'ligne'     => $erreur->getLine(),
+        'trace'     => $erreur->getTraceAsString(),
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+
+    $cheminJournal = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'log' . DIRECTORY_SEPARATOR . 'errors.log';
+    if ($entree === false || @file_put_contents($cheminJournal, $entree . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
+        error_log(sprintf('Tsena 500 [%s]: impossible d’écrire le journal d’erreurs.', $codeIncident));
+    }
+
+    $html = $app->view()->fetch('errors/500', ['code' => $codeIncident]);
+    $response = $app->response();
+    $response->cache(0);
+    $response->clearBody();
+    $response->status(500);
+    $response->header('Content-Type', 'text/html; charset=UTF-8');
+    $response->write($html)->send();
+});
+
 // Page d'attente (titre + texte, dans la bonne mise en page) tant que la vraie page n'existe pas.
 $provisoire = function (string $titre, string $texte): void {
 	echo MiseEnPage::pageSimple($titre, $texte);
