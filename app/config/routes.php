@@ -6,6 +6,7 @@ use app\controllers\ProfilController;
 use app\controllers\admin\{CorbeilleController, JournalController, UserController};
 use app\controllers\gestion\CustomerController;
 use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
+use app\utils\MiseEnPage;
 use flight\Engine;
 use flight\net\Router;
 
@@ -19,13 +20,9 @@ use flight\net\Router;
  * @var Engine $app
  */
 
-// Page provisoire (mise en page provisoire) tant que la vraie page n'existe pas.
-$provisoire = function (string $titre, string $texte) use ($app) {
-	$app->render('layout/provisoire', [
-		'titre'   => $titre,
-		'ariane'  => [],
-		'contenu' => '<h1>' . e($titre) . '</h1><p>' . e($texte) . '</p>',
-	]);
+// Page d'attente (titre + texte, dans la bonne mise en page) tant que la vraie page n'existe pas.
+$provisoire = function (string $titre, string $texte): void {
+	echo MiseEnPage::pageSimple($titre, $texte);
 };
 
 $router->group('', function (Router $router) use ($provisoire) {
@@ -78,7 +75,7 @@ $router->group('', function (Router $router) use ($provisoire) {
 		$router->group('/gestion', function (Router $router) use ($provisoire) {
 			// TODO (A, phase 13) : remplacer par le tableau de bord.
 			$router->get('', function () use ($provisoire) {
-				$provisoire('Gestion', 'Le tableau de bord arrive bientôt.');
+				$provisoire('Tableau de bord', 'Le tableau de bord arrive bientôt.');
 			});
 			// Clients — phase 9 (A). « nouveau » est déclaré AVANT @id, et @id n'accepte que des chiffres.
 			$router->get('/clients', [CustomerController::class, 'index']);

@@ -8,6 +8,9 @@
 use app\utils\Csrf;
 ?>
 <div class="gestion">
+	<div class="titre-page">
+		<?php include __DIR__ . '/../../layout/breadcrumb.php'; ?>
+	</div>
 	<section class="confirmation-danger" aria-labelledby="t-confirm">
 		<span class="avertissement">
 			<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18h.01"></path></svg>

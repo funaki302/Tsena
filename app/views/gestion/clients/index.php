@@ -34,9 +34,13 @@ $filtresActifs = $filtres['q'] !== '' || $filtres['ville'] !== '' || $filtres['c
 ?>
 <div class="gestion">
 	<div class="gestion-entete">
-		<h1>Clients</h1>
-		<a class="bouton-principal" href="/gestion/clients/nouveau"><span aria-hidden="true">+</span> Nouveau client</a>
+		<div class="titre-page">
+			<?php include __DIR__ . '/../../layout/breadcrumb.php'; ?>
+			<h1>Clients</h1>
+		</div>
+		<a class="bouton-principal" href="/gestion/clients/nouveau"><span aria-hidden="true">+</span>Nouveau client</a>
 	</div>
+	<?php include __DIR__ . '/../../layout/flash.php'; ?>
 
 	<!-- Filtres en GET : ils sont dans l'URL (F5, favori, lien partagé, bouton Retour gardent tout). -->
 	<form class="filtres" method="get" action="/gestion/clients" aria-label="Filtres">

@@ -22,13 +22,17 @@ $champ = function (string $nom, string $libelle, string $type = 'text') use ($va
 $filtresActifs = $query !== [];
 ?>
 <div class="gestion">
-	<h1>Comptes et rôles</h1>
+	<div class="titre-page">
+		<?php include __DIR__ . '/../../layout/breadcrumb.php'; ?>
+		<h1>Comptes et rôles</h1>
+	</div>
+	<?php include __DIR__ . '/../../layout/flash.php'; ?>
 
 	<div class="comptes-colonnes">
 		<section class="comptes-liste" aria-label="Liste des comptes">
-			<form class="filtres" method="get" action="/admin/comptes" aria-label="Filtres">
+			<form class="filtres-nus" method="get" action="/admin/comptes" aria-label="Filtres">
 				<div class="filtre filtre-large"><label for="q">Nom ou e-mail</label><input id="q" name="q" type="search" value="<?= e($filtres['q']) ?>" maxlength="100"></div>
-				<div class="filtre">
+				<div class="filtre filtre-moyen">
 					<label for="role">Rôle</label>
 					<select id="role" name="role">
 						<?php foreach (['' => 'Tous', 'equipe' => 'Équipe (gestion + admin)', 'client' => 'Client', 'gestionnaire' => 'Gestionnaire', 'admin' => 'Administrateur'] as $v => $l): ?>
@@ -58,14 +62,14 @@ $filtresActifs = $query !== [];
 					</div>
 				<?php else: ?>
 					<div class="defilement">
-						<table class="tableau tableau-compact-large">
+						<table class="tableau tableau-comptes">
 							<thead>
 								<tr>
 									<th scope="col">Compte</th>
 									<th scope="col">Rôle</th>
 									<th scope="col">État</th>
 									<th scope="col">Dernière connexion</th>
-									<th scope="col">Actions</th>
+									<th scope="col" class="col-actions">Actions</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -89,25 +93,25 @@ $filtresActifs = $query !== [];
 															<option value="<?= e($code) ?>"<?= $u['role'] === $code ? ' selected' : '' ?>><?= e($libelle) ?></option>
 														<?php endforeach; ?>
 													</select>
-													<button type="submit" class="bouton-contour">Changer<span class="visuellement-cache"> le rôle de <?= e($nom) ?></span></button>
+													<button type="submit" class="bouton-ligne bouton-ligne-contour">Changer<span class="visuellement-cache"> le rôle de <?= e($nom) ?></span></button>
 												</form>
 											<?php else: ?>
 												<span class="role-verrouille">
 													<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
 													<?= e($roles[$u['role']] ?? $u['role']) ?>
 												</span>
-												<small class="doux bloc"><?= e(ucfirst($u['verrou'])) ?></small>
+												<small class="raison-verrou"><?= e(ucfirst($u['verrou'])) ?></small>
 											<?php endif; ?>
 										</td>
 										<td><span class="badge-statut <?= $actif ? 'statut-livree' : 'statut-annulee' ?>"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"></circle></svg><?= $actif ? 'Actif' : 'Désactivé' ?></span></td>
 										<td class="doux sans-retour"><?= $u['derniere_connexion'] ? e(date_fr($u['derniere_connexion'], true)) : 'Jamais' ?></td>
-										<td>
+										<td class="col-actions">
 											<?php if ($u['verrou'] === null || !$actif): ?>
 												<form method="post" action="/admin/comptes/<?= (int) $u['id'] ?>/<?= $actif ? 'desactiver' : 'reactiver' ?>" class="en-ligne"
 													<?= $actif ? 'data-confirmer="' . e("Désactiver le compte de $nom ? Il sera déconnecté.") . '"' : '' ?>>
 													<?= Csrf::champ() ?>
 													<input type="hidden" name="retour" value="<?= e($retour) ?>">
-													<button type="submit" class="<?= $actif ? 'bouton-danger' : 'bouton-contour' ?>"><?= $actif ? 'Désactiver' : 'Réactiver' ?><span class="visuellement-cache"> le compte de <?= e($nom) ?></span></button>
+													<button type="submit" class="bouton-ligne bouton-ligne-contour"><?= $actif ? 'Désactiver' : 'Réactiver' ?><span class="visuellement-cache"> le compte de <?= e($nom) ?></span></button>
 												</form>
 											<?php endif; ?>
 										</td>
@@ -137,7 +141,7 @@ $filtresActifs = $query !== [];
 			<h2 id="t-nouveau">Créer un compte gestionnaire</h2>
 			<p class="doux">La personne reçoit un lien pour choisir son mot de passe, valable 7 jours. Vous ne voyez jamais son mot de passe.</p>
 			<?php if ($erreurs !== []): ?>
-				<div class="flash flash-erreur" role="alert"><span class="flash-icone" aria-hidden="true">✖</span><span>Le compte n'a pas été créé : corrigez les champs indiqués.</span></div>
+				<div class="flash flash-erreur" role="alert"><?= icone_message('erreur') ?><span>Le compte n'a pas été créé : corrigez les champs indiqués.</span></div>
 			<?php endif; ?>
 			<form class="formulaire-gestion" method="post" action="/admin/comptes" novalidate>
 				<?= Csrf::champ() ?>

@@ -26,6 +26,9 @@ class AuthController extends BaseController
 {
     use OutilsCompte; // règles du mot de passe, lien de vérification d'e-mail
 
+    /** Pages de compte : illustration pleine hauteur à gauche, comme design/Connexion.dc.html. */
+    protected bool $pleinePage = true;
+
     /** Durée de validité du lien « mot de passe oublié », en minutes. */
     private const DUREE_RESET_MDP_MIN = 60;
 

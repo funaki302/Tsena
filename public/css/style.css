@@ -1,3 +1,169 @@
-/* Feuille de style de l'application (charte : design/Charte.dc.html)
-   Phase 6.6 du TO-DO — responsable : B — ETU004250
-   TODO */
+/* Feuille de style de l'application — reproduit design/*.dc.html (charte : design/Charte.dc.html).
+   Phase 6.6 du TO-DO — responsable : B — ETU004250 (base écrite par A — ETU004169 pour que ses pages
+   soient fidèles aux maquettes : en-tête, pied, barre latérale, pages de compte, messages).
+   Les pages du back-office (tableaux, filtres, fiches…) sont dans gestion.css.
+
+   ⚠️ La CSP interdit style="…" et les polices Google : TOUT le style est ici, et les polices sont
+   servies par le site (public/fonts, licences OFL jointes). */
+
+/* ── Polices (Inter pour les titres, Poppins pour le texte, comme les maquettes) ───────────── */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/poppins-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/poppins-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/poppins-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+	--rouge: #C93A3A; --rouge-fonce: #A82E2E; --texte: #111111; --texte-doux: #444444; --gris: #8C8C8C;
+	--bord: #D9D9D9; --vert-clair: #E9F0EE; --vert: #3D5E56;
+	--titre: "Inter", system-ui, sans-serif; --corps: "Poppins", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--corps); color: var(--texte); background: #FFFFFF; line-height: 1.5; }
+h1 { font-family: var(--titre); }
+a { color: var(--rouge-fonce); }
+a:hover { color: #8A2424; }
+:focus-visible { outline: 3px solid var(--rouge); outline-offset: 2px; }
+button, input, select, textarea { font: inherit; }
+svg { flex: none; }
+
+.visuellement-cache { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.saut-contenu { position: absolute; left: 16px; top: -60px; z-index: 10; padding: 10px 16px; background: #111; color: #fff; border-radius: 4px; }
+.saut-contenu:focus { top: 16px; color: #fff; }
+.lien-bouton { border: 0; background: none; padding: 0; font: inherit; font-size: 14px; color: var(--rouge-fonce); text-decoration: underline; cursor: pointer; min-height: 44px; }
+
+/* ── Messages (icône + texte + couleur, jamais la couleur seule) — design/Comptes.dc.html ─────── */
+.messages { display: flex; flex-direction: column; gap: 12px; }
+.flash { display: flex; gap: 12px; align-items: center; padding: 14px 16px 14px 18px; border-radius: 4px; border: 1px solid transparent; font-size: 14px; line-height: 1.5; }
+.flash > span { flex: 1; }
+.flash-succes { background: #E6F4EA; color: #14532D; border-color: #B7DFC3; }
+.flash-erreur { background: #FDECEC; color: #8A1C14; border-color: #F0C7C3; align-items: flex-start; }
+.flash-alerte { background: #FFF4DB; color: #5C3A00; border-color: #F0D9A8; }
+.flash-info   { background: #E6F0FF; color: #173E80; align-items: flex-start; padding: 14px 16px; }
+.flash-action { margin: 0 0 0 auto; }
+.flash-action .lien-bouton { min-height: 24px; font-weight: 600; color: inherit; }
+
+/* ── En-tête de la boutique — design/ShopHeader.dc.html ─────────────────────────────────── */
+.boutique-entete { width: 100%; background: #FFFFFF; border-bottom: 1px solid #E5E5E5; color: #111; }
+.bandeau { background: #111111; color: #FAFAFA; font-size: 13px; padding: 12px 24px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; text-align: center; }
+.bandeau a { color: #FFFFFF; font-weight: 600; text-decoration: underline; }
+.entete-ligne { max-width: 1200px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; }
+.logo { font-family: var(--titre); font-size: 26px; font-weight: 700; color: #111; text-decoration: none; letter-spacing: -0.5px; }
+.logo:hover { color: #111; }
+.logo span { color: var(--rouge); }
+.nav-principale { display: flex; gap: 28px; flex-wrap: wrap; font-size: 15px; }
+.nav-principale a { color: #111; text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; }
+.nav-principale a[aria-current="page"] { border-bottom-color: var(--rouge); }
+.recherche { flex: 1 1 260px; display: flex; align-items: center; background: #F5F5F5; border-radius: 4px; padding: 0 4px 0 16px; min-height: 44px; margin: 0; }
+.recherche input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 14px; color: #111; padding: 10px 0; }
+.recherche input:focus { outline: none; }
+.recherche:focus-within { outline: 3px solid var(--rouge); outline-offset: 2px; }
+.recherche button { width: 40px; height: 40px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #111; }
+.entete-icones { display: flex; align-items: center; gap: 4px; }
+.icone-lien { position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #111; }
+.icone-lien:hover { color: #111; }
+.pastille-nombre { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--rouge); color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.pastille-point { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 4px; background: var(--rouge); }
+.entete-personne { display: flex; align-items: center; gap: 8px; padding: 0 8px; min-height: 44px; color: #111; text-decoration: none; font-size: 14px; }
+.entete-personne:hover { color: #111; }
+.avatar { width: 32px; height: 32px; border-radius: 16px; background: var(--rouge); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; flex: none; }
+.entete-deconnexion { margin: 0; }
+.entete-deconnexion button { min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: #444; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.lien-connexion { min-height: 44px; display: flex; align-items: center; padding: 0 12px; color: #111; text-decoration: none; font-size: 14px; font-weight: 500; }
+.lien-connexion:hover { color: #111; }
+.bouton-inscription { min-height: 44px; display: flex; align-items: center; padding: 0 20px; border-radius: 4px; background: var(--rouge); color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 500; }
+.bouton-inscription:hover { background: var(--rouge-fonce); color: #FFFFFF; }
+
+/* Contenu de la boutique (pages sans maquette plein écran : profil, notifications, 403…) */
+.boutique-page { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px; }
+
+/* ── Pied de page — design/ShopFooter.dc.html ───────────────────────────────────────────── */
+.pied { width: 100%; background: #111111; color: #FAFAFA; }
+.pied-grille { max-width: 1200px; margin: 0 auto; padding: 56px 24px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; }
+.pied-marque { display: flex; flex-direction: column; gap: 14px; }
+.pied-logo { font-family: var(--titre); font-size: 24px; font-weight: 700; }
+.pied-logo span { color: #F07A7A; }
+.pied-marque p { margin: 0; font-size: 14px; line-height: 1.6; color: #D4D4D4; }
+.pied-col { display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: #D4D4D4; }
+.pied-col a { color: #D4D4D4; text-decoration: none; }
+.pied-col a:hover { color: #FFFFFF; }
+.pied-titre { font-size: 17px; font-weight: 500; margin-bottom: 6px; color: #FAFAFA; }
+.pied-bas { border-top: 1px solid #2E2E2E; padding: 18px 24px; text-align: center; font-size: 13px; color: #A3A3A3; }
+
+/* ── Espace gestion : barre latérale + contenu — design/GestionSidebar.dc.html ──────────── */
+.espace-gestion { width: 100%; min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; color: #111; background: #F7F7F7; }
+.colonne-laterale { flex: 1 1 240px; display: flex; }
+.barre-laterale { width: 100%; min-height: 100%; background: #FFFFFF; border-right: 1px solid #E5E5E5; color: #333; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; }
+.bl-marque { display: flex; flex-direction: column; gap: 2px; padding: 0 12px; }
+.bl-marque a { font-family: var(--titre); font-size: 24px; font-weight: 700; color: #111; text-decoration: none; }
+.bl-marque a span { color: var(--rouge); }
+.bl-marque small { font-size: 12px; color: #666; }
+.bl-nav { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.bl-titre { padding: 0 12px 6px; font-size: 12px; font-weight: 500; color: #666; text-transform: uppercase; letter-spacing: 0.6px; }
+.bl-lien { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: #333; text-decoration: none; font-size: 14px; text-align: left; cursor: pointer; width: 100%; }
+.bl-lien:hover { background: #F5F5F5; color: #111; }
+.bl-lien[aria-current="page"] { background: #FBECEC; color: var(--rouge-fonce); font-weight: 500; }
+.bl-lien .bl-libelle { flex: 1; }
+.bl-badge { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--rouge); color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.bl-bas { margin-top: auto; border-top: 1px solid #E5E5E5; padding-top: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.bl-bas form { margin: 0; }
+.avatar-noir { width: 32px; height: 32px; border-radius: 16px; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px; flex: none; }
+.bl-personne { display: flex; flex-direction: column; line-height: 1.3; }
+.bl-personne strong { color: #111; font-weight: 500; }
+.bl-personne small { font-size: 12px; color: #666; font-weight: 400; }
+.gestion-main { flex: 999 1 560px; min-width: 0; padding: 32px 40px 64px; display: flex; flex-direction: column; gap: 24px; }
+
+/* Titre de page : fil d'Ariane au-dessus du h1 (Clients, Corbeille, Journal, Comptes) */
+.titre-page { display: flex; flex-direction: column; gap: 4px; }
+.ariane { font-size: 13px; color: #666; display: flex; flex-wrap: wrap; gap: 8px; }
+.ariane a { color: #666; text-decoration: none; }
+.ariane a:hover { color: #111; text-decoration: underline; }
+.chapo-page { margin: 4px 0 0; font-size: 14px; color: #444; }
+
+/* ── Pages de compte — design/Connexion.dc.html ─────────────────────────────────────────── */
+.compte { display: flex; flex-wrap: wrap; align-items: stretch; padding: 48px 0 96px; }
+.compte-illustration { flex: 1 1 520px; min-height: 560px; background: var(--vert-clair); border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; margin-right: 6%; }
+.compte-illustration svg { width: 420px; max-width: 90%; height: auto; }
+.compte-panneau { flex: 1 1 380px; max-width: 420px; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.onglets { display: flex; border-bottom: 1px solid var(--bord); }
+.onglets a { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #666; font-size: 15px; }
+.onglets a:hover { color: #111; }
+.onglets a[aria-current="page"] { color: #111; font-weight: 600; box-shadow: inset 0 -2px 0 var(--rouge); }
+.compte-titre { display: flex; flex-direction: column; gap: 8px; }
+.compte h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -0.5px; }
+.compte .chapo { margin: 0; font-size: 15px; color: var(--texte-doux); }
+
+.formulaire { display: flex; flex-direction: column; gap: 22px; }
+.champ { display: flex; flex-direction: column; gap: 8px; }
+.champ label { font-size: 14px; color: var(--texte-doux); }
+.champ label small { color: #666; font-size: 14px; }
+.champ input { min-height: 48px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--gris); border-radius: 0; font-size: 16px; background: transparent; color: #111; }
+.champ input:focus { border-bottom-color: var(--texte); outline: none; box-shadow: 0 1.5px 0 var(--texte); }
+.champ.invalide input { border-bottom-color: #B42318; }
+/* Inscription : champs plus serrés (6 champs) */
+.formulaire-serre { gap: 20px; }
+.formulaire-serre .champ { gap: 6px; }
+.formulaire-serre .champ input { min-height: 44px; font-size: 15px; }
+.deux-colonnes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.erreur-champ { margin: 0; color: #B42318; font-size: 14px; }
+.erreur-champ::before { content: "✖ "; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 8px; }
+.actions a { font-size: 14px; min-height: 44px; display: flex; align-items: center; }
+.bouton { min-height: 52px; padding: 0 44px; border: 0; border-radius: 4px; background: var(--rouge); color: #fff; font-size: 16px; font-weight: 500; cursor: pointer; }
+.bouton:hover { background: var(--rouge-fonce); }
+.bouton-large { width: 100%; margin-top: 8px; }
+
+/* ── Petits écrans ──────────────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+	.gestion-main { padding: 24px 20px 48px; }
+}
+@media (max-width: 640px) {
+	.compte { padding: 24px 0 64px; }
+	.compte-illustration { display: none; }
+	.compte-panneau { max-width: none; }
+	.deux-colonnes { grid-template-columns: 1fr; }
+	.nav-principale { gap: 20px; }
+}
+.fond-gestion { background: #F7F7F7; }

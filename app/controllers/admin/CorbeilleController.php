@@ -55,7 +55,7 @@ class CorbeilleController extends BaseController
             'compteurs' => $compteurs,
             'onglet'    => $onglet,
             'elements'  => $elements,
-        ], 'Corbeille', [['Administration', '/admin/corbeille'], ['Corbeille', null]]);
+        ], 'Corbeille', [['Administration', null], ['Corbeille', null]]);
     }
 
     /** POST /admin/corbeille/@onglet/@id/restaurer */
@@ -91,7 +91,7 @@ class CorbeilleController extends BaseController
             'element' => $element,
             'refus'   => $modele->raisonRefusDefinitif((int) $id),
         ], 'Supprimer définitivement', [
-            ['Administration', '/admin/corbeille'], ['Corbeille', '/admin/corbeille?onglet=' . $onglet], ['Supprimer définitivement', null],
+            ['Administration', null], ['Corbeille', '/admin/corbeille?onglet=' . $onglet], ['Supprimer définitivement', null],
         ]);
     }
 

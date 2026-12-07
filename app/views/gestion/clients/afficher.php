@@ -13,7 +13,7 @@ $avecCompte   = $client['user_id'] !== null;
 $pluriel      = static fn (int $n, string $mot) => $n . ' ' . $mot . ($n > 1 ? 's' : '');
 ?>
 <div class="gestion">
-	<a class="retour" href="<?= e($retour) ?>">← Retour à la liste</a>
+	<a class="retour" href="<?= e($retour) ?>">← Retour à la liste (tri et filtres conservés)</a>
 
 	<div class="gestion-entete">
 		<div class="fiche-identite">
@@ -26,7 +26,7 @@ $pluriel      = static fn (int $n, string $mot) => $n . ' ' . $mot . ($n > 1 ? '
 			</div>
 		</div>
 		<div class="boutons">
-			<a class="bouton-principal" href="/gestion/commandes/nouvelle?client=<?= (int) $client['id'] ?>"><span aria-hidden="true">+</span> Saisir une commande</a>
+			<a class="bouton-principal" href="/gestion/commandes/nouvelle?client=<?= (int) $client['id'] ?>"><span aria-hidden="true">+</span>Saisir une commande</a>
 			<a class="bouton-contour" href="/gestion/clients/<?= (int) $client['id'] ?>/modifier">Modifier</a>
 			<!-- Suppression LOGIQUE (corbeille, annulable) : POST + jeton ; data-confirmer est géré par app.js (B). -->
 			<form method="post" action="/gestion/clients/<?= (int) $client['id'] ?>/supprimer" class="en-ligne"
@@ -36,6 +36,8 @@ $pluriel      = static fn (int $n, string $mot) => $n . ' ' . $mot . ($n > 1 ? '
 			</form>
 		</div>
 	</div>
+
+	<?php include __DIR__ . '/../../layout/flash.php'; ?>
 
 	<div class="chiffres">
 		<div class="chiffre chiffre-sombre">

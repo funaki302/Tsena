@@ -98,7 +98,7 @@ class UserController extends BaseController
             'compte'  => $compte,
             'roles'   => UserModel::ROLES,
             'verrou'  => $this->raisonVerrou($compte),
-        ], $nom, [['Administration', '/admin/corbeille'], ['Comptes et rôles', '/admin/comptes'], [$nom, null]]);
+        ], $nom, [['Administration', null], ['Comptes et rôles', '/admin/comptes'], [$nom, null]]);
     }
 
     /** POST /admin/comptes/@id/role */
@@ -255,6 +255,6 @@ class UserController extends BaseController
             'retour'     => $pagination->lien($pagination->page(), $query, '/admin/comptes'),
             'valeurs'    => $valeurs,
             'erreurs'    => $erreurs,
-        ], 'Comptes et rôles', [['Administration', '/admin/corbeille'], ['Comptes et rôles', null]]);
+        ], 'Comptes et rôles', [['Administration', null], ['Comptes et rôles', null]]);
     }
 }

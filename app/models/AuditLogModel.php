@@ -97,7 +97,18 @@ class AuditLogModel
     {
         [$where, $params] = $this->construireWhere($filtres);
         $lignes = $this->db->fetchAll(
-            "SELECT a.*, u.prenom || ' ' || u.nom AS auteur
+            "SELECT a.*, u.prenom || ' ' || u.nom AS auteur,
+                    -- Nom lisible de l'élément visé (NULL s'il a été supprimé définitivement).
+                    CASE a.table_cible
+                        WHEN 'products'   THEN (SELECT p.nom FROM products p WHERE p.id = a.cible_id)
+                        WHEN 'categories' THEN (SELECT c.nom FROM categories c WHERE c.id = a.cible_id)
+                        WHEN 'customers'  THEN (SELECT c.prenom || ' ' || c.nom FROM customers c WHERE c.id = a.cible_id)
+                        WHEN 'users'      THEN (SELECT x.prenom || ' ' || x.nom FROM users x WHERE x.id = a.cible_id)
+                        WHEN 'orders'     THEN (SELECT o.numero FROM orders o WHERE o.id = a.cible_id)
+                    END AS cible_nom,
+                    CASE a.table_cible
+                        WHEN 'products' THEN (SELECT p.reference FROM products p WHERE p.id = a.cible_id)
+                    END AS cible_ref
                FROM audit_logs a JOIN users u ON u.id = a.user_id
                $where
               ORDER BY a.created_at DESC, a.id DESC

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\middlewares;
 
+use app\utils\{Auth, MiseEnPage};
 use flight\Engine;
 
 /**
@@ -33,12 +34,9 @@ abstract class BaseMiddleware
     /** Page 403 et arrêt de la requête [Besoin 2]. */
     protected function interdire(string $message = "Vous n'avez pas accès à cette page."): void
     {
-        // TODO (B, phase 6.5) : rendre la vue errors/403 dans la vraie mise en page.
-        $html = $this->app->view()->fetch('layout/provisoire', [
-            'titre'   => 'Accès refusé',
-            'ariane'  => [],
-            'contenu' => '<h1>Accès refusé</h1><p>' . e($message) . '</p><p><a href="/">Retour à l\'accueil</a></p>',
-        ]);
+        // Dans la mise en page de la gestion pour le personnel, de la boutique sinon (MiseEnPage::choisir()).
+        $retour = Auth::estGestionnaire() ? ['/gestion', 'Retour au tableau de bord'] : ['/', "Retour à l'accueil"];
+        $html   = MiseEnPage::pageSimple('Accès refusé', $message, [], $retour[0], $retour[1]);
         $this->app->halt(403, $html);
     }
 }

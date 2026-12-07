@@ -16,13 +16,15 @@ $ici   = '/admin/comptes/' . (int) $compte['id'];
 
 	<div class="gestion-entete">
 		<div class="fiche-identite">
-			<span class="initiales initiales-grandes" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($compte['prenom'], 0, 1) . mb_substr($compte['nom'], 0, 1))) ?></span>
+			<span class="initiales initiales-grandes" aria-hidden="true"><?= e(initiales($compte['prenom'], $compte['nom'])) ?></span>
 			<div>
 				<h1><?= e($nom) ?></h1>
 				<span class="badge-statut <?= $actif ? 'statut-livree' : 'statut-annulee' ?>"><?= e($roles[$compte['role']] ?? $compte['role']) ?> · <?= $actif ? 'Actif' : 'Désactivé' ?></span>
 			</div>
 		</div>
 	</div>
+
+<?php include __DIR__ . '/../../layout/flash.php'; ?>
 
 	<section class="carte carte-interieur" aria-labelledby="t-infos">
 		<h2 id="t-infos">Informations</h2>
