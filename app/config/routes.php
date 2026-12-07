@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\AuthController;
+use app\controllers\NotificationController;
 use app\controllers\ProfilController;
 use app\controllers\gestion\CustomerController;
 use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
@@ -60,7 +61,11 @@ $router->group('', function (Router $router) use ($provisoire) {
 		$router->post('/profil/verification', [ProfilController::class, 'renvoyerVerification']);
 		$router->post('/profil/mot-de-passe', [ProfilController::class, 'modifierMotDePasse']);
 		$router->post('/profil/preferences', [ProfilController::class, 'modifierPreferences']);
-		// TODO (A, phase 17) : /notifications
+
+		// Notifications — phase 17 (A) : toujours celles de Auth::id().
+		$router->get('/notifications', [NotificationController::class, 'index']);
+		$router->post('/notifications/tout-lire', [NotificationController::class, 'toutLire']);
+		$router->post('/notifications/@id:[0-9]+/lue', [NotificationController::class, 'marquerLue']);
 
 		// Client seulement
 		$router->group('', function (Router $router) {

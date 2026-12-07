@@ -136,8 +136,8 @@
 
 ## Phase 17 — Notifications et retours
 
-- [ ] `NotificationModel` : `creer`, `nonLues`, `lister`, `marquerLue` (avec contrôle de propriété)
-- [ ] `NotificationController` + routes ; **pousser tôt** (ETU004250 l'appelle depuis `CommandeService`)
+- [ok] `NotificationModel` : `creer`, `nonLues`, `lister`, `marquerLue` (avec contrôle de propriété)
+- [ok] `NotificationController` + routes ; **pousser tôt** (ETU004250 l'appelle depuis `CommandeService`)
 - [ ] Notification aux gestionnaires à chaque nouvelle commande
 - [ ] Vérifier sur **mes** écrans : succès précis, erreurs humaines, chargement, liste vide, accessibilité
 - [ ] 🎯 **Niveau 3 atteint**

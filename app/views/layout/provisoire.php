@@ -27,6 +27,8 @@ $icones = ['succes' => '✔', 'erreur' => '✖', 'alerte' => '⚠', 'info' => '�
 		<nav class="entete-nav" aria-label="Compte">
 			<?php if ($utilisateur !== null): ?>
 				<span>Bonjour, <?= e($utilisateur['prenom']) ?> <span class="badge"><?= e($utilisateur['role']) ?></span></span>
+				<?php $nbNotifs = (new \app\models\NotificationModel(\Flight::app()))->nonLues((int) $utilisateur['id']); ?>
+				<a href="/notifications"><span aria-hidden="true">🔔</span> Notifications<?php if ($nbNotifs > 0): ?> <span class="badge"><?= $nbNotifs ?><span class="visuellement-cache"> non lues</span></span><?php endif; ?></a>
 				<a href="/profil">Mon profil</a>
 				<form method="post" action="/deconnexion">
 					<?= Csrf::champ() ?>

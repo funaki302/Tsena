@@ -1076,6 +1076,18 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
       (« Votre commande CMD-2026-000042 est prête à être retirée »)
 - [ ] **[A]** Notification aux gestionnaires à chaque nouvelle commande
 
+> 💡 **Ce qui a été fait en 17.1** (A, en avance pour B) — testé :
+> - `NotificationModel` : `creer($userId, $message, $lien)` (renvoie l'id, 0 si le compte n'existe pas ou est désactivé),
+>   `creerPourPersonnel($message, $lien)` (gestionnaires + admin actifs), `nonLues`, `lister`, `compter`, `trouver`,
+>   `marquerLue($id, $userId)`, `toutMarquerLues`. Le lien n'est gardé que si c'est un chemin du site (`/…`).
+> - `creer()` envoie aussi l'e-mail (`app/log/mails.log`) **si** `notif_email = 1` dans le profil : B n'a rien d'autre à faire.
+> - **Pour B (CommandeService)** : client → `creer($userId, 'Votre commande CMD-… est prête à être retirée.', '/mes-commandes/42')`
+>   (pas de notification pour une fiche sans compte : `user_id` NULL) ; nouvelle commande →
+>   `creerPourPersonnel('Nouvelle commande CMD-… de Prénom Nom (33 300 Ar).', '/gestion/commandes/42')`.
+> - Routes : GET `/notifications` (`?filtre=non-lues`), POST `/notifications/@id/lue` (`ouvrir=1` → va au lien),
+>   POST `/notifications/tout-lire`. Notification d'un autre compte → 404.
+> - Badge 🔔 : `NotificationModel::nonLues(Auth::id())` (déjà dans `layout/provisoire.php`, à reprendre dans le vrai layout).
+
 ### 17.2 Vérifier chaque type de retour, partout **[A+B]** (chacun sur ses écrans)
 - [ ] **Succès** précis après chaque POST (« Commande CMD-2026-000042 passée au statut « Prête » »)
 - [ ] **Erreur** en langage humain, sous le champ ou en flash
