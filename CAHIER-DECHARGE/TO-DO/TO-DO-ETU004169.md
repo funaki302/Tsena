@@ -129,10 +129,10 @@
 
 ## Phase 16 — Comptes et rôles
 
-- [ ] `admin/UserController` : liste, détail, création d'un gestionnaire (lien « choisir mon mot de passe » 7 jours)
-- [ ] Changement de rôle (jamais le sien, jamais le dernier admin) → journal
-- [ ] Désactivation / réactivation d'un compte
-- [ ] ✅ Un gestionnaire rétrogradé perd `/gestion` à sa page suivante
+- [ok] `admin/UserController` : liste, détail, création d'un gestionnaire (lien « choisir mon mot de passe » 7 jours)
+- [ok] Changement de rôle (jamais le sien, jamais le dernier admin) → journal
+- [ok] Désactivation / réactivation d'un compte
+- [ok] ✅ Un gestionnaire rétrogradé perd `/gestion` à sa page suivante
 
 ## Phase 17 — Notifications et retours
 

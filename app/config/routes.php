@@ -3,7 +3,7 @@
 use app\controllers\AuthController;
 use app\controllers\NotificationController;
 use app\controllers\ProfilController;
-use app\controllers\admin\{CorbeilleController, JournalController};
+use app\controllers\admin\{CorbeilleController, JournalController, UserController};
 use app\controllers\gestion\CustomerController;
 use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
 use flight\Engine;
@@ -101,7 +101,14 @@ $router->group('', function (Router $router) use ($provisoire) {
 			$router->get('/corbeille/@onglet:[a-z]+/@id:[0-9]+/supprimer', [CorbeilleController::class, 'confirmerSuppression']);
 			$router->post('/corbeille/@onglet:[a-z]+/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimerDefinitivement']);
 			$router->get('/journal', [JournalController::class, 'index']);
-			// TODO (A, phase 16) : comptes.
+			// Comptes et rôles — phase 16 (A).
+			$router->get('/comptes', [UserController::class, 'index']);
+			$router->post('/comptes', [UserController::class, 'enregistrer']);
+			$router->get('/comptes/@id:[0-9]+', [UserController::class, 'voir']);
+			$router->post('/comptes/@id:[0-9]+/role', [UserController::class, 'changerRole']);
+			$router->post('/comptes/@id:[0-9]+/desactiver', [UserController::class, 'desactiver']);
+			$router->post('/comptes/@id:[0-9]+/reactiver', [UserController::class, 'reactiver']);
+			$router->post('/comptes/@id:[0-9]+/supprimer', [UserController::class, 'supprimer']);
 		}, [AdminMiddleware::class]);
 
 	}, [AuthMiddleware::class]);

@@ -1083,6 +1083,16 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 
 > ✅ **Test** : l'admin rétrograde un gestionnaire en client → ce dernier perd l'accès à `/gestion` dès sa page suivante ✔
 
+> 💡 **Ce qui a été fait en phase 16** (A) — testé dans le serveur :
+> - Une page `/admin/comptes` (maquette Comptes) : liste filtrée (nom/e-mail, rôle dont « Équipe », état), dernière connexion
+>   (lue dans `login_attempts`), rôle modifiable par ligne, désactiver/réactiver, formulaire « Créer un compte gestionnaire ».
+>   Fiche `/admin/comptes/@id` : rôle, désactivation, **suppression** (corbeille, onglet Comptes, avec « Annuler »).
+> - Règles vérifiées côté serveur : jamais son propre compte ; le dernier admin actif ne perd jamais ses droits.
+> - Un compte qui devient **client** reçoit une fiche `customers` s'il n'en a pas (téléphone vide, à compléter dans son profil).
+> - Nouveau gestionnaire : mot de passe aléatoire inconnu + lien `/reinitialiser/…` valable 7 jours. Utiliser ce lien
+>   marque aussi l'e-mail comme vérifié (modifié dans `AuthController::reinitialiser()`).
+> - Journal : `creation_compte`, `changement_role` (« Gestionnaire → Client »), `desactivation`, `reactivation`, `suppression`.
+
 ---
 
 ## PHASE 17 — Retour utilisateur et notifications [A+B] [Besoin 10]

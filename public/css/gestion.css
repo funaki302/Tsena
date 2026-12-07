@@ -180,3 +180,15 @@ fieldset.filtre legend { margin-bottom: 6px; }
 .action-role          { background: #F1E9FF; color: #5B2FA0; }
 .action-desactivation { background: #EFEFEF; color: #333; }
 .action-stock         { background: #E6F0FF; color: #1F4FA3; }
+
+/* Comptes et rôles (phase 16) */
+.comptes-colonnes { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.comptes-liste { flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.comptes-nouveau { flex: 1 1 300px; }
+.tableau-compact-large { min-width: 760px; }
+.role-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.role-ligne select { min-height: 38px; padding: 0 8px; border: 1px solid #BFBFBF; border-radius: 4px; background: #fff; font: inherit; font-size: 14px; }
+.role-ligne .bouton-contour, td .bouton-danger, td .bouton-contour { min-height: 38px; padding: 0 12px; }
+.role-verrouille { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.bloc { display: block; }
+.regles { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #444; background: #F7F7F7; border-radius: 4px; padding: 12px 14px; }
