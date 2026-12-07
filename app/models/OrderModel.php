@@ -4,18 +4,55 @@ declare(strict_types=1);
 
 namespace app\models;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use flight\database\PdoWrapper;
 use flight\Engine;
+use InvalidArgumentException;
 
 /**
  * Tables orders, order_lines, order_status_history.
  *
  * Phase 12 du TO-DO — responsable : B — ETU004250
- *
- * TODO : total(array $filtres) (EN PREMIER : utilisé par le tableau de bord), lister(), compter(), trouver(), lignes(), historique()
  */
 class OrderModel
 {
+    public const STATUTS = [
+        'en_attente',
+        'confirmee',
+        'en_preparation',
+        'prete',
+        'livree',
+        'annulee',
+    ];
+
+    public const LIBELLES_STATUTS = [
+        'en_attente'     => 'En attente',
+        'confirmee'      => 'Confirmée',
+        'en_preparation' => 'En préparation',
+        'prete'          => 'Prête',
+        'livree'         => 'Livrée',
+        'annulee'        => 'Annulée',
+    ];
+
+    public const TRANSITIONS = [
+        'en_attente'     => ['confirmee', 'annulee'],
+        'confirmee'      => ['en_preparation', 'annulee'],
+        'en_preparation' => ['prete', 'annulee'],
+        'prete'          => ['livree', 'annulee'],
+        'livree'         => [],
+        'annulee'        => [],
+    ];
+
+    public const TRIS = [
+        'date'   => 'o.created_at {sens}',
+        'numero' => 'o.numero COLLATE NOCASE {sens}',
+        'client' => 'c.nom COLLATE NOCASE {sens}, c.prenom COLLATE NOCASE {sens}',
+        'total'  => 'o.total {sens}',
+        'statut' => 'o.statut COLLATE NOCASE {sens}',
+    ];
+    public const TRI_DEFAUT = 'date';
+
     protected PdoWrapper $db;
 
     public function __construct(Engine $app)
@@ -24,22 +61,220 @@ class OrderModel
     }
 
     /**
-     * Commande du client CONNECTÉ, ou null [Besoin 2 — piège « données d'autrui par l'id »].
-     * La propriété est vérifiée DANS LE SQL (c.user_id = ?) : une commande d'un autre client
-     * renvoie null exactement comme une commande inexistante → le contrôleur répond 404 (pas 403 :
-     * on ne révèle pas qu'elle existe).
+     * WHERE partagé par lister(), compter() et total().
      *
-     * Phase 8.3 du TO-DO — écrit par A — ETU004169 (utilisé par CommandeClientController::detail() et annuler() de B).
+     * @param array{q?: string, statut?: string, date_debut?: string, date_fin?: string, mode_reception?: string} $filtres
+     * @return array{0: string, 1: list<mixed>}
+     */
+    public function construireWhere(array $filtres, ?int $customerId = null): array
+    {
+        $conditions = ['o.deleted_at IS NULL'];
+        $params = [];
+
+        if ($customerId !== null) {
+            if ($customerId < 1) {
+                throw new InvalidArgumentException('L’identifiant du client doit être positif.');
+            }
+            $conditions[] = 'o.customer_id = ?';
+            $params[] = $customerId;
+        }
+
+        $q = trim(is_scalar($filtres['q'] ?? null) ? (string) $filtres['q'] : '');
+        if ($q !== '') {
+            $motif = '%' . addcslashes($q, '%_\\') . '%';
+            $conditions[] = "(o.numero LIKE ? ESCAPE '\\'
+                OR c.nom LIKE ? ESCAPE '\\'
+                OR c.prenom LIKE ? ESCAPE '\\'
+                OR (c.prenom || ' ' || c.nom) LIKE ? ESCAPE '\\'
+                OR (c.nom || ' ' || c.prenom) LIKE ? ESCAPE '\\')";
+            array_push($params, $motif, $motif, $motif, $motif, $motif);
+        }
+
+        $statut = $filtres['statut'] ?? '';
+        if ($statut === 'a_traiter') {
+            $conditions[] = "o.statut IN ('en_attente', 'confirmee')";
+        } elseif ($statut === 'en_cours') {
+            $conditions[] = "o.statut IN ('en_attente', 'confirmee', 'en_preparation', 'prete')";
+        } elseif (is_string($statut) && $statut !== '') {
+            if (!in_array($statut, self::STATUTS, true)) {
+                throw new InvalidArgumentException('Le statut de commande est invalide.');
+            }
+            $conditions[] = 'o.statut = ?';
+            $params[] = $statut;
+        }
+
+        $mode = $filtres['mode_reception'] ?? '';
+        if ($mode !== '') {
+            if (!in_array($mode, ['livraison', 'retrait'], true)) {
+                throw new InvalidArgumentException('Le mode de réception est invalide.');
+            }
+            $conditions[] = 'o.mode_reception = ?';
+            $params[] = $mode;
+        }
+
+        $dateDebut = $filtres['date_debut'] ?? '';
+        $dateFin = $filtres['date_fin'] ?? '';
+        $debutUtc = $dateDebut === '' ? null : $this->dateLocaleEnUtc($dateDebut, false);
+        $finUtc = $dateFin === '' ? null : $this->dateLocaleEnUtc($dateFin, true);
+        if ($debutUtc !== null && $finUtc !== null && $debutUtc >= $finUtc) {
+            throw new InvalidArgumentException('La période de dates est invalide.');
+        }
+        if ($debutUtc !== null) {
+            $conditions[] = 'o.created_at >= ?';
+            $params[] = $debutUtc;
+        }
+        if ($finUtc !== null) {
+            $conditions[] = 'o.created_at < ?';
+            $params[] = $finUtc;
+        }
+
+        return ['WHERE ' . implode(' AND ', $conditions), $params];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function lister(
+        array $filtres,
+        string $tri = self::TRI_DEFAUT,
+        string $sens = 'desc',
+        int $limite = 20,
+        int $offset = 0,
+        ?int $customerId = null
+    ): array {
+        [$where, $params] = $this->construireWhere($filtres, $customerId);
+        if (!array_key_exists($tri, self::TRIS)) {
+            $tri = self::TRI_DEFAUT;
+        }
+        $sens = strtoupper($sens) === 'ASC' ? 'ASC' : 'DESC';
+        $orderBy = str_replace('{sens}', $sens, self::TRIS[$tri]);
+        $ordreSecondaire = $tri === 'date' ? 'o.id DESC' : 'o.created_at DESC, o.id DESC';
+
+        $lignes = $this->db->fetchAll(
+            "SELECT o.*,
+                    c.prenom AS client_prenom, c.nom AS client_nom, c.telephone AS client_telephone,
+                    c.email AS client_email, c.user_id AS client_user_id,
+                    u.prenom || ' ' || u.nom AS saisie_par_nom,
+                    (SELECT COUNT(*) FROM order_lines ol WHERE ol.order_id = o.id) AS nb_lignes,
+                    (SELECT COALESCE(SUM(ol.quantite), 0) FROM order_lines ol WHERE ol.order_id = o.id) AS nb_articles
+               FROM orders o
+               JOIN customers c ON c.id = o.customer_id
+               JOIN users u ON u.id = o.saisie_par
+              $where
+              ORDER BY $orderBy, $ordreSecondaire
+              LIMIT " . max(1, $limite) . ' OFFSET ' . max(0, $offset),
+            $params
+        );
+        return $this->enTableaux($lignes);
+    }
+
+    public function compter(array $filtres, ?int $customerId = null): int
+    {
+        [$where, $params] = $this->construireWhere($filtres, $customerId);
+        return (int) $this->db->fetchField(
+            "SELECT COUNT(*) FROM orders o JOIN customers c ON c.id = o.customer_id $where",
+            $params
+        );
+    }
+
+    /**
+     * Chiffre d’affaires filtré, toujours hors commandes annulées.
+     * Le WHERE est strictement le même que pour lister() et compter().
+     */
+    public function total(array $filtres): int
+    {
+        [$where, $params] = $this->construireWhere($filtres);
+        return (int) $this->db->fetchField(
+            "SELECT COALESCE(SUM(CASE WHEN o.statut <> 'annulee' THEN o.total ELSE 0 END), 0)
+               FROM orders o
+               JOIN customers c ON c.id = o.customer_id
+              $where",
+            $params
+        );
+    }
+
+    /** Commande pour le personnel, ou null si elle n’existe pas ou a été supprimée. */
+    public function trouver(int $id): ?array
+    {
+        $ligne = $this->db->fetchRow(
+            'SELECT o.*,
+                    c.prenom AS client_prenom, c.nom AS client_nom, c.telephone AS client_telephone,
+                    c.email AS client_email, c.user_id AS client_user_id,
+                    c.adresse_livraison AS client_adresse, c.quartier AS client_quartier, c.ville AS client_ville,
+                    u.prenom || \' \' || u.nom AS saisie_par_nom
+               FROM orders o
+               JOIN customers c ON c.id = o.customer_id
+               JOIN users u ON u.id = o.saisie_par
+              WHERE o.id = ? AND o.deleted_at IS NULL',
+            [$id]
+        );
+        return count($ligne) > 0 ? $ligne->getData() : null;
+    }
+
+    /**
+     * Commande du client connecté, ou null si elle n’existe pas ou appartient à quelqu’un d’autre.
+     * La propriété est vérifiée dans le SQL pour ne pas révéler l’existence d’une commande tierce.
      */
     public function trouverPourClient(int $id, int $userId): ?array
     {
         $ligne = $this->db->fetchRow(
-            'SELECT o.*
+            'SELECT o.*,
+                    c.prenom AS client_prenom, c.nom AS client_nom,
+                    c.telephone AS client_telephone, c.email AS client_email,
+                    c.adresse_livraison AS client_adresse, c.quartier AS client_quartier, c.ville AS client_ville
                FROM orders o
                JOIN customers c ON c.id = o.customer_id
               WHERE o.id = ? AND c.user_id = ? AND o.deleted_at IS NULL',
             [$id, $userId]
         );
-        return count($ligne) > 0 ? $ligne->getData() : null; // fetchRow() renvoie une Collection vide, pas null
+        return count($ligne) > 0 ? $ligne->getData() : null;
+    }
+
+    /** Lignes et prix copiés au moment de la commande. @return list<array<string, mixed>> */
+    public function lignes(int $orderId): array
+    {
+        return $this->enTableaux($this->db->fetchAll(
+            'SELECT ol.*, p.reference, p.unite
+               FROM order_lines ol
+               JOIN products p ON p.id = ol.product_id
+              WHERE ol.order_id = ?
+              ORDER BY ol.id',
+            [$orderId]
+        ));
+    }
+
+    /** Historique chronologique et nom de chaque auteur. @return list<array<string, mixed>> */
+    public function historique(int $orderId): array
+    {
+        return $this->enTableaux($this->db->fetchAll(
+            'SELECT h.*, u.prenom AS auteur_prenom, u.nom AS auteur_nom
+               FROM order_status_history h
+               JOIN users u ON u.id = h.user_id
+              WHERE h.order_id = ?
+              ORDER BY h.id',
+            [$orderId]
+        ));
+    }
+
+    private function dateLocaleEnUtc(mixed $valeur, bool $lendemain): string
+    {
+        if (!is_string($valeur) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $valeur) !== 1) {
+            throw new InvalidArgumentException('La date doit être au format AAAA-MM-JJ.');
+        }
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $valeur, new DateTimeZone(date_default_timezone_get()));
+        $erreurs = DateTimeImmutable::getLastErrors();
+        if ($date === false || ($erreurs !== false && ($erreurs['warning_count'] > 0 || $erreurs['error_count'] > 0))) {
+            throw new InvalidArgumentException('La date saisie est invalide.');
+        }
+        if ($lendemain) {
+            $date = $date->modify('+1 day');
+        }
+        return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    }
+
+    /** @param list<mixed> $lignes @return list<array<string, mixed>> */
+    private function enTableaux(array $lignes): array
+    {
+        return array_map(static fn ($ligne) => is_array($ligne) ? $ligne : $ligne->getData(), $lignes);
     }
 }

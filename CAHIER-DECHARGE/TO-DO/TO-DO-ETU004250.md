@@ -85,25 +85,25 @@
 
 ## Phase 11 — Boutique : catalogue public et panier
 
-- [ ] `CatalogueController` : accueil, catalogue (filtres, tri, pagination), fiche produit (404 si supprimé ou hors vente)
-- [ ] Cartes produit (image, prix, unité, rupture, bouton « Ajouter »), liste vide avec action
-- [ ] `PanierController` : index, ajouter, modifier, retirer, vider (tous en POST sauf index)
-- [ ] Contrôles serveur à l'ajout : produit existe, en vente, quantité ≤ stock et ≤ maximum
-- [ ] Affichage du panier : prix relus en BDD en une requête, alerte si stock baissé ou produit retiré
-- [ ] Totaux, frais de livraison, minimum de commande, panier vide
-- [ ] ✅ Tests de la phase 11 (panier visiteur, quantité trafiquée, prix modifié en back-office)
+- [x] `CatalogueController` : accueil, catalogue (filtres, tri, pagination), fiche produit (404 si supprimé ou hors vente)
+- [x] Cartes produit (image, prix, unité, rupture, bouton « Ajouter »), liste vide avec action
+- [x] `PanierController` : index, ajouter, modifier, retirer, vider (tous en POST sauf index)
+- [x] Contrôles serveur à l'ajout : produit existe, en vente, quantité ≤ stock et ≤ maximum
+- [x] Affichage du panier : prix relus en BDD en une requête, alerte si stock baissé ou produit retiré
+- [x] Totaux, frais de livraison, minimum de commande, panier vide
+- [x] ✅ Tests de la phase 11 (panier visiteur, quantité trafiquée, prix modifié en back-office)
 
 ## Phase 12 — Commandes (cœur métier)
 
-- [ ] **En premier** : `OrderModel::total(array $filtres)` (même WHERE que la liste) → prévenir ETU004169 (tableau de bord)
-- [ ] `CommandeService::passer()` : transaction, stock décrémenté sous condition, total calculé serveur, `jeton_envoi`, prix copiés, numéro, historique
-- [ ] Double envoi (`23000` sur `jeton_envoi`) → renvoie la commande déjà créée
-- [ ] `CommandeService::annuler()` (stock remis) et `changerStatut()` (liste blanche des transitions)
-- [ ] `CommandeClientController` : commander, mes commandes, détail (propriété), annuler si en attente
-- [ ] Page de confirmation de commande
-- [ ] `OrderController` (gestion) : liste filtrée + total, détail avec historique, changement de statut, annulation avec motif
+- [x] **En premier** : `OrderModel::total(array $filtres)` (même WHERE que la liste) → prévenir ETU004169 (tableau de bord)
+- [x] `CommandeService::passer()` : transaction, stock décrémenté sous condition, total calculé serveur, `jeton_envoi`, prix copiés, numéro, historique
+- [x] Double envoi (`23000` sur `jeton_envoi`) → renvoie la commande déjà créée
+- [x] `CommandeService::annuler()` (stock remis) et `changerStatut()` (liste blanche des transitions)
+- [x] `CommandeClientController` : commander, mes commandes, détail (propriété), annuler si en attente
+- [x] Page de confirmation de commande
+- [x] `OrderController` (gestion) : liste filtrée + total, détail avec historique, changement de statut, annulation avec motif
 - [ ] **[A+B]** Fournir `CommandeService::passer()` à ETU004169 pour la commande téléphonique
-- [ ] ✅ Tests de la phase 12 (stock, double clic, dernier article dans 2 onglets, annulation, prix trafiqué, transition interdite)
+- [x] ✅ Tests de la phase 12 (stock, double clic, dernier article dans 2 onglets, annulation, prix trafiqué, transition interdite)
 
 ## Phase 15 — Suppression (ma part)
 

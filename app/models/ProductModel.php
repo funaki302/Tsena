@@ -25,6 +25,7 @@ class ProductModel
         'prix'      => 'p.prix {sens}',
         'stock'     => 'p.stock {sens}',
         'en_vente'  => 'p.en_vente {sens}',
+        'nouveaute' => 'p.created_at {sens}',
     ];
     public const TRI_DEFAUT = 'nom';
     public const UNITES = [
@@ -90,6 +91,10 @@ class ProductModel
             $conditions[] = 'p.stock > p.seuil_alerte';
         }
 
+        if (($filtres['dispo'] ?? '') === '1' || ($filtres['dispo'] ?? null) === 1) {
+            $conditions[] = 'p.stock > 0';
+        }
+
         $enVente = $filtres['en_vente'] ?? '';
         if ($enVente === '0' || $enVente === '1' || $enVente === 0 || $enVente === 1) {
             $conditions[] = 'p.en_vente = ?';
@@ -108,6 +113,7 @@ class ProductModel
         }
         $sens = strtoupper($sens) === 'DESC' ? 'DESC' : 'ASC';
         $orderBy = str_replace('{sens}', $sens, self::TRIS[$tri]);
+        $ordreSecondaire = $tri === 'nouveaute' ? 'p.id DESC' : 'p.id ASC';
 
         $lignes = $this->db->fetchAll(
             "SELECT p.id, p.category_id, p.reference, p.nom, p.description, p.prix, p.unite,
@@ -116,7 +122,7 @@ class ProductModel
                FROM products p
                JOIN categories c ON c.id = p.category_id
               $where
-              ORDER BY $orderBy, p.id
+              ORDER BY $orderBy, $ordreSecondaire
               LIMIT " . max(1, $limite) . ' OFFSET ' . max(0, $offset),
             $params
         );
@@ -127,6 +133,63 @@ class ProductModel
     {
         [$where, $params] = $this->construireWhere($filtres);
         return (int) $this->db->fetchField("SELECT COUNT(*) FROM products p $where", $params);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function listerCatalogue(array $filtres, string $tri, string $sens, int $limite, int $offset): array
+    {
+        return $this->lister($this->filtresCatalogue($filtres), $tri, $sens, $limite, $offset);
+    }
+
+    public function compterCatalogue(array $filtres): int
+    {
+        return $this->compter($this->filtresCatalogue($filtres));
+    }
+
+    /** Produit visible dans la boutique, indépendamment de ce qui est stocké dans un ancien panier. */
+    public function trouverCatalogue(int $id): ?array
+    {
+        $ligne = $this->db->fetchRow(
+            'SELECT p.id, p.category_id, p.reference, p.nom, p.description, p.prix, p.unite,
+                    p.stock, p.seuil_alerte, p.image, p.en_vente, p.created_at,
+                    c.nom AS categorie_nom
+               FROM products p
+               JOIN categories c ON c.id = p.category_id
+              WHERE p.id = ? AND p.deleted_at IS NULL AND p.en_vente = 1',
+            [$id]
+        );
+        return $ligne !== null && count($ligne) > 0 ? $ligne->getData() : null;
+    }
+
+    /**
+     * Relit toutes les lignes du panier en une seule requête, y compris les produits qui ne sont
+     * plus vendus, afin que le contrôleur puisse les signaler et les retirer de la session.
+     *
+     * @param list<int> $ids
+     * @return list<array<string, mixed>>
+     */
+    public function trouverPourPanier(array $ids): array
+    {
+        $ids = array_values(array_unique($ids));
+        if ($ids === []) {
+            return [];
+        }
+        foreach ($ids as $id) {
+            if (!is_int($id) || $id <= 0) {
+                throw new InvalidArgumentException('Les identifiants du panier doivent être des entiers positifs.');
+            }
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $lignes = $this->db->fetchAll(
+            "SELECT p.id, p.category_id, p.nom, p.prix, p.unite, p.stock, p.image,
+                    p.en_vente, p.deleted_at, c.nom AS categorie_nom
+               FROM products p
+               JOIN categories c ON c.id = p.category_id
+              WHERE p.id IN ($placeholders)",
+            $ids
+        );
+        return $this->enTableaux($lignes);
     }
 
     /** Produit et catégorie, avec le nombre de commandes, en une requête. */
@@ -143,7 +206,7 @@ class ProductModel
               WHERE p.id = ? AND p.deleted_at IS NULL',
             [$id]
         );
-        return count($ligne) > 0 ? $ligne->getData() : null;
+        return $ligne !== null && count($ligne) > 0 ? $ligne->getData() : null;
     }
 
     /** Les cinq dernières commandes non annulées contenant ce produit. @return list<array<string, mixed>> */
@@ -264,6 +327,17 @@ class ProductModel
             'seuil_alerte' => (int) ($donnees['seuil_alerte'] ?? 0),
             'image'        => $image === '' ? null : $image,
             'en_vente'     => (int) ($donnees['en_vente'] ?? 0),
+        ];
+    }
+
+    private function filtresCatalogue(array $filtres): array
+    {
+        return [
+            'q'         => $filtres['q'] ?? '',
+            'categorie' => $filtres['categorie'] ?? '',
+            'prix_max'  => $filtres['prix_max'] ?? '',
+            'dispo'     => ($filtres['dispo'] ?? '') === '1' ? '1' : '',
+            'en_vente'  => '1',
         ];
     }
 

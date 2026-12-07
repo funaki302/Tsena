@@ -36,6 +36,21 @@ class CategoryModel
         return array_map(static fn ($ligne) => is_array($ligne) ? $ligne : $ligne->getData(), $lignes);
     }
 
+    /** @return list<array<string, mixed>> */
+    public function listerBoutique(): array
+    {
+        $lignes = $this->db->fetchAll(
+            'SELECT c.id, c.nom, c.description, COUNT(p.id) AS nb_produits
+               FROM categories c
+               LEFT JOIN products p
+                 ON p.category_id = c.id AND p.deleted_at IS NULL AND p.en_vente = 1
+              WHERE c.deleted_at IS NULL
+              GROUP BY c.id
+              ORDER BY c.ordre, c.nom COLLATE NOCASE, c.id'
+        );
+        return array_map(static fn ($ligne) => is_array($ligne) ? $ligne : $ligne->getData(), $lignes);
+    }
+
     public function trouver(int $id): ?array
     {
         $ligne = $this->db->fetchRow(
@@ -44,7 +59,7 @@ class CategoryModel
               WHERE id = ? AND deleted_at IS NULL',
             [$id]
         );
-        return count($ligne) > 0 ? $ligne->getData() : null;
+        return $ligne !== null && count($ligne) > 0 ? $ligne->getData() : null;
     }
 
     public function creer(array $donnees): int

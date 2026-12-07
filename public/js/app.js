@@ -60,6 +60,36 @@ document.addEventListener('input', (event) => {
 	}, delai));
 });
 
+const actualiserModeCommande = (form) => {
+	const mode = form.querySelector('input[name="mode_reception"]:checked');
+	if (!mode) {
+		return;
+	}
+	const livraison = mode.value === 'livraison';
+	const frais = form.querySelector('[data-commande-frais]');
+	const total = form.querySelector('[data-commande-total]');
+	const adresse = form.querySelector('#adresse');
+	if (frais) {
+		frais.textContent = livraison ? frais.dataset.livraison : frais.dataset.retrait;
+	}
+	if (total) {
+		total.textContent = livraison ? total.dataset.livraison : total.dataset.retrait;
+	}
+	if (adresse) {
+		adresse.required = livraison;
+	}
+};
+
+document.querySelectorAll('form[data-commande-mode]').forEach(actualiserModeCommande);
+document.addEventListener('change', (event) => {
+	const mode = event.target;
+	if (!(mode instanceof HTMLInputElement) || mode.name !== 'mode_reception'
+		|| !mode.form || !mode.form.hasAttribute('data-commande-mode')) {
+		return;
+	}
+	actualiserModeCommande(mode.form);
+});
+
 document.addEventListener('click', (event) => {
 	if (!(event.target instanceof Element)) {
 		return;

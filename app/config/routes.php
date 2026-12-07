@@ -3,8 +3,9 @@
 use app\controllers\AuthController;
 use app\controllers\NotificationController;
 use app\controllers\ProfilController;
+use app\controllers\boutique\{CatalogueController, CommandeClientController, PanierController};
 use app\controllers\admin\{CorbeilleController, JournalController, UserController};
-use app\controllers\gestion\{CategoryController, CustomerController, ProductController};
+use app\controllers\gestion\{CategoryController, CustomerController, OrderController, ProductController};
 use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
 use app\utils\MiseEnPage;
 use flight\Engine;
@@ -75,10 +76,14 @@ $provisoire = function (string $titre, string $texte): void {
 $router->group('', function (Router $router) use ($provisoire) {
 
 	// ── Boutique publique (tout le monde) : accueil, catalogue, fiche produit, panier ──────────
-	// TODO (B, phases 10-11) : routes du catalogue et du panier ici ; remplacer '/' par l'accueil.
-	$router->get('/', function () use ($provisoire) {
-		$provisoire('Accueil', 'La boutique arrive bientôt.');
-	});
+	$router->get('/', [CatalogueController::class, 'accueil']);
+	$router->get('/catalogue', [CatalogueController::class, 'catalogue']);
+	$router->get('/produit/@id:[0-9]+', [CatalogueController::class, 'produit']);
+	$router->get('/panier', [PanierController::class, 'index']);
+	$router->post('/panier/ajouter', [PanierController::class, 'ajouter']);
+	$router->post('/panier/modifier', [PanierController::class, 'modifier']);
+	$router->post('/panier/retirer', [PanierController::class, 'retirer']);
+	$router->post('/panier/vider', [PanierController::class, 'vider']);
 
 	// Liens reçus par e-mail : ils doivent marcher connecté ou non.
 	$router->get('/verifier-email/@token:[a-f0-9]{64}', [AuthController::class, 'verifierEmail']);
@@ -114,8 +119,11 @@ $router->group('', function (Router $router) use ($provisoire) {
 
 		// Client seulement
 		$router->group('', function (Router $router) {
-			// TODO (B, phase 12) : /commander, /mes-commandes, /mes-commandes/@id:[0-9]+, /mes-commandes/@id:[0-9]+/annuler
-			//      → détail et annulation via OrderModel::trouverPourClient($id, Auth::id()) ; null → 404.
+			$router->get('/commander', [CommandeClientController::class, 'formCommander']);
+			$router->post('/commander', [CommandeClientController::class, 'commander']);
+			$router->get('/mes-commandes', [CommandeClientController::class, 'mesCommandes']);
+			$router->get('/mes-commandes/@id:[0-9]+', [CommandeClientController::class, 'detail']);
+			$router->post('/mes-commandes/@id:[0-9]+/annuler', [CommandeClientController::class, 'annuler']);
 		}, [ClientMiddleware::class]);
 
 		// Gestionnaire + admin
@@ -148,7 +156,11 @@ $router->group('', function (Router $router) use ($provisoire) {
 			$router->post('/produits/@id:[0-9]+/modifier', [ProductController::class, 'mettreAJour']);
 			$router->get('/produits/@id:[0-9]+', [ProductController::class, 'voir']);
 
-			// TODO (B, phases 11-12) : catalogue public, panier et commandes.
+			// Commandes — phase 12 (B). La création de commande téléphonique [A+B] reste hors périmètre.
+			$router->get('/commandes', [OrderController::class, 'index']);
+			$router->get('/commandes/@id:[0-9]+', [OrderController::class, 'voir']);
+			$router->post('/commandes/@id:[0-9]+/statut', [OrderController::class, 'changerStatut']);
+			$router->post('/commandes/@id:[0-9]+/annuler', [OrderController::class, 'annuler']);
 		}, [GestionMiddleware::class]);
 
 		// Admin seulement
