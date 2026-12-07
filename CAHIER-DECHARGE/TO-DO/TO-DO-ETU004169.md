@@ -71,12 +71,12 @@
 
 ## Phase 7 — Authentification
 
-- [ ] `UserModel` : `trouverParEmail`, `trouverParId` (sans le hash), `motDePasseHash`, `creerClient` (transaction users + customers), `marquerEmailVerifie`, `changerMotDePasse`
-- [ ] `LoginAttemptModel` : `enregistrer`, `nbEchecsRecents`
-- [ ] `TokenModel` : `creer`, `valider`, `marquerUtilise`
-- [ ] `AuthController` : connexion (algorithme 7.3), déconnexion en POST, inscription, vérification e-mail
-- [ ] Vues `auth/` : champs typés, CSRF, erreurs sous les champs, saisie conservée, `e()` partout
-- [ ] ✅ Tests de la phase 7 (hash `$2y$`, blocage après 5 échecs, même message d'erreur, `role=admin` ignoré)
+- [ok] `UserModel` : `trouverParEmail`, `trouverParId` (sans le hash), `motDePasseHash`, `creerClient` (transaction users + customers), `marquerEmailVerifie`, `changerMotDePasse`
+- [ok] `LoginAttemptModel` : `enregistrer`, `nbEchecsRecents`
+- [ok] `TokenModel` : `creer`, `valider`, `marquerUtilise`
+- [ok] `AuthController` : connexion (algorithme 7.3), déconnexion en POST, inscription, vérification e-mail
+- [ok] Vues `auth/` : champs typés, CSRF, erreurs sous les champs, saisie conservée, `e()` partout
+- [ok] ✅ Tests de la phase 7 (hash `$2y$`, blocage après 5 échecs, même message d'erreur, `role=admin` ignoré)
 
 ## Phase 8 — Autorisation
 

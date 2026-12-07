@@ -7,6 +7,8 @@
  */
 $ds = DIRECTORY_SEPARATOR;
 require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php');
+// Fonctions globales des vues : e(), montant(), date_fr()… (phase 5.7)
+require(__DIR__ . $ds . '..' . $ds . 'utils' . $ds . 'helpers.php');
 if(file_exists(__DIR__. $ds . 'config.php') === false) {
 	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
 }

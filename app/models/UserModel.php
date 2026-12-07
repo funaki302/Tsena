@@ -6,16 +6,21 @@ namespace app\models;
 
 use flight\database\PdoWrapper;
 use flight\Engine;
+use Throwable;
 
 /**
- * Table users.
+ * Table users (comptes) — et la fiche customers créée avec un compte client.
+ *
+ * Seules trouverParEmail() et motDePasseHash() lisent le hash du mot de passe : aucune autre méthode
+ * ne le renvoie, il ne peut donc jamais arriver dans une vue [piège besoin 5].
  *
  * Phase 7.1 du TO-DO — responsable : A — ETU004169
- *
- * TODO (phase 7) : trouverParEmail(), trouverParId() (sans le hash), motDePasseHash(), creerClient() (transaction users + customers), marquerEmailVerifie(), changerMotDePasse()
  */
 class UserModel
 {
+    /** Colonnes « publiques » d'un compte (JAMAIS mot_de_passe). */
+    private const COLONNES = 'u.id, u.nom, u.prenom, u.email, u.role, u.email_verifie_at, u.langue, u.notif_email, u.actif, u.created_at';
+
     protected PdoWrapper $db;
 
     public function __construct(Engine $app)
@@ -24,22 +29,110 @@ class UserModel
     }
 
     /**
+     * Pour la CONNEXION uniquement : le compte avec son hash. null si inconnu ou supprimé.
+     * (Un compte désactivé est renvoyé : le contrôleur affiche alors un message adapté.)
+     *
+     * @return array<string, mixed>|null
+     */
+    public function trouverParEmail(string $email): ?array
+    {
+        $ligne = $this->db->fetchRow(
+            'SELECT ' . self::COLONNES . ', u.mot_de_passe FROM users u WHERE u.email = ? AND u.deleted_at IS NULL',
+            [trim($email)]
+        );
+        return count($ligne) > 0 ? $ligne->getData() : null;
+    }
+
+    /** @return array<string, mixed>|null le compte SANS le hash ; null si inconnu ou supprimé */
+    public function trouverParId(int $id): ?array
+    {
+        $ligne = $this->db->fetchRow(
+            'SELECT ' . self::COLONNES . ' FROM users u WHERE u.id = ? AND u.deleted_at IS NULL',
+            [$id]
+        );
+        return count($ligne) > 0 ? $ligne->getData() : null;
+    }
+
+    /**
      * L'utilisateur connecté, pour Auth::utilisateur() (phase 5.4), avec l'id de sa fiche client
      * en une seule requête. null si le compte n'existe pas, est supprimé ou désactivé.
-     * Les colonnes sont listées : le hash du mot de passe n'en fait JAMAIS partie [piège besoin 5].
      *
      * @return array<string, mixed>|null
      */
     public function trouverPourSession(int $id): ?array
     {
         $ligne = $this->db->fetchRow(
-            'SELECT u.id, u.nom, u.prenom, u.email, u.role, u.email_verifie_at, u.langue, u.notif_email,
-                    c.id AS customer_id
+            'SELECT ' . self::COLONNES . ', c.id AS customer_id
                FROM users u
                LEFT JOIN customers c ON c.user_id = u.id AND c.deleted_at IS NULL
               WHERE u.id = ? AND u.deleted_at IS NULL AND u.actif = 1',
             [$id]
         );
         return count($ligne) > 0 ? $ligne->getData() : null; // fetchRow() renvoie une Collection vide, pas null
+    }
+
+    /** Pour vérifier l'ancien mot de passe (profil, phase 14). */
+    public function motDePasseHash(int $id): ?string
+    {
+        $hash = $this->db->fetchField('SELECT mot_de_passe FROM users WHERE id = ? AND deleted_at IS NULL', [$id]);
+        return is_string($hash) ? $hash : null;
+    }
+
+    /**
+     * L'e-mail est-il déjà pris ? Les comptes SUPPRIMÉS comptent aussi :
+     * la contrainte UNIQUE de la colonne les inclut.
+     */
+    public function emailExiste(string $email, ?int $saufId = null): bool
+    {
+        return (int) $this->db->fetchField(
+            'SELECT COUNT(*) FROM users WHERE email = ? AND id <> ?',
+            [trim($email), $saufId ?? 0]
+        ) > 0;
+    }
+
+    /**
+     * Inscription d'un client : le compte ET sa fiche client, dans UNE transaction
+     * (jamais un compte sans fiche, ni l'inverse).
+     * Le rôle est écrit EN DUR dans le SQL : il ne vient jamais du formulaire [piège besoin 2].
+     *
+     * @param array{nom:string, prenom:string, email:string, telephone:string, mot_de_passe:string} $d
+     * @return int id du compte créé
+     */
+    public function creerClient(array $d): int
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->runQuery(
+                "INSERT INTO users (nom, prenom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, 'client')",
+                [$d['nom'], $d['prenom'], $d['email'], password_hash($d['mot_de_passe'], PASSWORD_DEFAULT)]
+            );
+            $id = (int) $this->db->lastInsertId();
+            $this->db->runQuery(
+                'INSERT INTO customers (user_id, nom, prenom, telephone, email) VALUES (?, ?, ?, ?, ?)',
+                [$id, $d['nom'], $d['prenom'], $d['telephone'], $d['email']]
+            );
+            $this->db->commit();
+            return $id;
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    public function marquerEmailVerifie(int $id): void
+    {
+        $this->db->runQuery(
+            "UPDATE users SET email_verifie_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+              WHERE id = ? AND email_verifie_at IS NULL",
+            [$id]
+        );
+    }
+
+    public function changerMotDePasse(int $id, string $nouveau): void
+    {
+        $this->db->runQuery(
+            'UPDATE users SET mot_de_passe = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+            [password_hash($nouveau, PASSWORD_DEFAULT), $id]
+        );
     }
 }

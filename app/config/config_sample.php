@@ -83,6 +83,7 @@ return [
 	'app' => [
 		'nom'                      => 'Tsena',
 		'url_site'                 => 'http://localhost:8000', // pour les liens dans les e-mails (jamais l'en-tête Host)
+		'afficher_liens_mail'      => true,  // DÉVELOPPEMENT : affiche aussi les liens des e-mails à l'écran (false en production)
 		'session_nom'              => 'tsena_session', // nom du cookie de session
 		'session_duree_inactivite' => 1800,  // 30 min sans activité → déconnexion [Besoin 1]
 		'tentatives_max'           => 5,     // échecs de connexion avant blocage [Besoin 1]

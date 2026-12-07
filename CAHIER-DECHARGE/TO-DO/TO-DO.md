@@ -688,6 +688,18 @@ Petites classes `static` dans `app/utils/`, namespace `app\utils`.
 > - 6 mauvais mots de passe → blocage ✔ ; e-mail inconnu et mauvais mot de passe → **même** message ✔
 > - Ajouter `role=admin` au formulaire d'inscription avec l'inspecteur → compte **client** quand même ✔
 
+> 💡 **Ce qui a été fait en phase 7** (A) — tout est testé dans le serveur :
+> - Routes dans `routes.php` : groupe `[SecurityHeadersMiddleware, CsrfMiddleware]` ; tokens contraints `@token:[a-f0-9]{64}`.
+>   Les routes d'exemple de Flight (`welcome`, `/hello-world`, `/api/users`) ont été retirées.
+> - Pages **provisoires** `/` (→ B, phase 11) et `/gestion` (→ A, phase 13) : les redirections après connexion y mènent.
+> - Liens d'e-mail : `app/log/mails.log` + flash `info` si `'afficher_liens_mail' => true` dans `config.php` (**recopier config_sample.php**).
+> - Jetons (vérification 24 h, réinitialisation 1 h) : à usage unique ; un nouveau lien « mot de passe oublié » annule les précédents.
+> - Mot de passe : 8 caractères minimum et 72 octets maximum (limite de bcrypt) ; `password_needs_rehash` à la connexion.
+> - Vues : `_champ.php` (libellé + champ + erreur reliée par `aria-describedby`) et `_illustration.php` (SVG de la maquette).
+> - ⚠️ **Écrits en avance pour B** (à reprendre, ne pas recréer) : `Flash`, `e()` dans `helpers.php`, `BaseController`
+>   (`afficher()`, `champ()`, `config()`), `layout/provisoire.php` + `public/css/provisoire.css` (à supprimer quand
+>   `layout/layout.php` existe : changer `BaseController::LAYOUT`). `CsrfMiddleware` (phase 8) est aussi déjà fait.
+
 ---
 
 ## PHASE 8 — Autorisation [A] [Besoin 2]
