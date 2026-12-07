@@ -13,16 +13,16 @@
 
 ## Phase 1 — Organiser le binôme
 
-- [ ] **[A+B]** Choisir le nom du supermarché et du projet → en-tête de `Flightphp-Avancement-20260712.md`
-- [ ] **[A+B]** Lire ensemble le cahier des charges et les 10 besoins fondamentaux
-- [ ] **[A+B]** Valider le tableau des rôles (0.2) et le tableau des droits (2.3)
-- [ ] **[A+B]** Se répartir les pistes de recherche (2.4)
-- [ ] Accepter l'invitation GitHub, cloner le dépôt, `composer install`
-- [ ] Copier `app/config/config_sample.php` → `app/config/config.php`
-- [ ] **[A+B]** Écrire les règles Git dans le `README.md` (branches, pas de push direct sur `master`, messages de commit)
-- [ ] Installer PHP ≥ 8.0, Composer, `pdo_sqlite` ; noter les versions dans le fichier d'avancement
-- [ ] **[A+B]** `composer start` → la page d'accueil Flight s'affiche
-- [ ] **[A+B]** Lire `bootstrap.php`, `config.php`, `services.php`, `routes.php` ; écrire le chemin d'une requête en 3 lignes
+- [x] **[A+B]** Choisir le nom du supermarché et du projet → en-tête de `Flightphp-Avancement-20260712.md`
+- [x] **[A+B]** Lire ensemble le cahier des charges et les 10 besoins fondamentaux
+- [x] **[A+B]** Valider le tableau des rôles (0.2) et le tableau des droits (2.3)
+- [x] **[A+B]** Se répartir les pistes de recherche (2.4)
+- [x] Accepter l'invitation GitHub, cloner le dépôt, `composer install`
+- [x] Copier `app/config/config_sample.php` → `app/config/config.php`
+- [x] **[A+B]** Écrire les règles Git dans le `README.md` (branches, pas de push direct sur `master`, messages de commit)
+- [x] Installer PHP ≥ 8.0, Composer, `pdo_sqlite` ; noter les versions dans le fichier d'avancement
+- [x] **[A+B]** `composer start` → la page d'accueil Tsena s'affiche
+- [x] **[A+B]** Lire `bootstrap.php`, `config.php`, `services.php`, `routes.php` ; écrire le chemin d'une requête en 3 lignes
 
 ## Phase 2 — Concevoir
 

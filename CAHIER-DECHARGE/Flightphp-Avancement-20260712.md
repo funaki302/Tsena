@@ -23,10 +23,10 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
+| 1 | Organisation du binôme | À faire | 07/12/2026 |
+| 2 | Environnement installé | À faire | 07/12/2026 |
+| 3 | Premier « Hello » avec Flight | À faire | 07/12/2026 |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire | 07/12/2026 |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | … |
@@ -42,20 +42,20 @@
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** ETU004169 prend le socle technique, l'authentification, les comptes, les clients et le tableau de bord. ETU004250 prend le design, la navigation, le catalogue, le panier et les commandes.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** Le `config.php` local était encore le modèle Flight ; il a été remplacé par `config_sample.php`. La page d'accueil Flight d'exemple a déjà été remplacée par la page provisoire de Tsena.
 
 ---
 
 ## Étape 2 : Environnement
 
-- [x] PHP installé (version : …)
-- [x] Composer installé (version : …)
+- [x] PHP installé (version : 8.3.32)
+- [x] Composer installé (version : 2.10.3)
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** La base SQLite n'existait pas encore ; elle a été créée avec `php DATA-BASE/init.php`.
 
 ---
 
@@ -63,26 +63,28 @@
 
 - [x] FlightPHP installé
 - [x] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+Le navigateur appelle `public/index.php`, qui charge `app/config/bootstrap.php` ; celui-ci charge la configuration, les services et les routes.
+Flight exécute la route correspondante avec ses middlewares, puis le contrôleur traite la requête et appelle les modèles si nécessaire.
+Le contrôleur rend une vue dans le layout ; Flight renvoie la réponse HTML au navigateur.
 
 ---
 
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Accès défini selon le rôle (détails dans `TO-DO.md`, section 2.3) | Catalogue, recherche, filtres et panier | Droits visiteur + commander, consulter et annuler ses commandes en attente, profil | Catalogue + gestion des catégories, produits, stocks, clients et commandes ; tableau de bord, commandes téléphoniques, profil | Droits gestionnaire + comptes, rôles, corbeille et journal |
 
 **Pistes de recherche traitées :**
 

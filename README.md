@@ -108,3 +108,10 @@ project-root/
 
 ## Do it!
 That's it! Go build something flipping sweet!
+
+## Règles de travail du binôme
+
+- Créer une branche par fonctionnalité, par exemple `feat/catalogue`, `feat/panier` ou `feat/commandes`.
+- Ne jamais pousser directement sur `master` : faire relire les changements par l'autre membre avant la fusion.
+- Rédiger les messages de commit en français, à l'impératif, par exemple : `Ajoute la pagination du catalogue`.
+- Faire `git pull` avant chaque séance et `git push` à la fin de chaque séance.
