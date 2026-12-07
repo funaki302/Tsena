@@ -43,7 +43,7 @@ $bandeau = function (string $nomSection) use ($section, $erreurs) {
 	$n = count($erreurs);
 	?>
 	<div class="flash flash-erreur" role="alert">
-		<span class="flash-icone" aria-hidden="true">✖</span>
+		<?= icone_message('erreur') ?>
 		<span>Rien n'a été modifié : <?= $n ?> champ<?= $n > 1 ? 's sont' : ' est' ?> à corriger.</span>
 	</div>
 	<?php
@@ -55,13 +55,15 @@ $verifie = $utilisateur['email_verifie_at'] !== null;
 <div class="gestion profil">
 	<div class="gestion-entete">
 		<div class="fiche-identite">
-			<span class="initiales initiales-grandes" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($utilisateur['prenom'], 0, 1) . mb_substr($utilisateur['nom'], 0, 1))) ?></span>
+			<span class="initiales initiales-grandes" aria-hidden="true"><?= e(initiales($utilisateur['prenom'], $utilisateur['nom'])) ?></span>
 			<div>
 				<h1>Mon profil</h1>
 				<span class="doux"><?= e($utilisateur['prenom'] . ' ' . $utilisateur['nom']) ?> · <?= e($roles[$utilisateur['role']] ?? $utilisateur['role']) ?> · membre depuis le <?= e(date_fr($utilisateur['created_at'])) ?></span>
 			</div>
 		</div>
 	</div>
+
+<?php include __DIR__ . '/../layout/flash.php'; ?>
 
 	<nav class="sommaire" aria-label="Sections du profil">
 		<a href="#infos">Mes informations</a>

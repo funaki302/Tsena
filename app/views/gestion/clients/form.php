@@ -32,13 +32,15 @@ $champ = function (string $nom, string $libelle, array $options = []) use ($vale
 $nbErreurs = count($erreurs);
 ?>
 <div class="gestion">
-	<div class="gestion-entete">
+	<div class="titre-page">
+		<?php include __DIR__ . '/../../layout/breadcrumb.php'; ?>
 		<h1><?= e($titre) ?></h1>
 	</div>
+	<?php include __DIR__ . '/../../layout/flash.php'; ?>
 
 	<?php if ($nbErreurs > 0): ?>
 		<div class="flash flash-erreur" role="alert">
-			<span class="flash-icone" aria-hidden="true">✖</span>
+			<?= icone_message('erreur') ?>
 			<span>La fiche n'a pas été enregistrée : <?= $nbErreurs ?> champ<?= $nbErreurs > 1 ? 's sont' : ' est' ?> à corriger. Vos autres saisies sont conservées.</span>
 		</div>
 	<?php endif; ?>
@@ -67,9 +69,9 @@ $nbErreurs = count($erreurs);
 			<?php $champ('ville', 'Ville', ['requis' => true]); ?>
 		</fieldset>
 
-		<div class="boutons">
-			<button type="submit" class="bouton-principal"><?= $client === null ? 'Créer la fiche' : 'Enregistrer les modifications' ?></button>
-			<a class="bouton-contour" href="<?= e($annuler) ?>">Annuler</a>
+		<div class="boutons boutons-fin">
+			<a class="bouton-contour bouton-grand" href="<?= e($annuler) ?>">Annuler</a>
+			<button type="submit" class="bouton-principal bouton-grand"><?= $client === null ? 'Créer la fiche' : 'Enregistrer' ?></button>
 		</div>
 	</form>
 </div>

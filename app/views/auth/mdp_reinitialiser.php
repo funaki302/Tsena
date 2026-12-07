@@ -16,10 +16,12 @@ $champ = function (string $nom, string $libelle, ?string $aide = null) use ($err
 	<?php include __DIR__ . '/_illustration.php'; ?>
 
 	<section class="compte-panneau">
-		<div>
+		<div class="compte-titre">
 			<h1>Nouveau mot de passe</h1>
 			<p class="chapo">Choisissez un mot de passe que vous n'utilisez pas ailleurs.</p>
 		</div>
+
+		<?php include __DIR__ . "/../layout/flash.php"; ?>
 
 		<form class="formulaire" method="post" action="/reinitialiser/<?= e($token) ?>" novalidate>
 			<?= Csrf::champ() ?>

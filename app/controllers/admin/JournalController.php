@@ -53,7 +53,7 @@ class JournalController extends BaseController
             'auteurs'    => $auteurs,
             'query'      => $query,
             'pagination' => $pagination,
-        ], 'Journal des actions', [['Administration', '/admin/corbeille'], ['Journal des actions', null]]);
+        ], 'Journal des actions', [['Administration', null], ['Journal des actions', null]]);
     }
 
     /** « 2026-12-07 » (minuit, heure locale) ou null si absent ou invalide. */

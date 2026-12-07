@@ -20,14 +20,16 @@ $champ = function (string $nom, string $libelle, string $type, string $autocompl
 			<a href="/inscription">Créer un compte</a>
 		</nav>
 
-		<div>
+		<div class="compte-titre">
 			<h1>Bon retour !</h1>
 			<p class="chapo">Connectez-vous pour valider votre commande.</p>
 		</div>
 
+		<?php include __DIR__ . "/../layout/flash.php"; ?>
+
 		<?php if (method_exists(Panier::class, 'nbArticles') && Panier::nbArticles() > 0): ?>
 			<div class="flash flash-info" role="status">
-				<span class="flash-icone" aria-hidden="true">ℹ</span>
+				<?= icone_message('info') ?>
 				<span>Votre panier (<?= (int) Panier::nbArticles() ?> articles) est conservé après la connexion.</span>
 			</div>
 		<?php endif; ?>

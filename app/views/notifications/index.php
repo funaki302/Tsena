@@ -11,9 +11,10 @@ $query = $filtreNonLues ? ['filtre' => 'non-lues'] : [];
 ?>
 <div class="gestion notifications">
 	<div class="gestion-entete">
-		<div>
+		<div class="titre-page">
+			<?php include __DIR__ . '/../layout/breadcrumb.php'; ?>
 			<h1>Notifications</h1>
-			<p class="doux"><?= $nbNonLues === 0 ? 'Tout est lu.' : ($nbNonLues > 1 ? "$nbNonLues non lues" : '1 non lue') ?></p>
+			<p class="chapo-page"><?= $nbNonLues === 0 ? 'Tout est lu.' : ($nbNonLues > 1 ? "$nbNonLues non lues" : '1 non lue') ?></p>
 		</div>
 		<?php if ($nbNonLues > 0): ?>
 			<form method="post" action="/notifications/tout-lire" class="en-ligne">
@@ -22,6 +23,8 @@ $query = $filtreNonLues ? ['filtre' => 'non-lues'] : [];
 			</form>
 		<?php endif; ?>
 	</div>
+
+<?php include __DIR__ . '/../layout/flash.php'; ?>
 
 	<nav class="sommaire" aria-label="Filtrer les notifications">
 		<a href="/notifications"<?= $filtreNonLues ? '' : ' aria-current="page"' ?>>Toutes</a>

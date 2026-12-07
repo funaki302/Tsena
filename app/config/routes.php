@@ -3,9 +3,10 @@
 use app\controllers\AuthController;
 use app\controllers\NotificationController;
 use app\controllers\ProfilController;
-use app\controllers\admin\{CorbeilleController, JournalController};
+use app\controllers\admin\{CorbeilleController, JournalController, UserController};
 use app\controllers\gestion\CustomerController;
 use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
+use app\utils\MiseEnPage;
 use flight\Engine;
 use flight\net\Router;
 
@@ -19,13 +20,9 @@ use flight\net\Router;
  * @var Engine $app
  */
 
-// Page provisoire (mise en page provisoire) tant que la vraie page n'existe pas.
-$provisoire = function (string $titre, string $texte) use ($app) {
-	$app->render('layout/provisoire', [
-		'titre'   => $titre,
-		'ariane'  => [],
-		'contenu' => '<h1>' . e($titre) . '</h1><p>' . e($texte) . '</p>',
-	]);
+// Page d'attente (titre + texte, dans la bonne mise en page) tant que la vraie page n'existe pas.
+$provisoire = function (string $titre, string $texte): void {
+	echo MiseEnPage::pageSimple($titre, $texte);
 };
 
 $router->group('', function (Router $router) use ($provisoire) {
@@ -78,7 +75,7 @@ $router->group('', function (Router $router) use ($provisoire) {
 		$router->group('/gestion', function (Router $router) use ($provisoire) {
 			// TODO (A, phase 13) : remplacer par le tableau de bord.
 			$router->get('', function () use ($provisoire) {
-				$provisoire('Gestion', 'Le tableau de bord arrive bientôt.');
+				$provisoire('Tableau de bord', 'Le tableau de bord arrive bientôt.');
 			});
 			// Clients — phase 9 (A). « nouveau » est déclaré AVANT @id, et @id n'accepte que des chiffres.
 			$router->get('/clients', [CustomerController::class, 'index']);
@@ -101,7 +98,14 @@ $router->group('', function (Router $router) use ($provisoire) {
 			$router->get('/corbeille/@onglet:[a-z]+/@id:[0-9]+/supprimer', [CorbeilleController::class, 'confirmerSuppression']);
 			$router->post('/corbeille/@onglet:[a-z]+/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimerDefinitivement']);
 			$router->get('/journal', [JournalController::class, 'index']);
-			// TODO (A, phase 16) : comptes.
+			// Comptes et rôles — phase 16 (A).
+			$router->get('/comptes', [UserController::class, 'index']);
+			$router->post('/comptes', [UserController::class, 'enregistrer']);
+			$router->get('/comptes/@id:[0-9]+', [UserController::class, 'voir']);
+			$router->post('/comptes/@id:[0-9]+/role', [UserController::class, 'changerRole']);
+			$router->post('/comptes/@id:[0-9]+/desactiver', [UserController::class, 'desactiver']);
+			$router->post('/comptes/@id:[0-9]+/reactiver', [UserController::class, 'reactiver']);
+			$router->post('/comptes/@id:[0-9]+/supprimer', [UserController::class, 'supprimer']);
 		}, [AdminMiddleware::class]);
 
 	}, [AuthMiddleware::class]);

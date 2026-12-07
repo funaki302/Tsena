@@ -213,6 +213,138 @@ class UserModel implements Corbeillable
         );
     }
 
+    /* ------------------------------------------------------------ administration des comptes (phase 16) */
+
+    public const ROLES = ['client' => 'Client', 'gestionnaire' => 'Gestionnaire', 'admin' => 'Administrateur'];
+
+    /** Dernière connexion réussie (une sous-requête par ligne affichée, sur un index : pas de requête PHP en boucle). */
+    private const DERNIERE_CONNEXION = '(SELECT MAX(la.created_at) FROM login_attempts la WHERE la.email = u.email AND la.reussie = 1)';
+
+    /**
+     * @param array{q?: string, role?: string, etat?: string} $filtres déjà ramenés à des valeurs permises
+     * @return array{0: string, 1: list<mixed>}
+     */
+    private function whereComptes(array $filtres): array
+    {
+        $conditions = ['u.deleted_at IS NULL'];
+        $params     = [];
+        $q = trim((string) ($filtres['q'] ?? ''));
+        if ($q !== '') {
+            $motif = '%' . addcslashes($q, '%_\\') . '%';
+            $conditions[] = "(u.nom LIKE ? ESCAPE '\\' OR u.prenom LIKE ? ESCAPE '\\' OR u.email LIKE ? ESCAPE '\\'
+                              OR (u.prenom || ' ' || u.nom) LIKE ? ESCAPE '\\')";
+            array_push($params, $motif, $motif, $motif, $motif);
+        }
+        $role = $filtres['role'] ?? '';
+        if ($role === 'equipe') {
+            $conditions[] = "u.role IN ('gestionnaire', 'admin')";
+        } elseif (isset(self::ROLES[$role])) {
+            $conditions[] = 'u.role = ?';
+            $params[]     = $role;
+        }
+        $etat = $filtres['etat'] ?? '';
+        if ($etat === 'actif' || $etat === 'desactive') {
+            $conditions[] = 'u.actif = ' . ($etat === 'actif' ? 1 : 0);
+        }
+        return ['WHERE ' . implode(' AND ', $conditions), $params];
+    }
+
+    /** Comptes (non supprimés) : l'équipe d'abord (admin, gestionnaires), puis les clients, par nom. */
+    public function listerComptes(array $filtres, int $limite, int $offset): array
+    {
+        [$where, $params] = $this->whereComptes($filtres);
+        $lignes = $this->db->fetchAll(
+            'SELECT ' . self::COLONNES . ', ' . self::DERNIERE_CONNEXION . " AS derniere_connexion
+               FROM users u
+               $where
+              ORDER BY CASE u.role WHEN 'admin' THEN 0 WHEN 'gestionnaire' THEN 1 ELSE 2 END,
+                       u.nom COLLATE NOCASE, u.prenom COLLATE NOCASE, u.id
+              LIMIT " . max(1, $limite) . ' OFFSET ' . max(0, $offset),
+            $params
+        );
+        return array_map(static fn ($l) => $l->getData(), $lignes);
+    }
+
+    public function compterComptes(array $filtres): int
+    {
+        [$where, $params] = $this->whereComptes($filtres);
+        return (int) $this->db->fetchField("SELECT COUNT(*) FROM users u $where", $params);
+    }
+
+    /** Un compte (non supprimé) avec sa dernière connexion et sa fiche client éventuelle. */
+    public function trouverPourAdmin(int $id): ?array
+    {
+        $ligne = $this->db->fetchRow(
+            'SELECT ' . self::COLONNES . ', ' . self::DERNIERE_CONNEXION . ' AS derniere_connexion, c.id AS customer_id
+               FROM users u
+               LEFT JOIN customers c ON c.user_id = u.id AND c.deleted_at IS NULL
+              WHERE u.id = ? AND u.deleted_at IS NULL',
+            [$id]
+        );
+        return count($ligne) > 0 ? $ligne->getData() : null;
+    }
+
+    /** Administrateurs actifs (jamais 0 : le dernier ne peut être ni rétrogradé, ni désactivé, ni supprimé). */
+    public function nbAdminsActifs(): int
+    {
+        return (int) $this->db->fetchField(
+            "SELECT COUNT(*) FROM users WHERE role = 'admin' AND actif = 1 AND deleted_at IS NULL"
+        );
+    }
+
+    /**
+     * Change le rôle. Un compte qui devient client reçoit une fiche client s'il n'en a pas
+     * (téléphone à compléter dans son profil), sinon il ne pourrait pas commander.
+     */
+    public function changerRole(int $id, string $role): void
+    {
+        if (!isset(self::ROLES[$role])) {
+            throw new \InvalidArgumentException("Rôle inconnu : $role");
+        }
+        $this->db->beginTransaction();
+        try {
+            $this->db->runQuery(
+                'UPDATE users SET role = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
+                [$role, $id]
+            );
+            if ($role === 'client') {
+                $this->db->runQuery(
+                    "INSERT INTO customers (user_id, nom, prenom, telephone, email)
+                     SELECT u.id, u.nom, u.prenom, '', u.email FROM users u
+                      WHERE u.id = ? AND NOT EXISTS (SELECT 1 FROM customers c WHERE c.user_id = u.id)",
+                    [$id]
+                );
+            }
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    /** Désactive (false) ou réactive (true). Un compte désactivé est déconnecté à sa page suivante (AuthMiddleware). */
+    public function changerActif(int $id, bool $actif): bool
+    {
+        return $this->db->runQuery(
+            'UPDATE users SET actif = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL AND actif <> ?',
+            [$actif ? 1 : 0, $id, $actif ? 1 : 0]
+        )->rowCount() === 1;
+    }
+
+    /**
+     * Compte gestionnaire : rôle écrit EN DUR ; mot de passe aléatoire que personne ne connaît
+     * (la personne choisit le sien avec le lien reçu par e-mail).
+     * @return int id créé (PDOException 23000 si l'e-mail est pris entre-temps)
+     */
+    public function creerGestionnaire(string $nom, string $prenom, string $email): int
+    {
+        $this->db->runQuery(
+            "INSERT INTO users (nom, prenom, email, mot_de_passe, role) VALUES (?, ?, ?, ?, 'gestionnaire')",
+            [$nom, $prenom, $email, password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT)]
+        );
+        return (int) $this->db->lastInsertId();
+    }
+
     /* ------------------------------------------------------------ corbeille (phase 15) */
 
     /**

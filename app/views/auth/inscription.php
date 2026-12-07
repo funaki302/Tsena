@@ -21,19 +21,21 @@ $champ = function (string $nom, string $libelle, string $type, string $autocompl
 			<a href="/inscription" aria-current="page">Créer un compte</a>
 		</nav>
 
-		<div>
+		<div class="compte-titre">
 			<h1>Créer un compte</h1>
 			<p class="chapo">Pour commander et suivre vos livraisons.</p>
 		</div>
 
+		<?php include __DIR__ . "/../layout/flash.php"; ?>
+
 		<?php if (!empty($erreurs)): ?>
 			<div class="flash flash-erreur" role="alert">
-				<span class="flash-icone" aria-hidden="true">✖</span>
+				<?= icone_message('erreur') ?>
 				<span>Le formulaire contient <?= count($erreurs) ?> erreur<?= count($erreurs) > 1 ? 's' : '' ?> : corrigez les champs indiqués.</span>
 			</div>
 		<?php endif; ?>
 
-		<form class="formulaire" method="post" action="/inscription" novalidate>
+		<form class="formulaire formulaire-serre" method="post" action="/inscription" novalidate>
 			<?= Csrf::champ() ?>
 			<div class="deux-colonnes">
 				<?php $champ('nom', 'Nom', 'text', 'family-name'); ?>

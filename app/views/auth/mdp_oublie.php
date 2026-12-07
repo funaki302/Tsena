@@ -13,10 +13,12 @@ $valeur = $valeurs['email'] ?? ''; $erreur = $erreurs['email'] ?? null;
 	<?php include __DIR__ . '/_illustration.php'; ?>
 
 	<section class="compte-panneau">
-		<div>
+		<div class="compte-titre">
 			<h1>Mot de passe oublié</h1>
 			<p class="chapo">Saisissez l'adresse e-mail de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
 		</div>
+
+		<?php include __DIR__ . "/../layout/flash.php"; ?>
 
 		<form class="formulaire" method="post" action="/mot-de-passe-oublie" novalidate>
 			<?= Csrf::champ() ?>

@@ -635,6 +635,23 @@ Petites classes `static` dans `app/utils/`, namespace `app\utils`.
 
 > ✅ **Test** : `/nimporte-quoi` → 404 avec liens ; le menu change quand on se connecte avec chaque rôle (après phase 7).
 
+> 💡 **Ce qui a été fait en avance par A pour la phase 6** (pour que les pages de A soient fidèles à `design/`) :
+> - **Deux mises en page, copies des maquettes** : `layout/layout.php` (boutique : `entete.php` = ShopHeader,
+>   `pied.php` = ShopFooter) et `layout/gestion.php` (barre latérale `menu.php` = GestionSidebar, fond `#F7F7F7`).
+>   `BaseController::afficher()` choisit **seule** la bonne (`app\utils\MiseEnPage::choisir()`) : `/gestion` et `/admin`
+>   (et `/profil`, `/notifications` pour le personnel) → gestion ; tout le reste → boutique. **B n'a rien à faire** :
+>   ses pages produits, catégories, commandes, catalogue, panier prendront la bonne mise en page.
+> - Page plein écran (sans le bloc de 1200 px, comme Connexion ou l'accueil) : `protected bool $pleinePage = true;` dans le contrôleur.
+> - **Fil d'Ariane** : `afficher()` passe `$ariane` à la vue, qui inclut `layout/breadcrumb.php` **au-dessus de son h1**
+>   dans `<div class="titre-page">` (comme dans les maquettes). **Messages flash** : `layout/flash.php` (icône SVG + texte
+>   + couleur), inclus par la vue sous le titre ; sinon la mise en page les affiche en haut.
+> - **Polices** Inter et Poppins servies par le site (`public/fonts/`, licences OFL jointes) : la CSP bloque Google Fonts.
+> - `style.css` (base, en-tête, pied, barre latérale, pages de compte, messages) et `gestion.css` (tableaux, filtres,
+>   badges, fiches, formulaires du back-office) : **réutiliser ces classes** plutôt que d'en recréer.
+> - Page 403 : `MiseEnPage::pageSimple()` (utilisée par les middlewares). `provisoire.php` et `provisoire.css` sont supprimés.
+> - **Reste à B** : `app.js` (avec `nonce`, `data-confirmer`, bouton « × » des messages), pages 404/500, `pagination.php`,
+>   liens Épicerie/Boissons/Produits frais du pied de page vers le filtre de catégorie, infos du magasin (`[CROCHETS]`).
+
 ---
 
 ## PHASE 7 — Authentification [A] [Besoin 1]
@@ -1082,6 +1099,16 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 - [ ] **[A]** Désactiver / réactiver un compte → un compte désactivé est déconnecté à sa page suivante (`Auth::utilisateur()` relit la BDD)
 
 > ✅ **Test** : l'admin rétrograde un gestionnaire en client → ce dernier perd l'accès à `/gestion` dès sa page suivante ✔
+
+> 💡 **Ce qui a été fait en phase 16** (A) — testé dans le serveur :
+> - Une page `/admin/comptes` (maquette Comptes) : liste filtrée (nom/e-mail, rôle dont « Équipe », état), dernière connexion
+>   (lue dans `login_attempts`), rôle modifiable par ligne, désactiver/réactiver, formulaire « Créer un compte gestionnaire ».
+>   Fiche `/admin/comptes/@id` : rôle, désactivation, **suppression** (corbeille, onglet Comptes, avec « Annuler »).
+> - Règles vérifiées côté serveur : jamais son propre compte ; le dernier admin actif ne perd jamais ses droits.
+> - Un compte qui devient **client** reçoit une fiche `customers` s'il n'en a pas (téléphone vide, à compléter dans son profil).
+> - Nouveau gestionnaire : mot de passe aléatoire inconnu + lien `/reinitialiser/…` valable 7 jours. Utiliser ce lien
+>   marque aussi l'e-mail comme vérifié (modifié dans `AuthController::reinitialiser()`).
+> - Journal : `creation_compte`, `changement_role` (« Gestionnaire → Client »), `desactivation`, `reactivation`, `suppression`.
 
 ---
 

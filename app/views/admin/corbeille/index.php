@@ -9,10 +9,13 @@
 use app\utils\Csrf;
 ?>
 <div class="gestion">
-	<div>
+	<div class="titre-page">
+		<?php include __DIR__ . '/../../layout/breadcrumb.php'; ?>
 		<h1>Corbeille</h1>
-		<p class="doux">Les éléments supprimés restent ici : vous pouvez les restaurer à tout moment. Les commandes ne se suppriment pas, elles s'annulent.</p>
+		<p class="chapo-page">Les éléments supprimés restent ici : vous pouvez les restaurer à tout moment. Les commandes ne se suppriment pas, elles s'annulent.</p>
 	</div>
+
+<?php include __DIR__ . '/../../layout/flash.php'; ?>
 
 	<nav class="onglets-admin" aria-label="Type d'élément">
 		<?php foreach ($onglets as $cle => $libelle): ?>
@@ -28,14 +31,14 @@ use app\utils\Csrf;
 			</div>
 		<?php else: ?>
 			<div class="defilement">
-				<table class="tableau">
+				<table class="tableau tableau-corbeille">
 					<thead>
 						<tr>
 							<th scope="col"><?= e(rtrim($onglets[$onglet], 's')) ?></th>
 							<th scope="col">Supprimé le</th>
 							<th scope="col">Par</th>
 							<th scope="col"><?= $onglet === 'comptes' ? 'Rôle' : 'Utilisation' ?></th>
-							<th scope="col">Actions</th>
+							<th scope="col" class="col-actions">Actions</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -44,27 +47,27 @@ use app\utils\Csrf;
 								<td>
 									<span class="client-nom">
 										<span><?= e($el['libelle']) ?></span>
-										<?php if (!empty($el['detail'])): ?><small><?= e($el['detail']) ?></small><?php endif; ?>
+										<?php if (!empty($el['detail'])): ?><small<?= $onglet === 'produits' ? ' class="mono"' : '' ?>><?= e($el['detail']) ?></small><?php endif; ?>
 									</span>
 								</td>
 								<td class="sans-retour doux"><?= e(date_fr($el['deleted_at'], true)) ?></td>
-								<td><?= e($el['par']) ?></td>
-								<td><?= e($el['info']) ?></td>
-								<td>
-									<div class="actions-ligne">
+								<td class="doux"><?= e($el['par']) ?></td>
+								<td class="doux"><?= e($el['info']) ?></td>
+								<td class="col-actions">
+									<span class="actions-ligne">
 										<form method="post" action="/admin/corbeille/<?= e($onglet) ?>/<?= (int) $el['id'] ?>/restaurer" class="en-ligne">
 											<?= Csrf::champ() ?>
-											<button type="submit" class="bouton-contour">
+											<button type="submit" class="bouton-ligne bouton-ligne-noir">
 												<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"></path><path d="M4 4v5h5"></path></svg>
 												Restaurer<span class="visuellement-cache"> « <?= e($el['libelle']) ?> »</span>
 											</button>
 										</form>
 										<?php if ($el['refusDefinitif'] === null): ?>
-											<a class="lien-danger" href="/admin/corbeille/<?= e($onglet) ?>/<?= (int) $el['id'] ?>/supprimer">Supprimer définitivement<span class="visuellement-cache"> « <?= e($el['libelle']) ?> »</span></a>
+											<a class="bouton-ligne bouton-ligne-danger" href="/admin/corbeille/<?= e($onglet) ?>/<?= (int) $el['id'] ?>/supprimer">Supprimer définitivement<span class="visuellement-cache"> « <?= e($el['libelle']) ?> »</span></a>
 										<?php else: ?>
-											<small class="doux"><?= e($el['refusDefinitif']) ?></small>
+											<small><?= e($el['refusDefinitif']) ?></small>
 										<?php endif; ?>
-									</div>
+									</span>
 								</td>
 							</tr>
 						<?php endforeach; ?>

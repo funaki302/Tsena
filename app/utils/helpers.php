@@ -67,3 +67,26 @@ if (!function_exists('statut_commande')) {
         ][$statut] ?? [$statut, 'statut-annulee'];
     }
 }
+
+if (!function_exists('initiales')) {
+    /** « Hery Rakoto » → « HR » (pastilles des maquettes). */
+    function initiales(string $prenom, string $nom): string
+    {
+        return mb_strtoupper(mb_substr(trim($prenom), 0, 1) . mb_substr(trim($nom), 0, 1));
+    }
+}
+
+if (!function_exists('icone_message')) {
+    /** Icône SVG d'un message (succes, erreur, alerte, info), décorative : le texte dit déjà tout. */
+    function icone_message(string $type): string
+    {
+        $traits = [
+            'succes' => '<circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path>',
+            'erreur' => '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5h.01"></path>',
+            'alerte' => '<path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18h.01"></path>',
+            'info'   => '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path>',
+        ][$type] ?? '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path>';
+        return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            . $traits . '</svg>';
+    }
+}

@@ -26,6 +26,9 @@ class AuthController extends BaseController
 {
     use OutilsCompte; // règles du mot de passe, lien de vérification d'e-mail
 
+    /** Pages de compte : illustration pleine hauteur à gauche, comme design/Connexion.dc.html. */
+    protected bool $pleinePage = true;
+
     /** Durée de validité du lien « mot de passe oublié », en minutes. */
     private const DUREE_RESET_MDP_MIN = 60;
 
@@ -288,7 +291,10 @@ class AuthController extends BaseController
             $this->app->redirect('/connexion');
             return;
         }
-        (new UserModel($this->app))->changerMotDePasse($jeton['user_id'], $mdp);
+        $users = new UserModel($this->app);
+        $users->changerMotDePasse($jeton['user_id'], $mdp);
+        // Le lien est arrivé dans cette boîte mail : l'adresse est donc valide (cas du gestionnaire créé par l'admin).
+        $users->marquerEmailVerifie($jeton['user_id']);
         $tokens->invaliderTous($jeton['user_id'], TokenModel::RESET_MDP);
 
         Flash::ajouter('succes', 'Votre mot de passe a été changé. Vous pouvez vous connecter.');
