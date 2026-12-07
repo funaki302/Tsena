@@ -518,6 +518,19 @@ CREATE TABLE audit_logs (                               -- niveau 3 : journal de
 > ✅ **Test** : route temporaire `/test-bdd` qui affiche 3 produits. Puis la **supprimer**.
 > ⚠️ Piège Flight : une route qui **renvoie `true`** passe à la suivante → 404. Ne rien renvoyer.
 
+> 💡 **Ce qui a été fait en phase 4** (à lire par les **deux** membres avant d'écrire un modèle) :
+> - **Options PDO** dans `services.php` : erreurs en exceptions, `FETCH_ASSOC` par défaut, vraies requêtes préparées
+>   (`LIMIT ? OFFSET ?` fonctionne avec des entiers).
+> - **Base absente** : SQLite est ouvert avec `SQLITE_OPEN_READWRITE`, donc **sans jamais créer** de fichier.
+>   Sans ça, une base **vide** était créée en silence. Si l'erreur « unable to open database file » apparaît : `php DATA-BASE/init.php`.
+> - `PRAGMA foreign_keys = ON` et `PRAGMA busy_timeout = 5000` sont exécutés **à chaque connexion** (rappel de `register()`). Testé : supprimer une catégorie qui a des produits → refusé.
+> - **Pièges de `PdoWrapper` (Flight 3.17)** :
+>   - `fetchRow()` **ajoute `LIMIT 1`** à la requête s'il n'y en a pas. Donc **jamais** `fetchRow()` / `fetchField()` pour un `PRAGMA` : utiliser `runQuery(...)->fetchColumn()`.
+>   - `fetchRow()` sans résultat renvoie une **`Collection` vide**, pas `null`. Dans un modèle : `return count($ligne) ? $ligne->getData() : null;`
+>   - `fetchAll()` renvoie un tableau de `Collection` : `$ligne['nom']` marche, mais pour passer un vrai tableau à une vue, `->getData()`.
+> - **Session** : cookie `tsena_session`, `HttpOnly`, `SameSite=Lax`, `Secure` seulement en HTTPS, `use_strict_mode`. Démarrée dans `services.php`, jamais en ligne de commande.
+> - **Config accessible partout** : `$app->get('config')['app']['par_page']`. Nom de l'application : `Tsena` (comme les maquettes).
+
 ---
 
 ## PHASE 5 — Les utilitaires

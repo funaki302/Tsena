@@ -53,11 +53,11 @@
 
 ## Phase 4 — Brancher Flight à SQLite et à la session
 
-- [ ] `config.php` : chemin SQLite, fuseau `Indian/Antananarivo`, section `app`
-- [ ] `config.php` bien ignoré par Git ; mêmes clés (sans secrets) dans `config_sample.php`
-- [ ] `services.php` : connexion SQLite + `PRAGMA foreign_keys = ON` + `$app->set('config', ...)`
-- [ ] Session sécurisée (`httponly`, `samesite`)
-- [ ] ✅ Route `/test-bdd` testée puis supprimée
+- [ok] `config.php` : chemin SQLite, fuseau `Indian/Antananarivo`, section `app`
+- [ok] `config.php` bien ignoré par Git ; mêmes clés (sans secrets) dans `config_sample.php`
+- [ok] `services.php` : connexion SQLite + `PRAGMA foreign_keys = ON` + `$app->set('config', ...)`
+- [ok] Session sécurisée (`httponly`, `samesite`)
+- [ok] ✅ Route `/test-bdd` testée puis supprimée
 - [ ] **Pousser** la phase 4 pour que ETU004250 puisse travailler sur la base
 
 ## Phase 5 — Utilitaires (à pousser tôt : ETU004250 en dépend)
