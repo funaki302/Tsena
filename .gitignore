@@ -4,3 +4,9 @@ app/config/config.php
 composer.lock
 .vagrant/
 .runway-creds.json
+
+# Fichiers privés / assistant IA (ne jamais versionner)
+consigne.md
+CLAUDE.md
+.claude/
+TO-DO-EXAMPLE/*
