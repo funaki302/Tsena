@@ -98,7 +98,7 @@
 ## Phase 12 — Commandes (ma part)
 
 - [ ] **[A+B]** Formulaire de commande téléphonique `/gestion/commandes/nouvelle?client=@id` (client, 5 lignes produit + quantité, mode de réception) qui appelle `CommandeService::passer()` de ETU004250
-- [ ] Bouton « Saisir une commande » sur la fiche client
+- [ok] Bouton « Saisir une commande » sur la fiche client
 
 ## Phase 13 — Tableau de bord (niveau 2)
 
