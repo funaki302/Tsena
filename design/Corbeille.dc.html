@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Corbeille — Administration Tsena</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F7F7}
+a{color:#A82E2E}a:hover{color:#8A2424}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; font-family: 'Poppins', system-ui, sans-serif; color: #111111; background: #F7F7F7">
+  <div style="flex: 1 1 240px; display: flex">
+    <dc-import name="GestionSidebar" active="corbeille" admin="{{ true }}" hint-size="100%,820px"></dc-import>
+  </div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <nav aria-label="Fil d'Ariane" style="font-size: 13px; color: #666666; display: flex; gap: 8px"><span>Administration</span><span aria-hidden="true">/</span><span aria-current="page">Corbeille</span></nav>
+      <h1 style="margin: 0; font-family: 'Inter', sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.5px">Corbeille</h1>
+      <p style="margin: 4px 0 0; font-size: 14px; color: #444444">Les éléments supprimés restent ici : vous pouvez les restaurer à tout moment. Les commandes ne se suppriment pas, elles s'annulent.</p>
+    </div>
+
+    <nav aria-label="Type d'élément" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #D9D9D9">
+      <sc-for list="{{ onglets }}" as="o" hint-placeholder-count="4">
+        <a href="/Corbeille.dc.html" aria-current="{{ o.cur }}" style="min-height: 46px; padding: 0 18px; display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 14px; {{o.style}}">{{o.nom}} <span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #EFEFEF; color: #333333; font-size: 12px; display: flex; align-items: center; justify-content: center">{{o.n}}</span></a>
+      </sc-for>
+    </nav>
+
+    <section aria-label="Produits supprimés" style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 6px; overflow-x: auto">
+      <table style="width: 100%; min-width: 780px; border-collapse: collapse; font-size: 14px">
+        <thead>
+          <tr style="background: #F5F5F5; text-align: left">
+            <th scope="col" style="padding: 14px 20px; font-weight: 500">Produit</th>
+            <th scope="col" style="padding: 14px 12px; font-weight: 500">Supprimé le</th>
+            <th scope="col" style="padding: 14px 12px; font-weight: 500">Par</th>
+            <th scope="col" style="padding: 14px 12px; font-weight: 500">Déjà commandé</th>
+            <th scope="col" style="padding: 14px 20px; font-weight: 500; text-align: right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{ items }}" as="i" hint-placeholder-count="4">
+            <tr style="border-top: 1px solid #EDEDED">
+              <td style="padding: 12px 20px"><span style="display: flex; flex-direction: column"><span style="font-weight: 500">{{i.nom}}</span><span style="font-size: 12px; color: #666666; font-family: ui-monospace, monospace">{{i.ref}}</span></span></td>
+              <td style="padding: 12px; color: #444444">{{i.date}}</td>
+              <td style="padding: 12px; color: #444444">{{i.par}}</td>
+              <td style="padding: 12px; color: #444444">{{i.cmd}}</td>
+              <td style="padding: 6px 20px; text-align: right">
+                <span style="display: inline-flex; gap: 8px; align-items: center">
+                  <button type="button" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 4px; background: #111111; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"></path><path d="M4 4v5h5"></path></svg>Restaurer</button>
+                  <sc-if value="{{ i.definitif }}" hint-placeholder-val="{{ true }}">
+                    <a href="#confirmation" style="min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid #A82E2E; border-radius: 4px; color: #A82E2E; text-decoration: none; font-size: 13px; font-weight: 500; box-sizing: border-box">Supprimer définitivement</a>
+                  </sc-if>
+                  <sc-if value="{{ i.bloque }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 12px; color: #666666; max-width: 200px; text-align: left; line-height: 1.4">Suppression définitive impossible : présent dans d'anciennes commandes</span>
+                  </sc-if>
+                </span>
+              </td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="confirmation" aria-labelledby="t-confirm" style="max-width: 620px; background: #FFFFFF; border: 1.5px solid #B42318; border-radius: 6px; padding: 26px; display: flex; flex-direction: column; gap: 14px">
+      <span style="display: flex; align-items: center; gap: 10px; color: #8A1C14; font-weight: 600; font-size: 14px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18h.01"></path></svg>Cette action est irréversible</span>
+      <h2 id="t-confirm" style="margin: 0; font-size: 20px; font-weight: 500">Supprimer définitivement « Biscuits au beurre 200 g » ?</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #444444">Le produit et son image seront effacés. Il n'a jamais été commandé : aucune commande n'est concernée.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px">
+        <button type="button" style="min-height: 46px; padding: 0 22px; border: 0; border-radius: 4px; background: #B42318; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Oui, supprimer définitivement</button>
+        <a href="/Corbeille.dc.html" style="min-height: 46px; padding: 0 22px; display: flex; align-items: center; border: 1px solid #8C8C8C; border-radius: 4px; color: #111111; text-decoration: none; font-size: 14px; font-weight: 500; box-sizing: border-box">Non, garder dans la corbeille</a>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ong = [['Produits', 4], ['Catégories', 1], ['Clients', 2], ['Comptes', 1]];
+    const it = (nom, ref, date, par, n) => ({ nom, ref, date, par, cmd: n ? n + ' commandes' : 'Jamais', definitif: !n, bloque: !!n });
+    return {
+      onglets: ong.map(([nom, n], i) => ({
+        nom, n,
+        cur: i === 0 ? 'page' : null,
+        style: i === 0 ? 'color: #111111; font-weight: 600; box-shadow: inset 0 -2px 0 #C93A3A' : 'color: #444444'
+      })),
+      items: [
+        it('Biscuits au beurre 200 g', 'EPI-0031', '06/12/2026 10:12', 'Mme Rasoa', 0),
+        it('Soda orange 1,5 L', 'BOI-0009', '04/12/2026 16:45', 'Mme Rasoa', 23),
+        it('Bougies (paquet de 6)', 'ENT-0011', '28/11/2026 09:30', 'Tojo Rakotondrabe', 8),
+        it('Lingettes bébé x64', 'BEB-0007', '20/11/2026 14:05', 'Andry Ravelo', 0)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

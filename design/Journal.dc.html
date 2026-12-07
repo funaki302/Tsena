@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Journal des actions — Administration Tsena</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F7F7}
+a{color:#A82E2E}a:hover{color:#8A2424}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; font-family: 'Poppins', system-ui, sans-serif; color: #111111; background: #F7F7F7">
+  <div style="flex: 1 1 240px; display: flex">
+    <dc-import name="GestionSidebar" active="journal" admin="{{ true }}" hint-size="100%,820px"></dc-import>
+  </div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <nav aria-label="Fil d'Ariane" style="font-size: 13px; color: #666666; display: flex; gap: 8px"><span>Administration</span><span aria-hidden="true">/</span><span aria-current="page">Journal des actions</span></nav>
+      <h1 style="margin: 0; font-family: 'Inter', sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.5px">Journal des actions</h1>
+      <p style="margin: 4px 0 0; font-size: 14px; color: #444444">Qui a fait quoi, et quand : suppressions, restaurations, annulations, changements de rôle et ajustements de stock. Lecture seule.</p>
+    </div>
+
+    <form aria-label="Filtres" style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 6px; padding: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px">
+      <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px"><label for="qui" style="font-size: 13px; color: #444444">Utilisateur</label><select id="qui" style="min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; background: #FFFFFF; font: inherit; font-size: 14px"><option>Tous</option><option>Andry Ravelo</option><option>Mme Rasoa</option><option>Tojo Rakotondrabe</option></select></div>
+      <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px"><label for="action" style="font-size: 13px; color: #444444">Action</label><select id="action" style="min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; background: #FFFFFF; font: inherit; font-size: 14px"><option>Toutes</option><option>Suppression</option><option>Restauration</option><option>Suppression définitive</option><option>Annulation de commande</option><option>Changement de rôle</option><option>Désactivation de compte</option><option>Ajustement de stock</option></select></div>
+      <div style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 6px"><label for="du" style="font-size: 13px; color: #444444">Du</label><input id="du" type="date" value="2026-11-30" style="min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; font: inherit; font-size: 14px"></div>
+      <div style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 6px"><label for="au" style="font-size: 13px; color: #444444">Au</label><input id="au" type="date" value="2026-12-07" style="min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; font: inherit; font-size: 14px"></div>
+      <button type="button" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px; background: #111111; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Filtrer</button>
+    </form>
+
+    <section aria-label="Entrées du journal" style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 6px; overflow: hidden">
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px">
+          <thead>
+            <tr style="background: #F5F5F5; text-align: left">
+              <th scope="col" aria-sort="descending" style="padding: 14px 20px; font-weight: 500">Date ▼</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500">Utilisateur</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500">Action</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500">Élément</th>
+              <th scope="col" style="padding: 14px 20px; font-weight: 500">Détails</th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ lignes }}" as="l" hint-placeholder-count="9">
+              <tr style="border-top: 1px solid #EDEDED; vertical-align: top">
+                <td style="padding: 12px 20px; color: #444444; white-space: nowrap">{{l.date}}</td>
+                <td style="padding: 12px; white-space: nowrap">{{l.qui}}</td>
+                <td style="padding: 12px"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; white-space: nowrap; {{l.style}}"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"></circle></svg>{{l.action}}</span></td>
+                <td style="padding: 12px"><span style="display: flex; flex-direction: column"><span style="font-weight: 500">{{l.cible}}</span><span style="font-size: 12px; color: #666666">{{l.table}}</span></span></td>
+                <td style="padding: 12px 20px; color: #444444">{{l.details}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #EDEDED; font-size: 14px">
+        <span style="color: #444444">1–9 sur 31 actions</span>
+        <nav aria-label="Pagination" style="display: flex; gap: 6px">
+          <a href="/Journal.dc.html" aria-current="page" style="min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #111111; color: #FFFFFF; text-decoration: none">1</a>
+          <a href="/Journal.dc.html" style="min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid #D9D9D9; color: #111111; text-decoration: none">2</a>
+          <a href="/Journal.dc.html" style="min-height: 40px; padding: 0 14px; display: flex; align-items: center; border-radius: 4px; border: 1px solid #D9D9D9; color: #111111; text-decoration: none">Suivant →</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      suppression: ['Suppression', 'background: #FDECEC; color: #8A1C14'],
+      definitive: ['Suppression définitive', 'background: #4D4D4D; color: #FFFFFF'],
+      restauration: ['Restauration', 'background: #E6F4EA; color: #1E6B3A'],
+      annulation: ['Annulation', 'background: #FFF4DB; color: #7A4D00'],
+      role: ['Changement de rôle', 'background: #F1E9FF; color: #5B2FA0'],
+      desactivation: ['Désactivation', 'background: #EFEFEF; color: #333333'],
+      stock: ['Ajustement de stock', 'background: #E6F0FF; color: #1F4FA3']
+    };
+    const l = (date, qui, a, cible, table, details) => ({ date, qui, action: S[a][0], style: S[a][1], cible, table, details });
+    return {
+      lignes: [
+        l('07/12 15:20', 'Andry Ravelo', 'role', 'Rivo Andrianina', 'Compte n° 4', 'Gestionnaire → Client'),
+        l('07/12 11:48', 'Mme Rasoa', 'stock', 'Riz blanc 1 kg', 'Produit EPI-0001', '+50 (réassort fournisseur)'),
+        l('06/12 10:12', 'Mme Rasoa', 'suppression', 'Biscuits au beurre 200 g', 'Produit EPI-0031', 'Placé dans la corbeille'),
+        l('05/12 17:03', 'Andry Ravelo', 'restauration', 'Faly Ranaivo', 'Client n° 3', 'Fiche restaurée depuis la corbeille'),
+        l('04/12 16:45', 'Mme Rasoa', 'suppression', 'Soda orange 1,5 L', 'Produit BOI-0009', 'Placé dans la corbeille'),
+        l('03/12 09:31', 'Tojo Rakotondrabe', 'annulation', 'CMD-2026-000036', 'Commande', 'Motif : client injoignable · stock remis'),
+        l('02/12 14:10', 'Andry Ravelo', 'definitive', 'Chips paprika 90 g', 'Produit EPI-0029', 'Jamais commandé'),
+        l('01/12 08:55', 'Andry Ravelo', 'desactivation', 'Haja Raharison', 'Compte n° 5', 'Compte désactivé'),
+        l('30/11 18:22', 'Mme Rasoa', 'stock', 'Lait concentré sucré 397 g', 'Produit EPI-0007', '−2 (casse)')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

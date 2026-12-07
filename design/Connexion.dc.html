@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Connexion — Tsena</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#A82E2E}a:hover{color:#8A2424}
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'Poppins', system-ui, sans-serif; color: #111111; background: #FFFFFF">
+  <dc-import name="ShopHeader" active="aucun" connecte="{{ false }}" nb-panier="{{ 6 }}" hint-size="100%,130px"></dc-import>
+
+  <main style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; padding: 48px 0 96px">
+    <div aria-hidden="true" style="flex: 1 1 520px; min-height: 560px; background: #E9F0EE; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center; margin-right: 6%">
+      <svg width="420" height="380" viewBox="0 0 300 280" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M86 70h34v30H86z" stroke="#6B8F86" stroke-width="3"></path>
+        <path d="M140 40h10v14h-10zM138 54l-8 14v42h30V68l-8-14" stroke="#C93A3A" stroke-width="3"></path>
+        <path d="M172 62l8-18h20l8 18v48h-36z" stroke="#3D5E56" stroke-width="3"></path>
+        <path d="M60 110h180l-18 110a10 10 0 0 1-10 8H88a10 10 0 0 1-10-8z" stroke="#111111" stroke-width="4"></path>
+        <path d="M96 110l24-50M204 110l-24-50" stroke="#111111" stroke-width="4"></path>
+        <path d="M110 140v60M150 140v60M190 140v60" stroke="#6B8F86" stroke-width="3"></path>
+      </svg>
+    </div>
+
+    <section style="flex: 1 1 380px; max-width: 420px; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 24px; box-sizing: border-box">
+      <div role="tablist" aria-label="Accès au compte" style="display: flex; border-bottom: 1px solid #D9D9D9">
+        <button type="button" role="tab" aria-selected="{{ estConnexion }}" onClick="{{ voirConnexion }}" style="flex: 1; min-height: 48px; border: 0; background: transparent; font: inherit; font-size: 15px; cursor: pointer; {{ongletCo}}">Connexion</button>
+        <button type="button" role="tab" aria-selected="{{ estInscription }}" onClick="{{ voirInscription }}" style="flex: 1; min-height: 48px; border: 0; background: transparent; font: inherit; font-size: 15px; cursor: pointer; {{ongletIns}}">Créer un compte</button>
+      </div>
+
+      <sc-if value="{{ estConnexion }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-family: 'Inter', sans-serif; font-size: 34px; font-weight: 600; letter-spacing: -0.5px">Bon retour !</h1>
+          <p style="margin: 0; font-size: 15px; color: #444444">Connectez-vous pour valider votre commande.</p>
+        </div>
+        <div role="status" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 4px; background: #E6F0FF; color: #173E80; font-size: 14px; line-height: 1.5">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg>
+          Votre panier (6 articles) est conservé après la connexion.
+        </div>
+        <form style="display: flex; flex-direction: column; gap: 22px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="email" style="font-size: 14px; color: #444444">Adresse e-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" value="hery@exemple.mg" style="min-height: 48px; padding: 0 2px; border: 0; border-bottom: 1.5px solid #8C8C8C; font: inherit; font-size: 16px">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <label for="mdp" style="font-size: 14px; color: #444444">Mot de passe</label>
+            <input id="mdp" name="mot_de_passe" type="password" autocomplete="current-password" value="motdepasse" style="min-height: 48px; padding: 0 2px; border: 0; border-bottom: 1.5px solid #8C8C8C; font: inherit; font-size: 16px">
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 8px">
+            <button type="button" style="min-height: 52px; padding: 0 44px; border: 0; border-radius: 4px; background: #C93A3A; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 500; cursor: pointer">Se connecter</button>
+            <a href="/Connexion.dc.html" style="font-size: 14px; min-height: 44px; display: flex; align-items: center">Mot de passe oublié ?</a>
+          </div>
+        </form>
+      </sc-if>
+
+      <sc-if value="{{ estInscription }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 style="margin: 0; font-family: 'Inter', sans-serif; font-size: 34px; font-weight: 600; letter-spacing: -0.5px">Créer un compte</h1>
+          <p style="margin: 0; font-size: 15px; color: #444444">Pour commander et suivre vos livraisons.</p>
+        </div>
+        <form style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="nom" style="font-size: 14px; color: #444444">Nom</label><input id="nom" autocomplete="family-name" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid #8C8C8C; font: inherit; font-size: 15px"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="prenom" style="font-size: 14px; color: #444444">Prénom</label><input id="prenom" autocomplete="given-name" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid #8C8C8C; font: inherit; font-size: 15px"></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="tel2" style="font-size: 14px; color: #444444">Téléphone</label><input id="tel2" type="tel" autocomplete="tel" placeholder="034 12 345 67" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid #8C8C8C; font: inherit; font-size: 15px"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="email2" style="font-size: 14px; color: #444444">Adresse e-mail</label><input id="email2" type="email" autocomplete="email" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid #8C8C8C; font: inherit; font-size: 15px"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="mdp2" style="font-size: 14px; color: #444444">Mot de passe <span style="color: #666666">(8 caractères minimum)</span></label><input id="mdp2" type="password" autocomplete="new-password" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid #8C8C8C; font: inherit; font-size: 15px"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="mdp3" style="font-size: 14px; color: #444444">Confirmer le mot de passe</label><input id="mdp3" type="password" autocomplete="new-password" style="min-height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid #8C8C8C; font: inherit; font-size: 15px"></div>
+          <button type="button" style="margin-top: 8px; min-height: 52px; border: 0; border-radius: 4px; background: #C93A3A; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 500; cursor: pointer">Créer mon compte</button>
+        </form>
+      </sc-if>
+    </section>
+  </main>
+
+  <dc-import name="ShopFooter" hint-size="100%,330px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ins = !!(this.state && this.state.inscription);
+    const on = 'color: #111111; font-weight: 600; box-shadow: inset 0 -2px 0 #C93A3A';
+    const off = 'color: #666666; font-weight: 400';
+    return {
+      estConnexion: !ins,
+      estInscription: ins,
+      ongletCo: ins ? off : on,
+      ongletIns: ins ? on : off,
+      voirConnexion: () => this.setState({ inscription: false }),
+      voirInscription: () => this.setState({ inscription: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

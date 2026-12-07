@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Commandes — Gestion Tsena</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F7F7}
+a{color:#A82E2E}a:hover{color:#8A2424}
+</style>
+</helmet>
+<div style="width: 100%; min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; font-family: 'Poppins', system-ui, sans-serif; color: #111111; background: #F7F7F7">
+  <div style="flex: 1 1 240px; display: flex">
+    <dc-import name="GestionSidebar" active="commandes" admin="{{ false }}" hint-size="100%,820px"></dc-import>
+  </div>
+
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <nav aria-label="Fil d'Ariane" style="font-size: 13px; color: #666666; display: flex; gap: 8px"><a href="/Dashboard.dc.html" style="color: #666666; text-decoration: none">Gestion</a><span aria-hidden="true">/</span><span aria-current="page">Commandes</span></nav>
+        <h1 style="margin: 0; font-family: 'Inter', sans-serif; font-size: 30px; font-weight: 600; letter-spacing: -0.5px">Commandes</h1>
+      </div>
+      <a href="/CommandeDetail.dc.html" style="min-height: 44px; padding: 0 20px; display: flex; align-items: center; gap: 8px; border-radius: 4px; background: #C93A3A; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 500"><span aria-hidden="true" style="font-size: 18px">+</span>Saisir une commande</a>
+    </div>
+
+    <form aria-label="Filtres" style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 6px; padding: 20px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px">
+      <div style="flex: 2 1 220px; display: flex; flex-direction: column; gap: 6px"><label for="q" style="font-size: 13px; color: #444444">N° ou nom du client</label><input id="q" type="search" placeholder="Ex. CMD-2026-000042 ou Rakoto" style="min-height: 44px; padding: 0 12px; border: 1px solid #BFBFBF; border-radius: 4px; font: inherit; font-size: 14px"></div>
+      <div style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px"><label for="statut" style="font-size: 13px; color: #444444">Statut</label><select id="statut" style="min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; background: #FFFFFF; font: inherit; font-size: 14px"><option>Tous</option><option>À traiter</option><option>En attente</option><option>Confirmée</option><option>En préparation</option><option>Prête</option><option>Livrée</option><option>Annulée</option></select></div>
+      <div style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 6px"><label for="mode" style="font-size: 13px; color: #444444">Réception</label><select id="mode" style="min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; background: #FFFFFF; font: inherit; font-size: 14px"><option>Toutes</option><option>Livraison</option><option>Retrait</option></select></div>
+      <div style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 6px"><label for="du" style="font-size: 13px; color: #444444">Du</label><input id="du" type="date" value="2026-11-08" style="min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; font: inherit; font-size: 14px"></div>
+      <div style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 6px"><label for="au" style="font-size: 13px; color: #444444">Au</label><input id="au" type="date" value="2026-12-07" style="min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; font: inherit; font-size: 14px"></div>
+      <div style="display: flex; gap: 8px">
+        <button type="button" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 4px; background: #111111; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Filtrer</button>
+        <a href="/Commandes.dc.html" style="min-height: 44px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; color: #111111">Réinitialiser</a>
+      </div>
+    </form>
+
+    <section aria-label="Liste des commandes" style="background: #FFFFFF; border: 1px solid #E5E5E5; border-radius: 6px; overflow: hidden">
+      <div style="overflow-x: auto">
+        <table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px">
+          <thead>
+            <tr style="background: #F5F5F5; text-align: left">
+              <th scope="col" style="padding: 14px 20px; font-weight: 500">N°</th>
+              <th scope="col" aria-sort="descending" style="padding: 14px 12px; font-weight: 500"><a href="/Commandes.dc.html" style="color: #111111; text-decoration: none; display: inline-flex; gap: 6px; align-items: center">Date <span aria-hidden="true">▼</span></a></th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500"><a href="/Commandes.dc.html" style="color: #111111; text-decoration: none; display: inline-flex; gap: 6px; align-items: center">Client <span aria-hidden="true" style="color: #8C8C8C">▲▼</span></a></th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500">Réception</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500; text-align: right">Articles</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500; text-align: right"><a href="/Commandes.dc.html" style="color: #111111; text-decoration: none; display: inline-flex; gap: 6px; align-items: center">Total <span aria-hidden="true" style="color: #8C8C8C">▲▼</span></a></th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500">Statut</th>
+              <th scope="col" style="padding: 14px 20px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Action</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ lignes }}" as="c" hint-placeholder-count="10">
+              <tr style="border-top: 1px solid #EDEDED">
+                <td style="padding: 12px 20px; font-weight: 500; white-space: nowrap">{{c.num}}</td>
+                <td style="padding: 12px; color: #444444; white-space: nowrap">{{c.date}}</td>
+                <td style="padding: 12px">{{c.client}}</td>
+                <td style="padding: 12px; color: #444444">{{c.mode}}</td>
+                <td style="padding: 12px; text-align: right; color: #444444">{{c.nb}}</td>
+                <td style="padding: 12px; text-align: right; white-space: nowrap; {{c.totalStyle}}">{{c.total}}</td>
+                <td style="padding: 12px"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; white-space: nowrap; {{c.badge}}"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"></circle></svg>{{c.statut}}</span></td>
+                <td style="padding: 6px 20px; text-align: right"><a href="/CommandeDetail.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; font-weight: 500">Ouvrir</a></td>
+              </tr>
+            </sc-for>
+          </tbody>
+          <tfoot>
+            <tr style="border-top: 2px solid #111111; background: #FAFAFA">
+              <td colspan="5" style="padding: 16px 20px; font-size: 14px; color: #444444">Total des commandes affichées, hors annulées</td>
+              <td style="padding: 16px 12px; text-align: right; font-weight: 600; font-size: 15px; white-space: nowrap">{{total}}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #EDEDED; font-size: 14px">
+        <span style="color: #444444">1–10 sur 57 commandes</span>
+        <nav aria-label="Pagination" style="display: flex; gap: 6px">
+          <a href="/Commandes.dc.html" aria-current="page" style="min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #111111; color: #FFFFFF; text-decoration: none">1</a>
+          <a href="/Commandes.dc.html" style="min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid #D9D9D9; color: #111111; text-decoration: none">2</a>
+          <a href="/Commandes.dc.html" style="min-width: 40px; min-height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid #D9D9D9; color: #111111; text-decoration: none">3</a>
+          <a href="/Commandes.dc.html" style="min-height: 40px; padding: 0 14px; display: flex; align-items: center; border-radius: 4px; border: 1px solid #D9D9D9; color: #111111; text-decoration: none">Suivant →</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      en_attente: ['En attente', 'background: #FFF4DB; color: #7A4D00'],
+      confirmee: ['Confirmée', 'background: #E6F0FF; color: #1F4FA3'],
+      en_preparation: ['En préparation', 'background: #F1E9FF; color: #5B2FA0'],
+      prete: ['Prête', 'background: #E3F6F3; color: #0F6B5C'],
+      livree: ['Livrée', 'background: #E6F4EA; color: #1E6B3A'],
+      annulee: ['Annulée', 'background: #EFEFEF; color: #4D4D4D']
+    };
+    const data = [
+      ['CMD-2026-000042', '07/12 14:30', 'Hery Rakoto', 'Livraison', 6, 33300, 'en_attente'],
+      ['CMD-2026-000041', '07/12 11:05', 'Voahangy Andria', 'Retrait', 4, 21500, 'en_attente'],
+      ['CMD-2026-000040', '06/12 18:42', 'Faly Ranaivo', 'Livraison', 9, 54200, 'confirmee'],
+      ['CMD-2026-000039', '06/12 09:15', 'Mamy Rabe (tél.)', 'Retrait', 3, 12800, 'en_attente'],
+      ['CMD-2026-000038', '05/12 16:20', 'Nirina Razafy', 'Livraison', 7, 38900, 'en_preparation'],
+      ['CMD-2026-000037', '02/12 10:02', 'Hery Rakoto', 'Retrait', 5, 18500, 'livree'],
+      ['CMD-2026-000036', '01/12 17:48', 'Tiana Rasolo', 'Livraison', 2, 9800, 'annulee'],
+      ['CMD-2026-000035', '01/12 08:30', 'Voahangy Andria', 'Livraison', 8, 46700, 'prete'],
+      ['CMD-2026-000034', '30/11 15:10', 'Lova Rakotomalala (tél.)', 'Retrait', 6, 27300, 'livree'],
+      ['CMD-2026-000033', '29/11 12:25', 'Faly Ranaivo', 'Livraison', 3, 15600, 'en_attente']
+    ];
+    const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' Ar';
+    const total = data.filter((d) => d[6] !== 'annulee').reduce((a, d) => a + d[5], 0);
+    return {
+      lignes: data.map((d) => ({
+        num: d[0], date: d[1], client: d[2], mode: d[3], nb: d[4], total: fmt(d[5]),
+        totalStyle: d[6] === 'annulee' ? 'color: #666666; text-decoration: line-through' : '',
+        statut: S[d[6]][0], badge: S[d[6]][1]
+      })),
+      total: fmt(total)
+    };
+  }
+}
+</script>
+</body>
+</html>

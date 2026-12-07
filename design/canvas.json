@@ -1,0 +1,31 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-07T13:15:00Z"},"title":"Maquettes supermarché en ligne","launch":{"view":"canvas","page":"boutique"},"pages":[{"id":"boutique","name":"Boutique"},{"id":"gestion","name":"Back-office — gestionnaire"},{"id":"admin","name":"Back-office — admin"},{"id":"logo","name":"Logo"},{"id":"composants","name":"Charte & composants"}],"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1440,"h":2350,"title":"Accueil boutique","page":"boutique","expand":"fill"},
+"Catalogue.dc.html":{"x":1520,"y":0,"w":1440,"h":1900,"title":"Catalogue","page":"boutique","expand":"fill"},
+"Produit.dc.html":{"x":3040,"y":0,"w":1440,"h":1750,"title":"Fiche produit","page":"boutique","expand":"fill"},
+"Panier.dc.html":{"x":4560,"y":0,"w":1440,"h":1250,"title":"Panier","page":"boutique","expand":"fill"},
+"Commander.dc.html":{"x":6080,"y":0,"w":1440,"h":1450,"title":"Validation de commande","page":"boutique","expand":"fill"},
+"MesCommandes.dc.html":{"x":7600,"y":0,"w":1440,"h":1750,"title":"Mes commandes","page":"boutique","expand":"fill"},
+"Connexion.dc.html":{"x":9120,"y":0,"w":1440,"h":1200,"title":"Connexion","page":"boutique","expand":"fill"},
+"Dashboard.dc.html":{"x":0,"y":0,"w":1440,"h":1400,"title":"Tableau de bord","page":"gestion","expand":"fill"},
+"Commandes.dc.html":{"x":1520,"y":0,"w":1440,"h":1150,"title":"Liste des commandes","page":"gestion","expand":"fill"},
+"CommandeDetail.dc.html":{"x":3040,"y":0,"w":1440,"h":1350,"title":"Détail commande","page":"gestion","expand":"fill"},
+"Produits.dc.html":{"x":4560,"y":0,"w":1440,"h":1150,"title":"Liste des produits","page":"gestion","expand":"fill"},
+"ProduitForm.dc.html":{"x":6080,"y":0,"w":1440,"h":1450,"title":"Formulaire produit","page":"gestion","expand":"fill"},
+"Clients.dc.html":{"x":7600,"y":0,"w":1440,"h":1150,"title":"Liste des clients","page":"gestion","expand":"fill"},
+"ClientFiche.dc.html":{"x":9120,"y":0,"w":1440,"h":1250,"title":"Fiche client","page":"gestion","expand":"fill"},
+"Comptes.dc.html":{"x":0,"y":0,"w":1440,"h":1250,"title":"Comptes et rôles","page":"admin","expand":"fill"},
+"Corbeille.dc.html":{"x":1520,"y":0,"w":1440,"h":1100,"title":"Corbeille","page":"admin","expand":"fill"},
+"Journal.dc.html":{"x":3040,"y":0,"w":1440,"h":1150,"title":"Journal des actions","page":"admin","expand":"fill"},
+"Logo.dc.html":{"x":0,"y":0,"w":1440,"h":1500,"title":"Logo Tsena","page":"logo"},
+"Charte.dc.html":{"x":0,"y":0,"w":1440,"h":1850,"title":"Charte graphique & états","page":"composants"},
+"ShopHeader.dc.html":{"x":1520,"y":0,"w":1440,"h":130,"title":"En-tête boutique","page":"composants"},
+"ShopFooter.dc.html":{"x":1520,"y":250,"w":1440,"h":330,"title":"Pied de page","page":"composants"},
+"ProductCard.dc.html":{"x":1520,"y":700,"w":270,"h":360,"title":"Carte produit","page":"composants"},
+"GestionSidebar.dc.html":{"x":1870,"y":700,"w":260,"h":820,"title":"Menu back-office","page":"composants"}
+},"order":["Main.dc.html","Catalogue.dc.html","Produit.dc.html","Panier.dc.html","Commander.dc.html","MesCommandes.dc.html","Connexion.dc.html","Dashboard.dc.html","Commandes.dc.html","CommandeDetail.dc.html","Produits.dc.html","ProduitForm.dc.html","Clients.dc.html","ClientFiche.dc.html","Comptes.dc.html","Corbeille.dc.html","Journal.dc.html","Logo.dc.html","Charte.dc.html","ShopHeader.dc.html","ShopFooter.dc.html","ProductCard.dc.html","GestionSidebar.dc.html"],
+"notes":{
+"t_boutique":{"x":0,"y":-300,"text":"Boutique — parcours client","kind":"title1","maxW":10560,"page":"boutique"},
+"t_gestion":{"x":0,"y":-300,"text":"Back-office — gestionnaire (Mme Rasoa)","kind":"title1","maxW":10560,"page":"gestion"},
+"t_admin":{"x":0,"y":-300,"text":"Back-office — administrateur (menu Administration en plus)","kind":"title1","maxW":4480,"page":"admin"},
+"t_composants":{"x":0,"y":-300,"text":"Charte graphique & composants","kind":"title1","maxW":2960,"page":"composants"}
+},"designSystems":[]}

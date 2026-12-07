@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Valider ma commande — Tsena</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#C93A3A}a:hover{color:#A82E2E}
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'Poppins', system-ui, sans-serif; color: #111111; background: #FFFFFF">
+  <dc-import name="ShopHeader" active="aucun" connecte="{{ true }}" nb-panier="{{ 6 }}" hint-size="100%,130px"></dc-import>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 96px; display: flex; flex-direction: column; gap: 32px">
+    <nav aria-label="Fil d'Ariane" style="font-size: 14px; color: #666666; display: flex; gap: 8px">
+      <a href="/Panier.dc.html" style="color: #666666; text-decoration: none">Panier</a><span aria-hidden="true">/</span>
+      <span aria-current="page" style="color: #111111">Valider ma commande</span>
+    </nav>
+
+    <ol aria-label="Étapes de la commande" style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px">
+      <li style="display: flex; align-items: center; gap: 10px; color: #1E6B3A"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: #1E6B3A; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>Panier <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">(terminé)</span></li>
+      <li aria-hidden="true" style="width: 48px; height: 1px; background: #BFBFBF"></li>
+      <li aria-current="step" style="display: flex; align-items: center; gap: 10px; font-weight: 600"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; background: #C93A3A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 13px">2</span>Réception</li>
+      <li aria-hidden="true" style="width: 48px; height: 1px; background: #BFBFBF"></li>
+      <li style="display: flex; align-items: center; gap: 10px; color: #666666"><span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 14px; border: 1.5px solid #8C8C8C; display: flex; align-items: center; justify-content: center; font-size: 13px; box-sizing: border-box">3</span>Confirmation</li>
+    </ol>
+
+    <h1 style="margin: 0; font-family: 'Inter', sans-serif; font-size: 36px; font-weight: 600; letter-spacing: -0.5px">Valider ma commande</h1>
+
+    <form style="display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start">
+      <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 36px">
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+          <legend style="font-size: 20px; font-weight: 500; padding: 0; margin-bottom: 14px">Mode de réception</legend>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+            <label style="display: flex; gap: 14px; align-items: flex-start; padding: 20px; border-radius: 4px; cursor: pointer; {{cardLiv}}">
+              <input type="radio" name="mode_reception" value="livraison" checked="{{ livraison }}" onChange="{{ choisirLiv }}" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #C93A3A">
+              <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 500">Livraison à domicile</span><span style="font-size: 13px; color: #444444">+ 3 000 Ar · dans Antananarivo</span></span>
+            </label>
+            <label style="display: flex; gap: 14px; align-items: flex-start; padding: 20px; border-radius: 4px; cursor: pointer; {{cardRet}}">
+              <input type="radio" name="mode_reception" value="retrait" checked="{{ retrait }}" onChange="{{ choisirRet }}" style="width: 20px; height: 20px; margin: 2px 0 0; accent-color: #C93A3A">
+              <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 500">Retrait en magasin</span><span style="font-size: 13px; color: #444444">Gratuit · on vous prévient quand c'est prêt</span></span>
+            </label>
+          </div>
+        </fieldset>
+
+        <sc-if value="{{ livraison }}" hint-placeholder-val="{{ true }}">
+          <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px">
+            <legend style="font-size: 20px; font-weight: 500; padding: 0; margin-bottom: 4px">Adresse de livraison</legend>
+            <p style="margin: 0; font-size: 13px; color: #444444">Pré-remplie depuis votre profil. Une modification ici ne concerne que cette commande.</p>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <label for="adresse" style="font-size: 14px; color: #444444">Adresse <span style="color: #C93A3A">*</span></label>
+              <input id="adresse" name="adresse" autocomplete="street-address" value="Lot II M 45 Bis, porte bleue" style="min-height: 48px; padding: 0 16px; border: 0; border-radius: 4px; background: #F5F5F5; font: inherit; font-size: 15px">
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="quartier" style="font-size: 14px; color: #444444">Quartier <span style="color: #C93A3A">*</span></label>
+                <input id="quartier" name="quartier" aria-invalid="true" aria-describedby="err-quartier" style="min-height: 48px; padding: 0 16px; border: 1.5px solid #B42318; border-radius: 4px; background: #FFFFFF; font: inherit; font-size: 15px">
+                <span id="err-quartier" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #B42318"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5h.01"></path></svg>Indiquez votre quartier pour que le livreur vous trouve.</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <label for="ville" style="font-size: 14px; color: #444444">Ville</label>
+                <input id="ville" name="ville" value="Antananarivo" style="min-height: 48px; padding: 0 16px; border: 0; border-radius: 4px; background: #F5F5F5; font: inherit; font-size: 15px">
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; max-width: 320px">
+              <label for="tel" style="font-size: 14px; color: #444444">Téléphone <span style="color: #C93A3A">*</span></label>
+              <input id="tel" name="telephone" type="tel" autocomplete="tel" value="034 12 345 67" style="min-height: 48px; padding: 0 16px; border: 0; border-radius: 4px; background: #F5F5F5; font: inherit; font-size: 15px">
+            </div>
+          </fieldset>
+        </sc-if>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="commentaire" style="font-size: 14px; color: #444444">Commentaire <span style="color: #666666">(facultatif)</span></label>
+          <textarea id="commentaire" name="commentaire" rows="3" placeholder="Ex. : appeler en arrivant devant le portail" style="padding: 14px 16px; border: 0; border-radius: 4px; background: #F5F5F5; font: inherit; font-size: 15px; resize: vertical"></textarea>
+        </div>
+      </div>
+
+      <aside aria-labelledby="titre-recap" style="flex: 1 1 340px; max-width: 440px; display: flex; flex-direction: column; gap: 16px">
+        <h2 id="titre-recap" style="margin: 0; font-size: 20px; font-weight: 500">Récapitulatif</h2>
+        <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; font-size: 15px">
+          <li style="display: flex; justify-content: space-between; gap: 12px"><span>Riz blanc 1 kg <span style="color: #666666">× 2</span></span><span>6 400 Ar</span></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px"><span>Huile végétale 1 L <span style="color: #666666">× 1</span></span><span>9 500 Ar</span></li>
+          <li style="display: flex; justify-content: space-between; gap: 12px"><span>Lait concentré sucré 397 g <span style="color: #666666">× 3</span></span><span>14 400 Ar</span></li>
+        </ul>
+        <div style="display: flex; justify-content: space-between; padding: 14px 0; border-top: 1px solid #BFBFBF; border-bottom: 1px solid #BFBFBF; font-size: 15px; margin-top: 6px"><span>Sous-total</span><span>30 300 Ar</span></div>
+        <div style="display: flex; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid #BFBFBF; font-size: 15px"><span>Livraison</span><span>{{frais}}</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: 600"><span>Total</span><span>{{total}}</span></div>
+        <input type="hidden" name="jeton_envoi" value="a3f9c2…">
+        <button type="button" style="margin-top: 8px; min-height: 52px; border: 0; border-radius: 4px; background: #C93A3A; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 500; cursor: pointer">Valider la commande</button>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #444444">Vous pourrez annuler tant que la commande est « En attente ». Le total est recalculé avec les prix du jour.</p>
+      </aside>
+    </form>
+  </main>
+
+  <dc-import name="ShopFooter" hint-size="100%,330px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1450}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = (this.state && this.state.mode) || 'livraison';
+    const liv = mode === 'livraison';
+    const on = 'border: 1.5px solid #C93A3A; background: #FBECEC';
+    const off = 'border: 1px solid #BFBFBF; background: #FFFFFF';
+    return {
+      livraison: liv,
+      retrait: !liv,
+      cardLiv: liv ? on : off,
+      cardRet: liv ? off : on,
+      choisirLiv: () => this.setState({ mode: 'livraison' }),
+      choisirRet: () => this.setState({ mode: 'retrait' }),
+      frais: liv ? '3 000 Ar' : 'Gratuit',
+      total: liv ? '33 300 Ar' : '30 300 Ar'
+    };
+  }
+}
+</script>
+</body>
+</html>

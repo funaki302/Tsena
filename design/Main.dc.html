@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil — Tsena</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#C93A3A}a:hover{color:#A82E2E}
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'Poppins', system-ui, sans-serif; color: #111111; background: #FFFFFF">
+  <dc-import name="ShopHeader" active="accueil" connecte="{{ false }}" nb-panier="{{ 3 }}" hint-size="100%,130px"></dc-import>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; gap: 88px">
+
+    <section aria-label="Bienvenue" style="display: flex; flex-wrap: wrap; gap: 32px; padding-top: 32px">
+      <nav aria-label="Rayons" style="flex: 1 1 220px; max-width: 260px; border-right: 1px solid #E5E5E5; padding-right: 16px; display: flex; flex-direction: column; font-size: 15px">
+        <sc-for list="{{ rayons }}" as="r" hint-placeholder-count="6">
+          <a href="/Catalogue.dc.html" style="display: flex; justify-content: space-between; align-items: center; min-height: 44px; color: #111111; text-decoration: none">
+            {{r.nom}}
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"></path></svg>
+          </a>
+        </sc-for>
+      </nav>
+      <div style="flex: 999 1 560px; min-width: 0; background: #111111; color: #FFFFFF; border-radius: 4px; padding: 56px 56px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; box-sizing: border-box">
+        <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 20px">
+          <span style="display: flex; align-items: center; gap: 10px; font-size: 15px; color: #E5E5E5">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l2-6h14l2 6"></path><path d="M4 10v10h16V10"></path><path d="M3 10h18"></path><path d="M9 20v-6h6v6"></path></svg>
+            Votre supérette de quartier, à Antananarivo
+          </span>
+          <h1 style="margin: 0; font-family: 'Inter', sans-serif; font-size: 46px; line-height: 1.15; font-weight: 600; letter-spacing: -1px">Vos courses du quotidien, livrées ou prêtes à retirer</h1>
+          <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #D4D4D4; max-width: 460px">Riz, huile, produits frais, hygiène : remplissez votre panier en quelques minutes, on prépare tout en magasin.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">
+            <a href="/Catalogue.dc.html" style="min-height: 48px; padding: 0 32px; display: flex; align-items: center; gap: 10px; border-radius: 4px; background: #C93A3A; color: #FFFFFF; text-decoration: none; font-weight: 500">
+              Découvrir le catalogue
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </a>
+            <a href="/Connexion.dc.html" style="min-height: 48px; padding: 0 28px; display: flex; align-items: center; border-radius: 4px; border: 1px solid #FFFFFF; color: #FFFFFF; text-decoration: none; font-weight: 500">Créer un compte</a>
+          </div>
+        </div>
+        <div aria-hidden="true" style="flex: 1 1 260px; display: flex; justify-content: center; align-items: center; min-height: 280px">
+          <svg width="300" height="280" viewBox="0 0 300 280" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="150" cy="150" r="120" fill="#1F1F1F"></circle>
+            <path d="M86 70h34v30H86z" stroke="#8C8C8C" stroke-width="3"></path>
+            <path d="M140 40h10v14h-10zM138 54l-8 14v42h30V68l-8-14" stroke="#F07A7A" stroke-width="3"></path>
+            <path d="M172 62l8-18h20l8 18v48h-36z" stroke="#E5E5E5" stroke-width="3"></path>
+            <path d="M60 110h180l-18 110a10 10 0 0 1-10 8H88a10 10 0 0 1-10-8z" stroke="#FFFFFF" stroke-width="4"></path>
+            <path d="M96 110l24-50M204 110l-24-50" stroke="#FFFFFF" stroke-width="4"></path>
+            <path d="M110 140v60M150 140v60M190 140v60" stroke="#8C8C8C" stroke-width="3"></path>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="titre-rayons" style="display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <span style="display: flex; align-items: center; gap: 14px; color: #C93A3A; font-weight: 600; font-size: 15px"><span aria-hidden="true" style="width: 18px; height: 36px; border-radius: 4px; background: #C93A3A"></span>Rayons</span>
+        <h2 id="titre-rayons" style="margin: 0; font-family: 'Inter', sans-serif; font-size: 34px; font-weight: 600; letter-spacing: -0.5px">Parcourir par catégorie</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px">
+        <sc-for list="{{ rayons }}" as="r" hint-placeholder-count="6">
+          <a href="/Catalogue.dc.html" style="min-height: 140px; border: 1px solid #D9D9D9; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #111111; text-decoration: none; font-size: 15px; {{r.style}}">
+            <span aria-hidden="true" style="font-family: 'Inter', sans-serif; font-size: 30px; font-weight: 700; width: 56px; height: 56px; border-radius: 28px; display: flex; align-items: center; justify-content: center; {{r.pastille}}">{{r.initiale}}</span>
+            {{r.nom}}
+          </a>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-labelledby="titre-nouveautes" style="display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <span style="display: flex; align-items: center; gap: 14px; color: #C93A3A; font-weight: 600; font-size: 15px"><span aria-hidden="true" style="width: 18px; height: 36px; border-radius: 4px; background: #C93A3A"></span>Nouveautés</span>
+          <h2 id="titre-nouveautes" style="margin: 0; font-family: 'Inter', sans-serif; font-size: 34px; font-weight: 600; letter-spacing: -0.5px">Arrivés cette semaine</h2>
+        </div>
+        <a href="/Catalogue.dc.html" style="min-height: 44px; padding: 0 24px; display: flex; align-items: center; border-radius: 4px; background: #C93A3A; color: #FFFFFF; text-decoration: none; font-weight: 500; font-size: 15px">Voir tout le catalogue</a>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 32px 28px">
+        <sc-for list="{{ produits }}" as="p" hint-placeholder-count="8">
+          <dc-import name="ProductCard" nom="{{p.nom}}" prix="{{p.prix}}" unite="{{p.unite}}" categorie="{{p.cat}}" icon="{{p.icon}}" badge="{{p.badge}}" reste="{{ p.reste }}" hint-size="100%,330px"></dc-import>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-label="Nos services" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 40px; padding: 16px 0 96px">
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+        <span aria-hidden="true" style="width: 80px; height: 80px; border-radius: 40px; background: #D9D9D9; display: flex; align-items: center; justify-content: center"><span style="width: 58px; height: 58px; border-radius: 29px; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8z"></path><circle cx="6" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg></span></span>
+        <h3 style="margin: 0; font-size: 18px; font-weight: 600">Livraison à domicile</h3>
+        <p style="margin: 0; font-size: 14px; color: #444444">3 000 Ar partout dans Antananarivo</p>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+        <span aria-hidden="true" style="width: 80px; height: 80px; border-radius: 40px; background: #D9D9D9; display: flex; align-items: center; justify-content: center"><span style="width: 58px; height: 58px; border-radius: 29px; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l2-6h14l2 6"></path><path d="M4 10v10h16V10"></path><path d="M9 20v-6h6v6"></path></svg></span></span>
+        <h3 style="margin: 0; font-size: 18px; font-weight: 600">Retrait en magasin</h3>
+        <p style="margin: 0; font-size: 14px; color: #444444">Gratuit — on vous prévient quand c'est prêt</p>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+        <span aria-hidden="true" style="width: 80px; height: 80px; border-radius: 40px; background: #D9D9D9; display: flex; align-items: center; justify-content: center"><span style="width: 58px; height: 58px; border-radius: 29px; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg></span></span>
+        <h3 style="margin: 0; font-size: 18px; font-weight: 600">Suivi de commande</h3>
+        <p style="margin: 0; font-size: 14px; color: #444444">Une notification à chaque étape, de la préparation à la livraison</p>
+      </div>
+    </section>
+  </main>
+
+  <dc-import name="ShopFooter" hint-size="100%,330px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2350}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rayons = ['Épicerie', 'Boissons', 'Produits frais', 'Hygiène', 'Entretien', 'Bébé'];
+    return {
+      rayons: rayons.map((nom, i) => ({
+        nom,
+        initiale: nom.charAt(0),
+        style: i === 0 ? 'background: #C93A3A; border-color: #C93A3A; color: #FFFFFF' : 'background: #FFFFFF',
+        pastille: i === 0 ? 'background: #FFFFFF; color: #C93A3A' : 'background: #F5F5F5; color: #111111'
+      })),
+      produits: [
+        { nom: 'Lait UHT demi-écrémé 1 L', prix: '6 500 Ar', unite: 'litre', cat: 'Produits frais', icon: 'brique', badge: 'nouveau', reste: 3 },
+        { nom: 'Riz blanc 1 kg', prix: '3 200 Ar', unite: 'kg', cat: 'Épicerie', icon: 'sac', badge: '', reste: 3 },
+        { nom: 'Huile végétale 1 L', prix: '9 500 Ar', unite: 'litre', cat: 'Épicerie', icon: 'bouteille', badge: '', reste: 3 },
+        { nom: 'Lait concentré sucré 397 g', prix: '4 800 Ar', unite: 'pièce', cat: 'Épicerie', icon: 'boite', badge: 'faible', reste: 3 },
+        { nom: 'Jus de mangue 1 L', prix: '7 000 Ar', unite: 'litre', cat: 'Boissons', icon: 'brique', badge: 'nouveau', reste: 3 },
+        { nom: 'Savon de ménage 400 g', prix: '2 500 Ar', unite: 'pièce', cat: 'Entretien', icon: 'savon', badge: '', reste: 3 },
+        { nom: 'Eau minérale 1,5 L', prix: '2 000 Ar', unite: 'pièce', cat: 'Boissons', icon: 'bouteille', badge: '', reste: 3 },
+        { nom: 'Savon de toilette 125 g', prix: '1 800 Ar', unite: 'pièce', cat: 'Hygiène', icon: 'savon', badge: 'rupture', reste: 3 }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
