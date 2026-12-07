@@ -1020,7 +1020,7 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 - [ ] **[A]** `README.md` : présentation, installation (`composer install`, copie de `config_sample.php`, `php DATA-BASE/init.php`, `composer start`),
       comptes de démonstration, répartition du travail, règles Git
 - [ ] **[A]** `DATA-BASE/schema.sql` + **[B]** `DATA-BASE/seed.sql`
-- [ ] **[B]** Maquettes dans `docs/maquettes/`
+- [ ] **[B]** Maquettes dans `design/`
 - [ ] **[A+B]** `docs/note-de-recherche.md` complète, avec sources et points ouverts
 - [ ] **[A+B]** `Flightphp-Avancement-20260712.md` rempli (journal de séance, répartition, bilan)
 - [ ] **[A+B]** Application fonctionnelle sur les deux machines à partir d'un `git clone` propre

@@ -13,16 +13,16 @@
 
 ## Phase 1 — Organiser le binôme
 
-- [ ] **[A+B]** Choisir le nom du supermarché et du projet → en-tête de `Flightphp-Avancement-20260712.md`
-- [ ] **[A+B]** Lire ensemble le cahier des charges et les 10 besoins fondamentaux
-- [ ] **[A+B]** Valider le tableau des rôles (0.2) et le tableau des droits (2.3)
-- [ ] **[A+B]** Se répartir les pistes de recherche (2.4)
-- [ ] Ajouter ETU004250 comme collaborateur du dépôt GitHub
-- [ ] **[A+B]** Écrire les règles Git dans le `README.md` (branches, pas de push direct sur `master`, messages de commit)
-- [ ] Vérifier le `.gitignore` : `vendor/`, `app/config/config.php`, `DATA-BASE/*.sqlite`, `public/uploads/*`, `app/log/*`
-- [ ] Installer PHP ≥ 8.0, Composer, `pdo_sqlite` ; noter les versions dans le fichier d'avancement
-- [ ] **[A+B]** `composer start` → la page d'accueil Flight s'affiche
-- [ ] **[A+B]** Lire `bootstrap.php`, `config.php`, `services.php`, `routes.php` ; écrire le chemin d'une requête en 3 lignes
+- [ok] **[A+B]** Choisir le nom du supermarché et du projet → en-tête de `Flightphp-Avancement-20260712.md`
+- [ok] **[A+B]** Lire ensemble le cahier des charges et les 10 besoins fondamentaux
+- [ok] **[A+B]** Valider le tableau des rôles (0.2) et le tableau des droits (2.3)
+- [ok] **[A+B]** Se répartir les pistes de recherche (2.4)
+- [ok] Ajouter ETU004250 comme collaborateur du dépôt GitHub
+- [wip] **[A+B]** Écrire les règles Git dans le `README.md` (branches, pas de push direct sur `master`, messages de commit)
+- [ok] Vérifier le `.gitignore` : `vendor/`, `app/config/config.php`, `DATA-BASE/*.sqlite`, `public/uploads/*`, `app/log/*`
+- [ok] Installer PHP ≥ 8.0, Composer, `pdo_sqlite` ; noter les versions dans le fichier d'avancement
+- [ok] **[A+B]** `composer start` → la page d'accueil Flight s'affiche
+- [ok] **[A+B]** Lire `bootstrap.php`, `config.php`, `services.php`, `routes.php` ; écrire le chemin d'une requête en 3 lignes
 
 ## Phase 2 — Concevoir
 
@@ -46,10 +46,10 @@
 
 ## Phase 3 — Base de données
 
-- [ ] Créer l'arborescence des dossiers et fichiers vides (3.1)
-- [ ] Écrire `DATA-BASE/schema.sql` (3.2)
-- [ ] Écrire `DATA-BASE/init.php` (crée `DATA-BASE/supermarche.sqlite` depuis `schema.sql` + `seed.sql`)
-- [ ] ✅ Tests de la phase 3 (RESTRICT sur catégorie, CHECK sur stock négatif)
+- [ok] Créer l'arborescence des dossiers et fichiers vides (3.1)
+- [ok] Écrire `DATA-BASE/schema.sql` (3.2)
+- [ok] Écrire `DATA-BASE/init.php` (crée `DATA-BASE/supermarche.sqlite` depuis `schema.sql` + `seed.sql`)
+- [ok] ✅ Tests de la phase 3 (RESTRICT sur catégorie, CHECK sur stock négatif)
 
 ## Phase 4 — Brancher Flight à SQLite et à la session
 
