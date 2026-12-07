@@ -19,6 +19,7 @@ $icones = ['succes' => '✔', 'erreur' => '✖', 'alerte' => '⚠', 'info' => '�
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title><?= e($titre ?? 'Tsena') ?> — Tsena</title>
 	<link rel="stylesheet" href="/css/provisoire.css">
+	<link rel="stylesheet" href="/css/gestion.css">
 </head>
 <body>
 	<header class="entete">

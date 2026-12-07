@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\AuthController;
+use app\controllers\gestion\CustomerController;
 use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
 use flight\Engine;
 use flight\net\Router;
@@ -64,7 +65,16 @@ $router->group('', function (Router $router) use ($provisoire) {
 			$router->get('', function () use ($provisoire) {
 				$provisoire('Gestion', 'Le tableau de bord arrive bientôt.');
 			});
-			// TODO (A, phase 9) : clients ; (B, phases 10-12) : catégories, produits, commandes.
+			// Clients — phase 9 (A). « nouveau » est déclaré AVANT @id, et @id n'accepte que des chiffres.
+			$router->get('/clients', [CustomerController::class, 'index']);
+			$router->get('/clients/nouveau', [CustomerController::class, 'creer']);
+			$router->post('/clients', [CustomerController::class, 'enregistrer']);
+			$router->get('/clients/@id:[0-9]+', [CustomerController::class, 'voir']);
+			$router->get('/clients/@id:[0-9]+/modifier', [CustomerController::class, 'editer']);
+			$router->post('/clients/@id:[0-9]+/modifier', [CustomerController::class, 'mettreAJour']);
+			// TODO (A, phase 15) : POST /clients/@id:[0-9]+/supprimer
+
+			// TODO (B, phases 10-12) : catégories, produits, commandes.
 		}, [GestionMiddleware::class]);
 
 		// Admin seulement

@@ -88,10 +88,10 @@
 
 ## Phase 9 — Clients (CRUD de référence, niveau 1)
 
-- [ ] `CustomerModel` : `construireWhere`, `lister` (tri en liste blanche, nb commandes et total sans N+1), `compter`, `trouver`, `creer`, `modifier`
-- [ ] `CustomerController` : index, creer/enregistrer, afficher (404), editer/mettreAJour
-- [ ] Vues `gestion/clients/` : liste (filtres GET, tri, vide, pagination), fiche, formulaire avec fieldsets
-- [ ] ✅ Tests de la phase 9
+- [ok] `CustomerModel` : `construireWhere`, `lister` (tri en liste blanche, nb commandes et total sans N+1), `compter`, `trouver`, `creer`, `modifier`
+- [ok] `CustomerController` : index, creer/enregistrer, afficher (404), editer/mettreAJour
+- [ok] Vues `gestion/clients/` : liste (filtres GET, tri, vide, pagination), fiche, formulaire avec fieldsets
+- [ok] ✅ Tests de la phase 9
 - [ ] **Faire relire la phase 9 à ETU004250** avant qu'il finisse les produits
 - [ ] 🎯 **Niveau 1 atteint** → mettre à jour le fichier d'avancement (étapes 1 à 7)
 

@@ -811,6 +811,24 @@ $sens = strtoupper($sens) === 'DESC' ? 'DESC' : 'ASC';
 > - `/gestion/clients/999999` → 404 ✔ ; `&tri=nom;DROP TABLE customers` → tri par défaut ✔
 > - Téléphone invalide → erreur **sous** le champ, les autres valeurs sont toujours là ✔
 
+> 💡 **Ce qui a été fait en phase 9** (A) — modèle à suivre pour les produits, testé dans le serveur :
+> - ⚠️ L'action « fiche » s'appelle **`voir($id)`** et non `afficher($id)` : `afficher()` est déjà la méthode de rendu
+>   de `BaseController` (même nom = erreur fatale). Faire pareil dans `ProductController`.
+> - `CustomerModel::TRIS` : clé de l'URL → expression SQL ; `TRI_DEFAUT`. Le contrôleur ramène aussi chaque paramètre
+>   GET (`q`, `ville`, `compte`, `tri`, `sens`, `page`) à une valeur permise avant de l'utiliser.
+> - Recherche : `LIKE … ESCAPE ''` (un `%` tapé est cherché tel quel) ; le téléphone est aussi comparé sans espaces.
+> - Nb de commandes (toutes) et total des achats (hors annulées) en **une** sous-requête `LEFT JOIN` (pas de N+1).
+> - « ← Retour à la liste » : la dernière URL de la liste est gardée en session (`clients_retour`).
+> - Formulaire refusé → statut **422** + bandeau « N champs à corriger » + erreurs sous les champs.
+> - `creer()` / `modifier()` n'écrivent que les colonnes de `CHAMPS` : un `user_id` ajouté au formulaire est ignoré.
+> - **Écrits pour B** dans `helpers.php` : `montant()` (« 241 600 Ar »), `date_fr($utc, $avecHeure)` (UTC → heure de
+>   Madagascar), `statut_commande($statut)` → `[libellé, classe CSS]`.
+> - `public/css/gestion.css` : classes du back-office (`.filtres`, `.segments`, `.tableau`, `.tri`, `.pagination`,
+>   `.carte`, `.chiffre`, `.badge-statut`, `.statut-*`, `.champ-cadre`, `.grille-champs`…) d'après les maquettes.
+>   À charger dans `layout/layout.php` ; la barre latérale `GestionSidebar` reste à faire dans le layout (B).
+> - Liens déjà en place vers des pages à venir : `/gestion/commandes/nouvelle?client=@id` (12.3),
+>   `/gestion/commandes?client=@id` et `/gestion/commandes/@id` (B, phase 12) — le filtre `client` est attendu.
+
 ---
 
 ## PHASE 10 — Catalogue : catégories et produits (back-office) [B] [Besoins 4, 5, 6] — *Niveau 2*
