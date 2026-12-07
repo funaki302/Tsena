@@ -58,15 +58,15 @@
 - [ok] `services.php` : connexion SQLite + `PRAGMA foreign_keys = ON` + `$app->set('config', ...)`
 - [ok] Session sécurisée (`httponly`, `samesite`)
 - [ok] ✅ Route `/test-bdd` testée puis supprimée
-- [ ] **Pousser** la phase 4 pour que ETU004250 puisse travailler sur la base
+- [ok] **Pousser** la phase 4 pour que ETU004250 puisse travailler sur la base
 
 ## Phase 5 — Utilitaires (à pousser tôt : ETU004250 en dépend)
 
-- [ ] `Csrf.php` : `jeton()`, `champ()`, `verifier()`
-- [ ] `Validator.php` : règles chaînables, erreurs par champ, `telephone` (format malgache), `valeurs()`
-- [ ] `Auth.php` : `connecter`, `deconnecter`, `id`, `utilisateur`, `role`, `estClient`, `estGestionnaire`, `estAdmin`, `customerId`, `sessionExpiree`
-- [ ] `Pagination.php` : `offset`, `nbPages`, `page`, `lien` (garde les filtres)
-- [ ] `Mail.php` : écrit les e-mails dans `app/log/mails.log`
+- [ok] `Csrf.php` : `jeton()`, `champ()`, `verifier()`
+- [ok] `Validator.php` : règles chaînables, erreurs par champ, `telephone` (format malgache), `valeurs()`
+- [ok] `Auth.php` : `connecter`, `deconnecter`, `id`, `utilisateur`, `role`, `estClient`, `estGestionnaire`, `estAdmin`, `customerId`, `sessionExpiree`
+- [ok] `Pagination.php` : `offset`, `nbPages`, `page`, `lien` (garde les filtres)
+- [ok] `Mail.php` : écrit les e-mails dans `app/log/mails.log`
 - [ ] 🔁 Relire `Flash`, `Panier`, `helpers` de ETU004250
 
 ## Phase 7 — Authentification

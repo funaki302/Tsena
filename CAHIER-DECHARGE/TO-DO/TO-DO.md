@@ -575,6 +575,26 @@ Petites classes `static` dans `app/utils/`, namespace `app\utils`.
 
 > 🔁 **Relecture croisée** : B relit `Auth`, `Csrf`, `Validator` ; A relit `Flash`, `Panier`, `helpers`.
 
+> 💡 **Ce qui a été fait en phase 5 (partie A)** — mode d'emploi pour B, testé (59 tests) :
+> - **`Csrf`** : `Csrf::champ()` dans chaque `<form method="post">`. `verifier()` refuse un jeton absent, faux ou envoyé en tableau.
+>   `renouveler()` est appelé par `Auth` à la connexion (nouveau jeton).
+> - **`Validator`** : `new Validator($donnees, ['prix' => 'Le prix'])` puis les règles en chaîne.
+>   - Sauf `requis()`, une règle **ignore un champ vide** (champ facultatif). Une seule erreur par champ (la première).
+>   - `date('mois', 'Y-m')` accepte un mois même le 31 du mois (préfixe `!`) ; `date('jour')` refuse « 2026-02-31 ».
+>   - `telephone()` accepte `034 12 345 67`, `0341234567`, `+261 34 12 345 67` ; refuse les fixes `020…`.
+>   - `valeurs()` = **liste blanche** : seulement les champs passés dans une règle, sans espaces autour, `''` → `null`,
+>     téléphone remis au format `034 12 345 67`. Un `role=admin` ajouté au formulaire n'y est **jamais**.
+>     ⚠️ Ne **pas** y prendre les mots de passe (les espaces y sont retirés).
+>   - `ajouterErreur('email', 'Cet e-mail est déjà utilisé.')` pour une règle vérifiée en base ; `ancienne('nom')` pour ré-afficher la saisie.
+> - **`Auth`** : la session ne contient **que** `utilisateur_id` et `derniere_activite`. `Auth::utilisateur()` relit le compte en base
+>   (1 requête par page, avec `customer_id`) via `UserModel::trouverPourSession()`. Compte supprimé ou désactivé (`actif = 0`) → plus connecté.
+>   `estGestionnaire()` est vrai pour le gestionnaire **et** l'admin. `customerId()` = fiche client (null pour le personnel) → **à utiliser pour le panier et les commandes**.
+> - **`Pagination`** : `new Pagination($total, (int) ($query['page'] ?? 1), $parPage)` ; page **bornée** (`?page=-4` → 1, `?page=99999` → dernière).
+>   `premier()` / `dernier()` pour « 25–36 sur 5 041 », `pages()` → `[1, null, 5, 6, 7, 8, 9, null, 20]` (`null` = « … ») pour `layout/pagination.php`.
+>   `lien(3, $query, '/catalogue')` garde les filtres, retire les vides, pas de `page=` pour la page 1.
+> - **`Mail`** : `Mail::envoyer()` écrit dans `app/log/mails.log` (non versionné). `Mail::lienAbsolu('/reinitialiser/…')`
+>   utilise `url_site` de `config.php`, **jamais** l'en-tête `Host` (sinon un pirate ferait pointer le lien vers son site).
+
 ---
 
 ## PHASE 6 — Layout, navigation et erreurs [B] [Besoins 3 et 10]
