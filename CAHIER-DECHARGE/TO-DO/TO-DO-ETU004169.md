@@ -80,11 +80,11 @@
 
 ## Phase 8 — Autorisation
 
-- [ ] Middlewares : `Auth`, `Guest`, `Client`, `Gestion`, `Admin`, `Csrf`
-- [ ] Structure des groupes dans `routes.php` (8.2) ; suppression des routes d'exemple de Flight
+- [ok] Middlewares : `Auth`, `Guest`, `Client`, `Gestion`, `Admin`, `Csrf`
+- [ok] Structure des groupes dans `routes.php` (8.2) ; suppression des routes d'exemple de Flight
 - [ ] Prévenir ETU004250 dès que les groupes sont poussés (il y déplace ses routes)
-- [ ] Propriété des commandes : contrôle dans le SQL (`c.user_id = ?`) → 404 sinon
-- [ ] ✅ Tests de la phase 8 (403 par rôle, retour après connexion, commande d'autrui → 404, CSRF)
+- [ok] Propriété des commandes : contrôle dans le SQL (`c.user_id = ?`) → 404 sinon
+- [ok] ✅ Tests de la phase 8 (403 par rôle, retour après connexion, commande d'autrui → 404, CSRF)
 
 ## Phase 9 — Clients (CRUD de référence, niveau 1)
 

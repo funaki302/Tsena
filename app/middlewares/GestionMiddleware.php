@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace app\middlewares;
 
-use flight\Engine;
+use app\utils\Auth;
 
 /**
- * Rôle gestionnaire ou admin obligatoire, sinon 403.
+ * Rôle gestionnaire ou admin obligatoire, sinon 403 (l'admin peut tout ce que peut le gestionnaire).
+ * Toujours placé DANS un groupe protégé par AuthMiddleware (connexion vérifiée avant).
+ * Le rôle est relu en base à chaque requête (Auth::utilisateur) : jamais depuis un champ du formulaire.
  *
  * Phase 8.1 du TO-DO — responsable : A — ETU004169
  */
-class GestionMiddleware
+class GestionMiddleware extends BaseMiddleware
 {
-    protected Engine $app;
-
-    public function __construct(Engine $app)
-    {
-        $this->app = $app;
-    }
-
     public function before(array $params): void
     {
-        // TODO
+        if (!Auth::estGestionnaire()) {
+            $this->interdire("Cet espace est réservé au personnel du magasin.");
+        }
     }
 }

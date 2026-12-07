@@ -754,6 +754,18 @@ $router->group('', function (Router $router) {
 > - Client A ouvre `/mes-commandes/<id d'une commande du client B>` → 404 ✔
 > - Supprimer le champ `_csrf` avec l'inspecteur → 403 ✔
 
+> 💡 **Ce qui a été fait en phase 8** (A) — tout est testé dans le serveur :
+> - `BaseMiddleware` : parent commun avec `rediriger()` et `interdire()` (page 403). ⚠️ Dans Flight, un middleware qui
+>   renvoie `false` produit un 403 « Forbidden » brut qui **écrase une redirection** : on arrête avec `halt()`.
+> - `AuthMiddleware` : retient la page demandée (GET seulement) dans `$_SESSION['url_apres_connexion']` ;
+>   session inactive depuis `session_duree_inactivite` → déconnexion + flash ; compte désactivé en cours de session → idem.
+> - `GuestMiddleware` renvoie un connecté vers `/gestion` (personnel) ou `/` (client).
+> - `routes.php` suit la structure 8.2 ; les routes d'exemple de Flight et `ApiExampleController` / `welcome.php` sont supprimés.
+>   `/verifier-email/@token` est **hors** du groupe visiteurs (le lien doit marcher connecté ou non).
+> - **Pour B (phase 12)** : `OrderModel::trouverPourClient($id, Auth::id())` est écrit (propriété vérifiée dans le SQL) →
+>   `null` = 404. Mettre les routes `/commander`, `/mes-commandes…` dans le groupe `ClientMiddleware` déjà prêt.
+> - La page 403 utilise la mise en page provisoire : B la remplacera par la vue `errors/403` (TODO dans `BaseMiddleware`).
+
 > 🎯 **Fin du niveau 1 (avec la phase 9)** : faire le point avec le fichier d'avancement, étapes 1 à 7.
 
 ---

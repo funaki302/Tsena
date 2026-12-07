@@ -1,53 +1,77 @@
 <?php
 
 use app\controllers\AuthController;
-use app\middlewares\CsrfMiddleware;
-use app\middlewares\SecurityHeadersMiddleware;
-use app\utils\Auth;
+use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
 use flight\Engine;
 use flight\net\Router;
 
 /**
+ * Toutes les routes passent par un groupe : une route ajoutée hors de son groupe n'est protégée par rien
+ * [Besoin 2 — piège « route oubliée »]. Phase 8.2 du TO-DO — structure : A — ETU004169.
+ *
+ * Ordre des middlewares : en-têtes de sécurité → CSRF (tout POST) → connexion → rôle.
+ *
  * @var Router $router
  * @var Engine $app
  */
 
-// En-têtes de sécurité (CSP, X-Frame-Options…) sur toutes les routes, puis vérification CSRF de tout POST.
-$router->group('', function (Router $router) use ($app) {
+// Page provisoire (mise en page provisoire) tant que la vraie page n'existe pas.
+$provisoire = function (string $titre, string $texte) use ($app) {
+	$app->render('layout/provisoire', [
+		'titre'   => $titre,
+		'ariane'  => [],
+		'contenu' => '<h1>' . e($titre) . '</h1><p>' . e($texte) . '</p>',
+	]);
+};
 
-	// ── Authentification — phase 7 (A — ETU004169) ─────────────────────────────
-	$router->get('/connexion', [AuthController::class, 'formConnexion']);
-	$router->post('/connexion', [AuthController::class, 'connexion']);
-	$router->post('/deconnexion', [AuthController::class, 'deconnexion']);
+$router->group('', function (Router $router) use ($provisoire) {
 
-	$router->get('/inscription', [AuthController::class, 'formInscription']);
-	$router->post('/inscription', [AuthController::class, 'inscription']);
-	$router->get('/verifier-email/@token:[a-f0-9]{64}', [AuthController::class, 'verifierEmail']);
-
-	$router->get('/mot-de-passe-oublie', [AuthController::class, 'formMdpOublie']);
-	$router->post('/mot-de-passe-oublie', [AuthController::class, 'mdpOublie']);
-	$router->get('/reinitialiser/@token:[a-f0-9]{64}', [AuthController::class, 'formReinitialiser']);
-	$router->post('/reinitialiser/@token:[a-f0-9]{64}', [AuthController::class, 'reinitialiser']);
-
-	// ── Pages PROVISOIRES : les redirections après connexion y mènent ──────────
-	// TODO (B, phase 11) : remplacer '/' par l'accueil de la boutique.
-	// TODO (A, phase 13) : remplacer '/gestion' par le tableau de bord (protégé par GestionMiddleware).
-	$provisoire = function (string $titre, string $texte) use ($app) {
-		$app->render('layout/provisoire', [
-			'titre'   => $titre,
-			'ariane'  => [],
-			'contenu' => '<h1>' . e($titre) . '</h1><p>' . e($texte) . '</p>',
-		]);
-	};
+	// ── Boutique publique (tout le monde) : accueil, catalogue, fiche produit, panier ──────────
+	// TODO (B, phases 10-11) : routes du catalogue et du panier ici ; remplacer '/' par l'accueil.
 	$router->get('/', function () use ($provisoire) {
 		$provisoire('Accueil', 'La boutique arrive bientôt.');
 	});
-	$router->get('/gestion', function () use ($app, $provisoire) {
-		if (!Auth::estGestionnaire()) {
-			$app->redirect('/connexion');
-			return;
-		}
-		$provisoire('Gestion', 'Le tableau de bord arrive bientôt.');
-	});
+
+	// Liens reçus par e-mail : ils doivent marcher connecté ou non.
+	$router->get('/verifier-email/@token:[a-f0-9]{64}', [AuthController::class, 'verifierEmail']);
+
+	// ── Visiteurs seulement : connexion, inscription, mot de passe oublié ─────────────────────
+	$router->group('', function (Router $router) {
+		$router->get('/connexion', [AuthController::class, 'formConnexion']);
+		$router->post('/connexion', [AuthController::class, 'connexion']);
+		$router->get('/inscription', [AuthController::class, 'formInscription']);
+		$router->post('/inscription', [AuthController::class, 'inscription']);
+		$router->get('/mot-de-passe-oublie', [AuthController::class, 'formMdpOublie']);
+		$router->post('/mot-de-passe-oublie', [AuthController::class, 'mdpOublie']);
+		$router->get('/reinitialiser/@token:[a-f0-9]{64}', [AuthController::class, 'formReinitialiser']);
+		$router->post('/reinitialiser/@token:[a-f0-9]{64}', [AuthController::class, 'reinitialiser']);
+	}, [GuestMiddleware::class]);
+
+	// ── Connecté (tous rôles) : profil, notifications, déconnexion ───────────────────────────
+	$router->group('', function (Router $router) use ($provisoire) {
+		$router->post('/deconnexion', [AuthController::class, 'deconnexion']);
+		// TODO (A, phase 14) : /profil ; (A, phase 17) : /notifications
+
+		// Client seulement
+		$router->group('', function (Router $router) {
+			// TODO (B, phase 12) : /commander, /mes-commandes, /mes-commandes/@id:[0-9]+, /mes-commandes/@id:[0-9]+/annuler
+			//      → détail et annulation via OrderModel::trouverPourClient($id, Auth::id()) ; null → 404.
+		}, [ClientMiddleware::class]);
+
+		// Gestionnaire + admin
+		$router->group('/gestion', function (Router $router) use ($provisoire) {
+			// TODO (A, phase 13) : remplacer par le tableau de bord.
+			$router->get('', function () use ($provisoire) {
+				$provisoire('Gestion', 'Le tableau de bord arrive bientôt.');
+			});
+			// TODO (A, phase 9) : clients ; (B, phases 10-12) : catégories, produits, commandes.
+		}, [GestionMiddleware::class]);
+
+		// Admin seulement
+		$router->group('/admin', function (Router $router) {
+			// TODO (A, phase 15) : comptes, corbeille, journal.
+		}, [AdminMiddleware::class]);
+
+	}, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
