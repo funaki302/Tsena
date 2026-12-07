@@ -30,20 +30,20 @@
 - [ ] **[A+B]** Lister attributs, types, clés, contraintes de chaque entité
 - [ ] **[A+B]** Valider les transitions de statut d'une commande (2.2)
 - [ ] Note de recherche — mes pistes (3 à 5 lignes + source) dans `docs/note-de-recherche.md` :
-  - [ ] Route ; adresse inexistante
-  - [ ] Pagination côté client ou serveur ; trier et filtrer sans tout charger
-  - [ ] Problème N+1 ; identifiant inexistant
-  - [ ] États à prévoir par écran ; erreur sans détail technique
-  - [ ] Organiser un menu ; tri par cartes
-  - [ ] Charte graphique ; grille, espacement, hiérarchie typographique
-  - [ ] Contraste minimal ; taille d'une zone tactile (**valeurs chiffrées → source obligatoire**, ex. WCAG 2.2)
-  - [ ] Design system ; états d'un composant
+  - [x] Route ; adresse inexistante
+  - [x] Pagination côté client ou serveur ; trier et filtrer sans tout charger
+  - [x] Problème N+1 ; identifiant inexistant
+  - [x] États à prévoir par écran ; erreur sans détail technique
+  - [x] Organiser un menu ; tri par cartes
+  - [x] Charte graphique ; grille, espacement, hiérarchie typographique
+  - [x] Contraste minimal ; taille d'une zone tactile (**valeurs chiffrées → source obligatoire**, ex. WCAG 2.2)
+  - [x] Design system ; états d'un composant
   - [ ] **[A+B]** Outils de maquette ; test avec peu d'utilisateurs
 - [ ] **[A+B]** Section « Points laissés ouverts » de la note de recherche
-- [ ] Relire les pistes de ETU004169
-- [ ] Charte graphique : couleurs (principales + états), polices, échelle d'espacement
-- [ ] Maquettes : accueil, catalogue, fiche produit, panier, commander, mes commandes, liste back-office, formulaire produit, détail commande, tableau de bord → `design/`
-- [ ] États de chaque composant : normal, survol, focus, désactivé, erreur, chargement, vide
+- [x] Relire les pistes de ETU004169
+- [x] Charte graphique : couleurs (principales + états), polices, échelle d'espacement
+- [x] Maquettes : accueil, catalogue, fiche produit, panier, commander, mes commandes, liste back-office, formulaire produit, détail commande, tableau de bord → `design/`
+- [x] États de chaque composant : normal, survol, focus, désactivé, erreur, chargement, vide
 - [ ] **[A+B]** Mini-test de la maquette du panier avec 2 ou 3 camarades
 
 ## Phase 3 — Données de démonstration
@@ -57,10 +57,10 @@
 
 ## Phase 5 — Utilitaires
 
-- [ ] `Flash.php` : `ajouter`, `recuperer` (pattern PRG)
-- [ ] `Panier.php` : id + quantités seulement (jamais de prix) ; `ajouter`, `modifier`, `retirer`, `vider`, `contenu`, `nbArticles`
-- [ ] `helpers.php` : `e()`, `montant()`, `date_fr()` (UTC → Antananarivo), `libelle_statut()` ; chargé dans `bootstrap.php`
-- [ ] 🔁 Relire `Auth`, `Csrf`, `Validator` de ETU004169
+- [x] `Flash.php` : `ajouter`, `recuperer` (pattern PRG)
+- [x] `Panier.php` : id + quantités seulement (jamais de prix) ; `ajouter`, `modifier`, `retirer`, `vider`, `contenu`, `nbArticles`
+- [x] `helpers.php` : `e()`, `montant()`, `date_fr()` (UTC → Antananarivo), `libelle_statut()` ; chargé dans `bootstrap.php`
+- [x] 🔁 Relire `Auth`, `Csrf`, `Validator` de ETU004169
 
 ## Phase 6 — Layout, navigation, erreurs
 

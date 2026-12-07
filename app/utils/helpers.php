@@ -68,6 +68,14 @@ if (!function_exists('statut_commande')) {
     }
 }
 
+if (!function_exists('libelle_statut')) {
+    /** Renvoie le libellé lisible d'un statut de commande. */
+    function libelle_statut(string $statut): string
+    {
+        return statut_commande($statut)[0];
+    }
+}
+
 if (!function_exists('initiales')) {
     /** « Hery Rakoto » → « HR » (pastilles des maquettes). */
     function initiales(string $prenom, string $nom): string
