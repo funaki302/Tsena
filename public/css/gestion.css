@@ -120,6 +120,23 @@ fieldset.filtre legend { margin-bottom: 6px; }
 .champ-cadre textarea { padding: 12px; resize: vertical; }
 .champ-cadre.invalide input, .champ-cadre.invalide textarea { border: 1.5px solid #B42318; }
 
+.champ-cadre select { min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; background: #fff; font: inherit; font-size: 14px; }
+.champ-cadre label small { color: #666; }
+
+/* Profil (phase 14) */
+.profil { max-width: 880px; }
+.profil h2 { scroll-margin-top: 16px; }
+.profil section { scroll-margin-top: 16px; }
+.profil p { margin: 0; }
+.sommaire { display: flex; flex-wrap: wrap; gap: 8px; }
+.sommaire a { min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid #D9D9D9; border-radius: 4px; color: #111; text-decoration: none; font-size: 14px; background: #fff; }
+.sous-groupe { border: 1px solid #EDEDED; border-radius: 6px; margin: 0; padding: 16px; }
+.sous-groupe legend { font-size: 14px; font-weight: 500; padding: 0 6px; }
+.case { display: flex; align-items: flex-start; gap: 10px; padding-top: 28px; }
+.case input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--rouge); flex: none; }
+.case label { font-size: 14px; }
+.en-ligne { margin: 0; }
+
 @media (max-width: 640px) {
 	.gestion h1 { font-size: 24px; }
 	.coordonnees { grid-template-columns: 1fr; gap: 2px; }

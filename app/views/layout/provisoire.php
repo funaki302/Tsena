@@ -27,6 +27,7 @@ $icones = ['succes' => '✔', 'erreur' => '✖', 'alerte' => '⚠', 'info' => '�
 		<nav class="entete-nav" aria-label="Compte">
 			<?php if ($utilisateur !== null): ?>
 				<span>Bonjour, <?= e($utilisateur['prenom']) ?> <span class="badge"><?= e($utilisateur['role']) ?></span></span>
+				<a href="/profil">Mon profil</a>
 				<form method="post" action="/deconnexion">
 					<?= Csrf::champ() ?>
 					<button type="submit" class="lien-bouton">Se déconnecter</button>

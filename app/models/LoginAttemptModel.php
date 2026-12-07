@@ -34,6 +34,8 @@ class LoginAttemptModel
      * en ne comptant que ceux APRÈS la dernière connexion réussie
      * (4 erreurs, puis une connexion réussie : le compteur repart de zéro).
      * La colonne email est COLLATE NOCASE : « Hery@… » et « hery@… » comptent ensemble.
+     * « Après » se compare par id (toujours croissant) et non par created_at : created_at est à la seconde près,
+     * des échecs dans la même seconde que la réussite n'auraient pas été comptés.
      */
     public function nbEchecsRecents(string $email, int $minutes): int
     {
@@ -41,8 +43,8 @@ class LoginAttemptModel
             "SELECT COUNT(*) FROM login_attempts
               WHERE email = ? AND reussie = 0
                 AND created_at > datetime('now', ?)
-                AND created_at > COALESCE(
-                      (SELECT MAX(created_at) FROM login_attempts WHERE email = ? AND reussie = 1), '')",
+                AND id > COALESCE(
+                      (SELECT MAX(id) FROM login_attempts WHERE email = ? AND reussie = 1), 0)",
             [trim($email), '-' . $minutes . ' minutes', trim($email)]
         );
     }

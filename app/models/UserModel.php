@@ -135,4 +135,81 @@ class UserModel
             [password_hash($nouveau, PASSWORD_DEFAULT), $id]
         );
     }
+
+    /* ------------------------------------------------------------ profil (phase 14) */
+
+    /** Fiche client liée au compte (téléphone, adresse…), ou null pour le personnel. */
+    public function ficheClient(int $userId): ?array
+    {
+        $ligne = $this->db->fetchRow(
+            'SELECT id, telephone, adresse_livraison, quartier, ville FROM customers WHERE user_id = ? AND deleted_at IS NULL',
+            [$userId]
+        );
+        return count($ligne) > 0 ? $ligne->getData() : null;
+    }
+
+    /**
+     * Nom et prénom du compte ; pour un client, aussi sa fiche (mêmes nom et prénom, téléphone, adresse par défaut).
+     * Une transaction : le compte et la fiche ne peuvent pas se contredire.
+     * Seules les colonnes écrites ici peuvent changer : le rôle, l'e-mail ou l'état du compte jamais [piège besoin 2].
+     *
+     * @param array{nom:string, prenom:string} $infos
+     * @param array{telephone:string, adresse_livraison:?string, quartier:?string, ville:string}|null $fiche null = personnel
+     */
+    public function modifierInfos(int $id, array $infos, ?array $fiche): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->runQuery(
+                'UPDATE users SET nom = ?, prenom = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
+                [$infos['nom'], $infos['prenom'], $id]
+            );
+            if ($fiche !== null) {
+                $this->db->runQuery(
+                    'UPDATE customers
+                        SET nom = ?, prenom = ?, telephone = ?, adresse_livraison = ?, quartier = ?, ville = ?,
+                            updated_at = CURRENT_TIMESTAMP
+                      WHERE user_id = ? AND deleted_at IS NULL',
+                    [$infos['nom'], $infos['prenom'], $fiche['telephone'], $fiche['adresse_livraison'],
+                     $fiche['quartier'], $fiche['ville'], $id]
+                );
+            }
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Nouvel e-mail : il redevient NON vérifié (un nouveau lien est envoyé) ; la fiche client suit.
+     * Lève une PDOException 23000 si l'adresse a été prise entre-temps (contrainte UNIQUE).
+     */
+    public function changerEmail(int $id, string $email): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->runQuery(
+                'UPDATE users SET email = ?, email_verifie_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
+                [$email, $id]
+            );
+            $this->db->runQuery(
+                'UPDATE customers SET email = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND deleted_at IS NULL',
+                [$email, $id]
+            );
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    /** Préférences enregistrées EN BASE (elles suivent l'utilisateur d'un appareil à l'autre) [Besoin 9]. */
+    public function modifierPreferences(int $id, string $langue, bool $notifEmail): void
+    {
+        $this->db->runQuery(
+            'UPDATE users SET langue = ?, notif_email = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
+            [$langue, $notifEmail ? 1 : 0, $id]
+        );
+    }
 }

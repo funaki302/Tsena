@@ -1001,6 +1001,21 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 
 > ✅ **Test** : ajouter `role=admin` avec l'inspecteur → toujours client ✔ ; se déconnecter/reconnecter → préférences conservées ✔
 
+> 💡 **Ce qui a été fait en phase 14** (A) — testé dans le serveur :
+> - Routes : GET `/profil` ; POST `/profil/infos`, `/profil/email`, `/profil/verification` (renvoyer le lien),
+>   `/profil/mot-de-passe`, `/profil/preferences` — dans le groupe `AuthMiddleware` (tous les rôles).
+> - Infos : nom et prénom ; pour un **client**, aussi téléphone et adresse de livraison par défaut (sa fiche `customers`,
+>   mise à jour dans la même transaction). Le personnel n'a pas de fiche client.
+> - E-mail et mot de passe : **mot de passe actuel exigé**, et ses échecs comptent dans la limite de tentatives
+>   de connexion (`LoginAttemptModel`). L'ancienne adresse reçoit un e-mail d'alerte ; le nouvel e-mail redevient non vérifié.
+> - Mot de passe changé : `session_regenerate_id(true)`, liens « mot de passe oublié » annulés, e-mail d'alerte.
+> - Préférences en base : `langue` (`fr` / `mg`, liste blanche `ProfilController::LANGUES`) et `notif_email`.
+>   ⚠️ **Pour B** : avant d'envoyer un e-mail de suivi de commande, vérifier `notif_email = 1`.
+> - Le trait `app\controllers\OutilsCompte` regroupe les règles du mot de passe (8 caractères, 72 octets) et l'envoi
+>   du lien de vérification, utilisés par `AuthController` et `ProfilController`.
+> - 🐞 Corrigé dans `LoginAttemptModel::nbEchecsRecents()` : « après la dernière réussite » se compare par `id`
+>   (les échecs dans la même seconde que la réussite n'étaient pas comptés).
+
 > 🎯 **Fin du niveau 2** : refaire la démonstration complète du cahier des charges (voir 18.2).
 
 ---

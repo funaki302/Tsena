@@ -112,9 +112,9 @@
 
 ## Phase 14 — Profil (niveau 2)
 
-- [ ] `ProfilController` : infos, e-mail (mot de passe exigé + revérification), mot de passe (ancien exigé), préférences en BDD
-- [ ] Liste blanche des champs ; id toujours `Auth::id()`
-- [ ] ✅ Tests de la phase 14
+- [ok] `ProfilController` : infos, e-mail (mot de passe exigé + revérification), mot de passe (ancien exigé), préférences en BDD
+- [ok] Liste blanche des champs ; id toujours `Auth::id()`
+- [ok] ✅ Tests de la phase 14
 - [ ] 🎯 **Niveau 2 atteint** → répétition de la démonstration (18.2) avec ETU004250
 
 ## Phase 15 — Suppression, corbeille, journal (niveau 3)

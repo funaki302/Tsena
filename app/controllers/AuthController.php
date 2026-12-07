@@ -24,13 +24,10 @@ use PDOException;
  */
 class AuthController extends BaseController
 {
-    /** bcrypt ne lit que les 72 premiers octets : au-delà, la fin du mot de passe serait ignorée. */
-    private const MDP_MIN_CARACTERES = 8;
-    private const MDP_MAX_OCTETS     = 72;
+    use OutilsCompte; // règles du mot de passe, lien de vérification d'e-mail
 
-    /** Durée de validité des liens envoyés par e-mail. */
-    private const DUREE_VERIF_EMAIL_MIN = 24 * 60;
-    private const DUREE_RESET_MDP_MIN   = 60;
+    /** Durée de validité du lien « mot de passe oublié », en minutes. */
+    private const DUREE_RESET_MDP_MIN = 60;
 
     /**
      * Hash d'un mot de passe aléatoire inconnu de tous. Quand l'e-mail n'existe pas, on vérifie
@@ -154,7 +151,7 @@ class AuthController extends BaseController
             ->requis('prenom')->max('prenom', 100)
             ->requis('telephone')->telephone('telephone')
             ->requis('email')->email('email')
-            ->requis('mot_de_passe')->min('mot_de_passe', self::MDP_MIN_CARACTERES)
+            ->requis('mot_de_passe')->min('mot_de_passe', self::$mdpMinCaracteres)
             ->identique('mot_de_passe_confirmation', 'mot_de_passe', 'Les deux mots de passe ne correspondent pas.');
         $this->verifierLongueurOctets($v, $mdp);
 
@@ -277,7 +274,7 @@ class AuthController extends BaseController
 
         $mdp = $this->champ('mot_de_passe');
         $v   = (new Validator($this->donneesPost(), self::LIBELLES))
-            ->requis('mot_de_passe')->min('mot_de_passe', self::MDP_MIN_CARACTERES)
+            ->requis('mot_de_passe')->min('mot_de_passe', self::$mdpMinCaracteres)
             ->identique('mot_de_passe_confirmation', 'mot_de_passe', 'Les deux mots de passe ne correspondent pas.');
         $this->verifierLongueurOctets($v, $mdp);
         if (!$v->estValide()) {
@@ -323,33 +320,6 @@ class AuthController extends BaseController
         $this->afficher('auth/mdp_reinitialiser', ['token' => $token, 'erreurs' => $erreurs], 'Nouveau mot de passe', [
             ['Accueil', '/'], ['Connexion', '/connexion'], ['Nouveau mot de passe', null],
         ]);
-    }
-
-    private function verifierLongueurOctets(Validator $v, string $mdp): void
-    {
-        if (strlen($mdp) > self::MDP_MAX_OCTETS) {
-            $v->ajouterErreur('mot_de_passe', 'Le mot de passe est trop long (72 caractères maximum, moins avec des accents).');
-        }
-    }
-
-    private function envoyerLienVerification(int $userId, string $email, string $prenom): void
-    {
-        $jeton = (new TokenModel($this->app))->creer($userId, TokenModel::VERIFICATION_EMAIL, self::DUREE_VERIF_EMAIL_MIN);
-        $lien  = Mail::lienAbsolu('/verifier-email/' . $jeton);
-        Mail::envoyer(
-            $email,
-            'Tsena — confirmez votre adresse e-mail',
-            "Bonjour $prenom,\n\nBienvenue chez Tsena ! Confirmez votre adresse e-mail en ouvrant ce lien (valable 24 heures) :\n$lien"
-        );
-        $this->montrerLienEnDev($lien);
-    }
-
-    /** En développement seulement (config 'afficher_liens_mail') : pas de vrai serveur mail. */
-    private function montrerLienEnDev(string $lien): void
-    {
-        if ($this->config('afficher_liens_mail') === true) {
-            Flash::ajouter('info', '[Développement] Lien envoyé par e-mail (voir aussi app/log/mails.log) : ' . $lien);
-        }
     }
 
     /**
