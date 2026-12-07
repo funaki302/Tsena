@@ -1054,6 +1054,24 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 > - Supprimer une catégorie qui a des produits → refus avec message ✔
 > - En client, envoyer un POST vers `/gestion/produits/1/supprimer` → 403 ✔
 
+> 💡 **Ce qui a été fait en phase 15** (A) — testé dans le serveur :
+> - **Interface `app\models\Corbeillable`** : `listerSupprimes`, `compterSupprimes`, `trouverSupprime`, `restaurer`,
+>   `raisonRefusDefinitif` (null = autorisé, sinon la raison en français), `supprimerDefinitivement`.
+>   `CustomerModel` et `UserModel` l'implémentent. **Pour B** : `class ProductModel implements Corbeillable` (et
+>   `CategoryModel`) → les onglets « Produits » et « Catégories » de la corbeille apparaissent tout seuls.
+>   Lignes attendues : `id`, `libelle`, `detail` (référence), `deleted_at`, `info` (« 3 commandes » / « Jamais commandé »).
+> - Modèle de suppression à recopier (voir `CustomerController::supprimer()` / `restaurer()`) : POST → règle métier
+>   (`raisonRefusSuppression`) → `supprimer()` → `AuditLogModel::ajouter()` → flash avec bouton **« Annuler »** :
+>   `Flash::ajouter('succes', '…', ['url' => '/gestion/produits/5/restaurer', 'libelle' => 'Annuler'])`
+>   (le bouton est un petit formulaire POST avec jeton, affiché par le layout : à reprendre dans `layout/layout.php`).
+> - Bouton : `<form method="post" … data-confirmer="Supprimer … ?">` — **la confirmation JS reste à écrire dans `app.js` (B)**.
+> - Client : refus si commande **en cours** ou si la fiche est liée à un **compte** actif ; définitive seulement sans aucune commande.
+>   Compte : jamais de suppression définitive (le journal s'y rattache).
+> - `AuditLogModel` : constantes d'action (`SUPPRESSION`, `RESTAURATION`, `ANNULATION`, `AJUSTEMENT_STOCK`…),
+>   `ajouter($userId, $action, $table, $cibleId, $details)`. **Pour B** : `ANNULATION` (orders) et `AJUSTEMENT_STOCK` (products).
+> - Corbeille : `/admin/corbeille?onglet=…` (liste blanche), restaurer, page de confirmation dédiée, exception 23000 → message.
+>   Journal : `/admin/journal` filtré par utilisateur, action et dates (heure de Madagascar convertie en UTC).
+
 ---
 
 ## PHASE 16 — Comptes et rôles (administration) [A] — *Niveau 2/3*

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace app\controllers\gestion;
 
 use app\controllers\BaseController;
-use app\models\CustomerModel;
-use app\utils\{Flash, Pagination, Validator};
+use app\models\{AuditLogModel, CustomerModel};
+use app\utils\{Auth, Flash, Pagination, Validator};
 use flight\Engine;
 
 /**
@@ -17,9 +17,8 @@ use flight\Engine;
  * Schéma suivi (B le reprend pour les produits) :
  * - liste : filtres, tri et page en GET (l'URL contient tout : F5, favori, bouton Retour gardent l'état) ;
  * - formulaire : POST → erreurs ? on ré-affiche (saisie conservée) : sinon enregistrement, flash, REDIRECTION (PRG) ;
- * - id inexistant → 404.
- *
- * TODO (phase 15) : supprimer($id) — POST /gestion/clients/@id/supprimer
+ * - id inexistant → 404 ;
+ * - suppression : POST seulement, règles métier, suppression LOGIQUE, journal, flash avec « Annuler » (phase 15).
  */
 class CustomerController extends BaseController
 {
@@ -146,6 +145,47 @@ class CustomerController extends BaseController
         }
         Flash::ajouter('succes', 'La fiche de ' . $valeurs['prenom'] . ' ' . $valeurs['nom'] . ' a été mise à jour.');
         $this->app->redirect('/gestion/clients/' . $client['id']);
+    }
+
+    /** POST /gestion/clients/@id/supprimer — met la fiche dans la corbeille (phase 15). */
+    public function supprimer(string $id): void
+    {
+        $client = $this->trouverOu404((int) $id);
+        if ($client === null) {
+            return;
+        }
+        $nom   = $client['prenom'] . ' ' . $client['nom'];
+        $refus = $this->clients->raisonRefusSuppression((int) $client['id']);
+        if ($refus !== null) {
+            Flash::ajouter('erreur', $refus);
+            $this->app->redirect('/gestion/clients/' . $client['id']);
+            return;
+        }
+        if ($this->clients->supprimer((int) $client['id'])) {
+            (new AuditLogModel($this->app))->ajouter(
+                (int) Auth::id(), AuditLogModel::SUPPRESSION, 'customers', (int) $client['id'], "Fiche de $nom placée dans la corbeille"
+            );
+        }
+        Flash::ajouter('succes', "La fiche de $nom a été placée dans la corbeille.", [
+            'url' => '/gestion/clients/' . $client['id'] . '/restaurer', 'libelle' => 'Annuler',
+        ]);
+        $this->app->redirect($this->urlRetour());
+    }
+
+    /** POST /gestion/clients/@id/restaurer — le bouton « Annuler » du message de suppression. */
+    public function restaurer(string $id): void
+    {
+        if (!$this->clients->restaurer((int) $id)) {
+            $this->app->notFound(); // pas dans la corbeille (déjà restaurée, ou id inconnu)
+            return;
+        }
+        $client = $this->clients->trouver((int) $id);
+        $nom    = $client['prenom'] . ' ' . $client['nom'];
+        (new AuditLogModel($this->app))->ajouter(
+            (int) Auth::id(), AuditLogModel::RESTAURATION, 'customers', (int) $id, "Fiche de $nom restaurée"
+        );
+        Flash::ajouter('succes', "La fiche de $nom est de retour dans la liste des clients.");
+        $this->app->redirect('/gestion/clients/' . (int) $id);
     }
 
     /* ------------------------------------------------------------------ outils */

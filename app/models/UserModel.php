@@ -16,7 +16,7 @@ use Throwable;
  *
  * Phase 7.1 du TO-DO — responsable : A — ETU004169
  */
-class UserModel
+class UserModel implements Corbeillable
 {
     /** Colonnes « publiques » d'un compte (JAMAIS mot_de_passe). */
     private const COLONNES = 'u.id, u.nom, u.prenom, u.email, u.role, u.email_verifie_at, u.langue, u.notif_email, u.actif, u.created_at';
@@ -211,5 +211,68 @@ class UserModel
             'UPDATE users SET langue = ?, notif_email = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
             [$langue, $notifEmail ? 1 : 0, $id]
         );
+    }
+
+    /* ------------------------------------------------------------ corbeille (phase 15) */
+
+    /**
+     * Suppression LOGIQUE d'un compte (l'admin seul ; les règles « pas le sien, pas le dernier admin »
+     * sont vérifiées par admin/UserController, phase 16). Le compte ne peut plus se connecter.
+     */
+    public function supprimer(int $id): bool
+    {
+        return $this->db->runQuery(
+            'UPDATE users SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
+            [$id]
+        )->rowCount() === 1;
+    }
+
+    public function restaurer(int $id): bool
+    {
+        return $this->db->runQuery(
+            'UPDATE users SET deleted_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NOT NULL',
+            [$id]
+        )->rowCount() === 1;
+    }
+
+    /** Un compte n'est JAMAIS supprimé définitivement : le journal des actions s'y rattache. */
+    public function raisonRefusDefinitif(int $id): ?string
+    {
+        return 'Un compte ne se supprime jamais définitivement : le journal des actions doit toujours dire qui a fait quoi.';
+    }
+
+    public function supprimerDefinitivement(int $id): bool
+    {
+        return false; // voir raisonRefusDefinitif()
+    }
+
+    private const SQL_SUPPRIMES = "SELECT u.id, u.prenom || ' ' || u.nom AS libelle, u.email AS detail, u.deleted_at, u.role
+              FROM users u
+             WHERE u.deleted_at IS NOT NULL";
+
+    public function listerSupprimes(): array
+    {
+        return array_map([$this, 'ligneCorbeille'], array_map(
+            static fn ($l) => $l->getData(),
+            $this->db->fetchAll(self::SQL_SUPPRIMES . ' ORDER BY u.deleted_at DESC, u.id DESC')
+        ));
+    }
+
+    public function compterSupprimes(): int
+    {
+        return (int) $this->db->fetchField('SELECT COUNT(*) FROM users WHERE deleted_at IS NOT NULL');
+    }
+
+    public function trouverSupprime(int $id): ?array
+    {
+        $ligne = $this->db->fetchRow(self::SQL_SUPPRIMES . ' AND u.id = ?', [$id]);
+        return count($ligne) > 0 ? $this->ligneCorbeille($ligne->getData()) : null;
+    }
+
+    private function ligneCorbeille(array $l): array
+    {
+        $l['info'] = ['client' => 'Client', 'gestionnaire' => 'Gestionnaire', 'admin' => 'Administrateur'][$l['role']] ?? $l['role'];
+        unset($l['role']);
+        return $l;
     }
 }

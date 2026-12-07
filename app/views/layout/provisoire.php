@@ -55,6 +55,12 @@ $icones = ['succes' => '✔', 'erreur' => '✖', 'alerte' => '⚠', 'info' => '�
 			<div class="flash flash-<?= e($m['type']) ?>" role="<?= $m['type'] === 'erreur' ? 'alert' : 'status' ?>">
 				<span class="flash-icone" aria-hidden="true"><?= $icones[$m['type']] ?? 'ℹ' ?></span>
 				<span><?= e($m['message']) ?></span>
+				<?php if (!empty($m['action'])): ?>
+					<form method="post" action="<?= e($m['action']['url']) ?>" class="flash-action">
+						<?= Csrf::champ() ?>
+						<button type="submit" class="lien-bouton"><?= e($m['action']['libelle']) ?></button>
+					</form>
+				<?php endif; ?>
 			</div>
 		<?php endforeach; ?>
 

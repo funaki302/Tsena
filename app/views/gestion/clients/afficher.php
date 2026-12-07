@@ -28,7 +28,12 @@ $pluriel      = static fn (int $n, string $mot) => $n . ' ' . $mot . ($n > 1 ? '
 		<div class="boutons">
 			<a class="bouton-principal" href="/gestion/commandes/nouvelle?client=<?= (int) $client['id'] ?>"><span aria-hidden="true">+</span> Saisir une commande</a>
 			<a class="bouton-contour" href="/gestion/clients/<?= (int) $client['id'] ?>/modifier">Modifier</a>
-			<!-- TODO (A, phase 15) : bouton « Supprimer » (POST /gestion/clients/@id/supprimer, confirmation). -->
+			<!-- Suppression LOGIQUE (corbeille, annulable) : POST + jeton ; data-confirmer est géré par app.js (B). -->
+			<form method="post" action="/gestion/clients/<?= (int) $client['id'] ?>/supprimer" class="en-ligne"
+				data-confirmer="<?= e('Supprimer la fiche de « ' . $nom . ' » ? Elle ira dans la corbeille.') ?>">
+				<?= \app\utils\Csrf::champ() ?>
+				<button type="submit" class="bouton-danger">Supprimer</button>
+			</form>
 		</div>
 	</div>
 

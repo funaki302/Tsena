@@ -119,13 +119,13 @@
 
 ## Phase 15 — Suppression, corbeille, journal (niveau 3)
 
-- [ ] `supprimer`, `restaurer`, `supprimerDefinitivement`, `listerSupprimes` dans `CustomerModel` et `UserModel`
-- [ ] Vérifier `AND deleted_at IS NULL` dans **mes** modèles
-- [ ] Erreurs de clé étrangère (23000) transformées en message clair
-- [ ] Routes `POST .../supprimer` + journal + flash avec « Annuler »
-- [ ] `CorbeilleController` : onglets, restaurer, page de suppression définitive, liste blanche des tables
-- [ ] `AuditLogModel::ajouter()` + `JournalController` (liste paginée, filtres)
-- [ ] ✅ Tests de la phase 15
+- [ok] `supprimer`, `restaurer`, `supprimerDefinitivement`, `listerSupprimes` dans `CustomerModel` et `UserModel`
+- [ok] Vérifier `AND deleted_at IS NULL` dans **mes** modèles
+- [ok] Erreurs de clé étrangère (23000) transformées en message clair
+- [ok] Routes `POST .../supprimer` + journal + flash avec « Annuler »
+- [ok] `CorbeilleController` : onglets, restaurer, page de suppression définitive, liste blanche des tables
+- [ok] `AuditLogModel::ajouter()` + `JournalController` (liste paginée, filtres)
+- [ok] ✅ Tests de la phase 15
 
 ## Phase 16 — Comptes et rôles
 

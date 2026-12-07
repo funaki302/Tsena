@@ -18,9 +18,9 @@ use flight\Engine;
  * - lister() et compter() partagent construireWhere() : le total affiché correspond toujours à la liste ;
  * - les fiches supprimées (deleted_at) sont invisibles ici (corbeille : phase 15).
  *
- * TODO (phase 15) : supprimer(), restaurer(), supprimerDefinitivement(), listerSupprimes()
+ * Phase 15 : suppression logique et corbeille (interface Corbeillable).
  */
-class CustomerModel
+class CustomerModel implements Corbeillable
 {
     /** Tri autorisé : clé reçue dans l'URL => expression SQL. Rien d'autre n'arrive dans ORDER BY. */
     public const TRIS = [
@@ -206,6 +206,96 @@ class CustomerModel
             [...array_values($d), $id]
         );
         return $requete->rowCount() === 1;
+    }
+
+    /* ------------------------------------------------------------ corbeille (phase 15) */
+
+    /**
+     * Pourquoi cette fiche ne peut pas aller à la corbeille, ou null si elle le peut.
+     * - commande EN COURS : il faut d'abord la livrer ou l'annuler ;
+     * - fiche liée à un COMPTE actif : le client se connecte encore, il ne pourrait plus commander.
+     */
+    public function raisonRefusSuppression(int $id): ?string
+    {
+        $enCours = implode(',', array_fill(0, count(self::STATUTS_EN_COURS), '?'));
+        $n = (int) $this->db->fetchField(
+            "SELECT COUNT(*) FROM orders WHERE customer_id = ? AND deleted_at IS NULL AND statut IN ($enCours)",
+            [$id, ...self::STATUTS_EN_COURS]
+        );
+        if ($n > 0) {
+            return "Ce client a $n commande" . ($n > 1 ? 's' : '') . ' en cours : livrez-la ou annulez-la avant de supprimer sa fiche.';
+        }
+        $compte = $this->db->fetchField(
+            'SELECT COUNT(*) FROM customers c JOIN users u ON u.id = c.user_id WHERE c.id = ? AND u.deleted_at IS NULL',
+            [$id]
+        );
+        if ((int) $compte > 0) {
+            return "Cette fiche est liée à un compte en ligne : l'administrateur doit d'abord supprimer le compte (Administration › Comptes).";
+        }
+        return null;
+    }
+
+    /** Suppression LOGIQUE. @return bool false si la fiche n'existe pas ou est déjà supprimée */
+    public function supprimer(int $id): bool
+    {
+        return $this->db->runQuery(
+            'UPDATE customers SET deleted_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
+            [$id]
+        )->rowCount() === 1;
+    }
+
+    public function restaurer(int $id): bool
+    {
+        return $this->db->runQuery(
+            'UPDATE customers SET deleted_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NOT NULL',
+            [$id]
+        )->rowCount() === 1;
+    }
+
+    /** Définitive seulement si le client n'a AUCUNE commande (même annulée) : l'historique doit rester juste. */
+    public function raisonRefusDefinitif(int $id): ?string
+    {
+        $n = (int) $this->db->fetchField('SELECT COUNT(*) FROM orders WHERE customer_id = ?', [$id]);
+        return $n > 0
+            ? "Suppression définitive impossible : ce client a $n commande" . ($n > 1 ? 's' : '') . ' dans l\'historique.'
+            : null;
+    }
+
+    public function supprimerDefinitivement(int $id): bool
+    {
+        return $this->db->runQuery('DELETE FROM customers WHERE id = ? AND deleted_at IS NOT NULL', [$id])->rowCount() === 1;
+    }
+
+    private const SQL_SUPPRIMES = "SELECT c.id, c.prenom || ' ' || c.nom AS libelle,
+                   c.telephone || COALESCE(' · ' || c.email, '') AS detail, c.deleted_at,
+                   (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id) AS nb
+              FROM customers c
+             WHERE c.deleted_at IS NOT NULL";
+
+    public function listerSupprimes(): array
+    {
+        return array_map([$this, 'ligneCorbeille'], $this->enTableaux(
+            $this->db->fetchAll(self::SQL_SUPPRIMES . ' ORDER BY c.deleted_at DESC, c.id DESC')
+        ));
+    }
+
+    public function compterSupprimes(): int
+    {
+        return (int) $this->db->fetchField('SELECT COUNT(*) FROM customers WHERE deleted_at IS NOT NULL');
+    }
+
+    public function trouverSupprime(int $id): ?array
+    {
+        $ligne = $this->db->fetchRow(self::SQL_SUPPRIMES . ' AND c.id = ?', [$id]);
+        return count($ligne) > 0 ? $this->ligneCorbeille($ligne->getData()) : null;
+    }
+
+    private function ligneCorbeille(array $l): array
+    {
+        $nb = (int) $l['nb'];
+        $l['info'] = $nb === 0 ? 'Jamais commandé' : $nb . ' commande' . ($nb > 1 ? 's' : '');
+        unset($l['nb']);
+        return $l;
     }
 
     /** Seules les colonnes autorisées, dans l'ordre de CHAMPS (les autres clés sont ignorées). */

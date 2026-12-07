@@ -3,6 +3,7 @@
 use app\controllers\AuthController;
 use app\controllers\NotificationController;
 use app\controllers\ProfilController;
+use app\controllers\admin\{CorbeilleController, JournalController};
 use app\controllers\gestion\CustomerController;
 use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
 use flight\Engine;
@@ -86,14 +87,21 @@ $router->group('', function (Router $router) use ($provisoire) {
 			$router->get('/clients/@id:[0-9]+', [CustomerController::class, 'voir']);
 			$router->get('/clients/@id:[0-9]+/modifier', [CustomerController::class, 'editer']);
 			$router->post('/clients/@id:[0-9]+/modifier', [CustomerController::class, 'mettreAJour']);
-			// TODO (A, phase 15) : POST /clients/@id:[0-9]+/supprimer
+			$router->post('/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'supprimer']);
+			$router->post('/clients/@id:[0-9]+/restaurer', [CustomerController::class, 'restaurer']);
 
 			// TODO (B, phases 10-12) : catégories, produits, commandes.
 		}, [GestionMiddleware::class]);
 
 		// Admin seulement
 		$router->group('/admin', function (Router $router) {
-			// TODO (A, phase 15) : comptes, corbeille, journal.
+			// Corbeille et journal — phase 15 (A). @onglet est vérifié par la liste blanche du contrôleur.
+			$router->get('/corbeille', [CorbeilleController::class, 'index']);
+			$router->post('/corbeille/@onglet:[a-z]+/@id:[0-9]+/restaurer', [CorbeilleController::class, 'restaurer']);
+			$router->get('/corbeille/@onglet:[a-z]+/@id:[0-9]+/supprimer', [CorbeilleController::class, 'confirmerSuppression']);
+			$router->post('/corbeille/@onglet:[a-z]+/@id:[0-9]+/supprimer', [CorbeilleController::class, 'supprimerDefinitivement']);
+			$router->get('/journal', [JournalController::class, 'index']);
+			// TODO (A, phase 16) : comptes.
 		}, [AdminMiddleware::class]);
 
 	}, [AuthMiddleware::class]);
