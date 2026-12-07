@@ -102,6 +102,10 @@ fieldset.filtre legend { margin-bottom: 6px; }
 .statut-prete       { background: #E9F0EE; color: #3D5E56; }
 .statut-livree      { background: #E6F4EA; color: #1E6B3A; }
 .statut-annulee     { background: #EFEFEF; color: #4D4D4D; }
+.badge-stock { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 4px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.badge-stock-rupture { background: #FDECEC; color: #8A1C14; }
+.badge-stock-faible { background: #FFF4DB; color: #5C3A00; }
+.badge-stock-disponible { background: #E6F4EA; color: #14532D; }
 
 /* Liste vide et pagination */
 .liste-vide { padding: 32px 22px; text-align: center; color: #444; }
@@ -148,6 +152,19 @@ fieldset.filtre legend { margin-bottom: 6px; }
 
 .champ-cadre select { min-height: 44px; padding: 0 10px; border: 1px solid #BFBFBF; border-radius: 4px; background: #fff; font: inherit; font-size: 14px; }
 .champ-cadre label small { color: #666; }
+.filtre-prix { flex: 1 1 130px; }
+.filtre input[type="number"] { width: 100%; box-sizing: border-box; }
+.libelle-champ { font-size: 14px; color: #444; }
+.case-produit { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+.case-produit input { width: 20px; height: 20px; min-height: 20px; accent-color: var(--rouge); }
+.champ-cadre input[type="file"] { min-height: auto; padding: 10px 0; border: 0; }
+.champ-cadre small { color: #666; }
+.image-actuelle { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.image-actuelle img { width: 112px; height: 112px; object-fit: cover; border: 1px solid #E5E5E5; border-radius: 4px; }
+.produit-visuel { flex: 0 1 300px; min-width: 220px; min-height: 260px; display: flex; align-items: center; justify-content: center; }
+.produit-visuel img { display: block; width: 100%; max-height: 420px; object-fit: contain; }
+.produit-sans-image { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #666; }
+.produit-description { white-space: normal; }
 
 /* Profil (phase 14) */
 .profil { max-width: 880px; }

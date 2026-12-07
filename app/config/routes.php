@@ -4,7 +4,7 @@ use app\controllers\AuthController;
 use app\controllers\NotificationController;
 use app\controllers\ProfilController;
 use app\controllers\admin\{CorbeilleController, JournalController, UserController};
-use app\controllers\gestion\CustomerController;
+use app\controllers\gestion\{CategoryController, CustomerController, ProductController};
 use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
 use app\utils\MiseEnPage;
 use flight\Engine;
@@ -134,7 +134,21 @@ $router->group('', function (Router $router) use ($provisoire) {
 			$router->post('/clients/@id:[0-9]+/supprimer', [CustomerController::class, 'supprimer']);
 			$router->post('/clients/@id:[0-9]+/restaurer', [CustomerController::class, 'restaurer']);
 
-			// TODO (B, phases 10-12) : catégories, produits, commandes.
+			// Catégories et produits — phase 10 (B).
+			$router->get('/categories', [CategoryController::class, 'index']);
+			$router->get('/categories/nouveau', [CategoryController::class, 'creer']);
+			$router->post('/categories', [CategoryController::class, 'enregistrer']);
+			$router->get('/categories/@id:[0-9]+/modifier', [CategoryController::class, 'editer']);
+			$router->post('/categories/@id:[0-9]+/modifier', [CategoryController::class, 'mettreAJour']);
+
+			$router->get('/produits', [ProductController::class, 'index']);
+			$router->get('/produits/nouveau', [ProductController::class, 'creer']);
+			$router->post('/produits', [ProductController::class, 'enregistrer']);
+			$router->get('/produits/@id:[0-9]+/modifier', [ProductController::class, 'editer']);
+			$router->post('/produits/@id:[0-9]+/modifier', [ProductController::class, 'mettreAJour']);
+			$router->get('/produits/@id:[0-9]+', [ProductController::class, 'voir']);
+
+			// TODO (B, phases 11-12) : catalogue public, panier et commandes.
 		}, [GestionMiddleware::class]);
 
 		// Admin seulement

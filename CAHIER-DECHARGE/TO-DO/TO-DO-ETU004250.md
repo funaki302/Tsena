@@ -74,14 +74,14 @@
 
 ## Phase 10 — Catégories et produits (back-office)
 
-- [ ] 🔁 Relire d'abord la phase 9 (clients) de ETU004169 : c'est le modèle à recopier
-- [ ] `CategoryModel` + `CategoryController` + vues (nb de produits par catégorie, nom unique)
-- [ ] `ProductModel` : `construireWhere` (q, catégorie, prix, stock, en vente), `lister` avec `JOIN`, `compter`, `trouver`, `creer`, `modifier`, `referenceExiste`, `ajusterStock`
-- [ ] `ProductController` + vues : liste (badges stock), détail (ventes récentes), formulaire
-- [ ] (Bonus) Upload d'image sécurisé (`finfo`, 2 Mo, nom aléatoire)
-- [ ] `app.js` : recherche avec délai 300 ms, anti double envoi, confirmation `data-confirmer`
-- [ ] Placer mes routes dans le groupe `/gestion` une fois les middlewares de ETU004169 poussés
-- [ ] ✅ Tests de la phase 10 (5 000 produits rapides, filtres combinés, référence en double, faux `.jpg`)
+- [x] 🔁 Relire d'abord la phase 9 (clients) de ETU004169 : c'est le modèle à recopier
+- [x] `CategoryModel` + `CategoryController` + vues (nb de produits par catégorie, nom unique)
+- [x] `ProductModel` : `construireWhere` (q, catégorie, prix, stock, en vente), `lister` avec `JOIN`, `compter`, `trouver`, `creer`, `modifier`, `referenceExiste`, `ajusterStock`
+- [x] `ProductController` + vues : liste (badges stock), détail (ventes récentes), formulaire
+- [x] (Bonus) Upload d'image sécurisé (`finfo`, 2 Mo, nom aléatoire)
+- [x] `app.js` : recherche avec délai 300 ms, anti double envoi, confirmation `data-confirmer`
+- [x] Placer mes routes dans le groupe `/gestion` une fois les middlewares de ETU004169 poussés
+- [x] ✅ Tests de la phase 10 (5 000 produits rapides, filtres combinés, référence en double, faux `.jpg`)
 
 ## Phase 11 — Boutique : catalogue public et panier
 
