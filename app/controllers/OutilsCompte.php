@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\controllers;
+
+use app\models\TokenModel;
+use app\utils\{Flash, Mail, Validator};
+
+/**
+ * Outils communs à AuthController (phase 7) et ProfilController (phase 14) : règles du mot de passe et e-mails.
+ * Un trait plutôt qu'un copier-coller : une règle changée ici change partout.
+ *
+ * Responsable : A — ETU004169. Utilisé dans une classe qui hérite de BaseController ($this->app, $this->config()).
+ */
+trait OutilsCompte
+{
+    /** bcrypt ne lit que les 72 premiers octets : au-delà, la fin du mot de passe serait ignorée. */
+    protected static int $mdpMinCaracteres = 8;
+    protected static int $mdpMaxOctets     = 72;
+    /** Validité du lien de vérification d'e-mail, en minutes. */
+    protected static int $dureeVerifEmailMin = 24 * 60;
+
+    protected function verifierLongueurOctets(Validator $v, string $mdp, string $champ = 'mot_de_passe'): void
+    {
+        if (strlen($mdp) > self::$mdpMaxOctets) {
+            $v->ajouterErreur($champ, 'Le mot de passe est trop long (72 caractères maximum, moins avec des accents).');
+        }
+    }
+
+    protected function envoyerLienVerification(int $userId, string $email, string $prenom): void
+    {
+        $jeton = (new TokenModel($this->app))->creer($userId, TokenModel::VERIFICATION_EMAIL, self::$dureeVerifEmailMin);
+        $lien  = Mail::lienAbsolu('/verifier-email/' . $jeton);
+        Mail::envoyer(
+            $email,
+            'Tsena — confirmez votre adresse e-mail',
+            "Bonjour $prenom,\n\nConfirmez votre adresse e-mail en ouvrant ce lien (valable 24 heures) :\n$lien"
+        );
+        $this->montrerLienEnDev($lien);
+    }
+
+    /** En développement seulement (config 'afficher_liens_mail') : pas de vrai serveur mail. */
+    protected function montrerLienEnDev(string $lien): void
+    {
+        if ($this->config('afficher_liens_mail') === true) {
+            Flash::ajouter('info', '[Développement] Lien envoyé par e-mail (voir aussi app/log/mails.log) : ' . $lien);
+        }
+    }
+}

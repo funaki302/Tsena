@@ -42,18 +42,18 @@
 - [ ] **[A+B]** Section « Points laissés ouverts » de la note de recherche
 - [ ] Relire les pistes de ETU004169
 - [ ] Charte graphique : couleurs (principales + états), polices, échelle d'espacement
-- [ ] Maquettes : accueil, catalogue, fiche produit, panier, commander, mes commandes, liste back-office, formulaire produit, détail commande, tableau de bord → `docs/maquettes/`
+- [ ] Maquettes : accueil, catalogue, fiche produit, panier, commander, mes commandes, liste back-office, formulaire produit, détail commande, tableau de bord → `design/`
 - [ ] États de chaque composant : normal, survol, focus, désactivé, erreur, chargement, vide
 - [ ] **[A+B]** Mini-test de la maquette du panier avec 2 ou 3 camarades
 
 ## Phase 3 — Données de démonstration
 
-- [ ] `database/seed.sql` : 1 admin, 1 gestionnaire, 4 clients avec compte, 2 sans compte
-- [ ] 6 catégories, ~40 produits réalistes (3 sous le seuil, 1 en rupture)
-- [ ] ~15 commandes sur 30 jours, tous les statuts, dont 1 annulée
-- [ ] Mots de passe hachés (`password_hash`), jamais en clair
-- [ ] `database/seed_masse.php` : 5 000 produits
-- [ ] ✅ Tests de la phase 3 (`GROUP BY statut`, RESTRICT, CHECK)
+- [ok] `DATA-BASE/seed.sql` : 1 admin, 1 gestionnaire, 4 clients avec compte, 2 sans compte
+- [ok] 6 catégories, ~40 produits réalistes (3 sous le seuil, 1 en rupture)
+- [ok] ~15 commandes sur 30 jours, tous les statuts, dont 1 annulée
+- [ok] Mots de passe hachés (`password_hash`), jamais en clair
+- [ok] `DATA-BASE/seed_masse.php` : 5 000 produits
+- [ok] ✅ Tests de la phase 3 (`GROUP BY statut`, RESTRICT, CHECK)
 
 ## Phase 5 — Utilitaires
 
@@ -121,8 +121,8 @@
 
 - [ ] 🔁 Relire **tout le code de ETU004169** avec la checklist de sécurité (18.1)
 - [ ] Tester un produit nommé `<script>alert(1)</script>` partout où il s'affiche
-- [ ] `database/seed.sql` final
-- [ ] Maquettes finales dans `docs/maquettes/`
+- [ ] `DATA-BASE/seed.sql` final
+- [ ] Maquettes finales dans `design/`
 - [ ] **[A+B]** Note de recherche complète (sources + points ouverts)
 - [ ] **[A+B]** `Flightphp-Avancement-20260712.md` rempli (journal de séance, répartition, bilan)
 - [ ] **[A+B]** `git clone` propre → l'application marche sur les deux machines

@@ -16,8 +16,9 @@
 /**********************************************
  *         Application Environment            *
  **********************************************/
-// Set your timezone (e.g., 'America/New_York', 'UTC')
-date_default_timezone_set('UTC');
+// Fuseau horaire de Madagascar (UTC+3). Attention : SQLite enregistre CURRENT_TIMESTAMP en UTC,
+// la conversion se fait à l'affichage (helper date_fr(), phase 5.7).
+date_default_timezone_set('Indian/Antananarivo');
 
 // Error reporting level (E_ALL recommended for development)
 error_reporting(E_ALL);
@@ -29,7 +30,7 @@ if (function_exists('mb_internal_encoding') === true) {
 
 // Default Locale Change as needed or feel free to remove.
 if (function_exists('setlocale') === true) {
-	setlocale(LC_ALL, 'en_US.UTF-8');
+	setlocale(LC_ALL, 'fr_FR.UTF-8', 'fr_FR', 'French_France.1252', 'fr');
 }
 
 /**********************************************
@@ -72,8 +73,25 @@ return [
 		// 'user'     => 'your_username',  // Database user (e.g., 'root')
 		// 'password' => 'your_password',  // Database password (never commit real passwords)
 
-		// SQLite Example:
-		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		// SQLite : fichier créé par « php DATA-BASE/init.php » (jamais versionné)
+		'file_path' => __DIR__ . $ds . '..' . $ds . '..' . $ds . 'DATA-BASE' . $ds . 'supermarche.sqlite',
+	],
+
+	/**************************************
+	 *     Paramètres de l'application    *
+	 **************************************/
+	'app' => [
+		'nom'                      => 'Tsena',
+		'url_site'                 => 'http://localhost:8000', // pour les liens dans les e-mails (jamais l'en-tête Host)
+		'afficher_liens_mail'      => true,  // DÉVELOPPEMENT : affiche aussi les liens des e-mails à l'écran (false en production)
+		'session_nom'              => 'tsena_session', // nom du cookie de session
+		'session_duree_inactivite' => 1800,  // 30 min sans activité → déconnexion [Besoin 1]
+		'tentatives_max'           => 5,     // échecs de connexion avant blocage [Besoin 1]
+		'tentatives_fenetre_min'   => 15,    // durée du blocage, en minutes
+		'par_page'                 => 12,    // 12 cartes produit = grille 4×3 ou 3×4 [Besoin 4]
+		'frais_livraison'          => 3000,  // Ar
+		'commande_minimum'         => 5000,  // Ar
+		'quantite_max_par_ligne'   => 50,
 	],
 
 	// Google OAuth Credentials

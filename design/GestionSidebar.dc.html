@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Menu back-office</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<aside style="width: 100%; height: 100%; min-height: 100%; box-sizing: border-box; background: #FFFFFF; border-right: 1px solid #E5E5E5; font-family: 'Poppins', system-ui, sans-serif; color: #333333; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 12px">
+    <a href="/Dashboard.dc.html" style="font-family: 'Inter', sans-serif; font-size: 24px; font-weight: 700; color: #111111; text-decoration: none">Tsena<span style="color: #C93A3A">.</span></a>
+    <span style="font-size: 12px; color: #666666">{{espace}}</span>
+  </div>
+  <nav aria-label="Menu gestion" style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+    <a href="/Dashboard.dc.html" aria-current="{{ curDash }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; {{stDash}}">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+      Tableau de bord
+    </a>
+    <a href="/Commandes.dc.html" aria-current="{{ curCmd }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; {{stCmd}}">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l1 4H5z"></path><path d="M5 7v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7"></path><path d="M9 11a3 3 0 0 0 6 0"></path></svg>
+      <span style="flex: 1">Commandes</span>
+      <span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #C93A3A; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center" aria-label="6 à traiter">6</span>
+    </a>
+    <a href="/Produits.dc.html" aria-current="{{ curProd }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; {{stProd}}">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"></path><path d="M3 7v10l9 4 9-4V7"></path><path d="M12 11v10"></path></svg>
+      Produits
+    </a>
+    <a href="/Produits.dc.html" aria-current="{{ curCat }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; {{stCat}}">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7l2 2h9v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"></path></svg>
+      Catégories
+    </a>
+    <a href="/Clients.dc.html" aria-current="{{ curCli }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; {{stCli}}">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"></path></svg>
+      Clients
+    </a>
+  </nav>
+  <sc-if value="{{ admin }}" hint-placeholder-val="{{ true }}">
+    <nav aria-label="Administration" style="display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+      <span style="padding: 0 12px 6px; font-size: 12px; font-weight: 500; color: #666666; text-transform: uppercase; letter-spacing: 0.6px">Administration</span>
+      <a href="/Comptes.dc.html" aria-current="{{ curComptes }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; {{stComptes}}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+        Comptes et rôles
+      </a>
+      <a href="/Corbeille.dc.html" aria-current="{{ curCorbeille }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; {{stCorbeille}}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6"></path><path d="M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+        Corbeille
+      </a>
+      <a href="/Journal.dc.html" aria-current="{{ curJournal }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; {{stJournal}}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 11h7M9 15h7M9 7h4"></path></svg>
+        Journal des actions
+      </a>
+    </nav>
+  </sc-if>
+  <div style="margin-top: auto; border-top: 1px solid #E5E5E5; padding-top: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+    <a href="/Dashboard.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: #333333">
+      <span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 16px; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px">{{initiales}}</span>
+      <span style="display: flex; flex-direction: column; line-height: 1.3"><span style="color: #111111; font-weight: 500">{{personne}}</span><span style="font-size: 12px; color: #666666">{{roleLabel}} · Mon profil</span></span>
+    </a>
+    <button type="button" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 14px; color: #333333; cursor: pointer; text-align: left">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M10 16l-4-4 4-4M6 12h10"></path></svg>
+      Déconnexion
+    </button>
+  </div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["dashboard","commandes","produits","categories","clients","comptes","corbeille","journal"],"default":"dashboard"},"admin":{"editor":"boolean","default":false},"$preview":{"width":260,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'dashboard';
+    const admin = this.props.admin ?? false;
+    const on = 'background: #FBECEC; color: #A82E2E; font-weight: 500';
+    const off = 'background: transparent; color: #333333';
+    const st = (k) => (a === k ? on : off);
+    const cur = (k) => (a === k ? 'page' : null);
+    return {
+      admin,
+      roleLabel: admin ? 'Administrateur' : 'Gestionnaire',
+      personne: admin ? 'Andry Ravelo' : 'Mme Rasoa',
+      initiales: admin ? 'AR' : 'MR',
+      espace: admin ? 'Espace administration' : 'Espace gestion',
+      stComptes: st('comptes'), curComptes: cur('comptes'),
+      stCorbeille: st('corbeille'), curCorbeille: cur('corbeille'),
+      stJournal: st('journal'), curJournal: cur('journal'),
+      stDash: st('dashboard'), curDash: cur('dashboard'),
+      stCmd: st('commandes'), curCmd: cur('commandes'),
+      stProd: st('produits'), curProd: cur('produits'),
+      stCat: st('categories'), curCat: cur('categories'),
+      stCli: st('clients'), curCli: cur('clients')
+    };
+  }
+}
+</script>
+</body>
+</html>

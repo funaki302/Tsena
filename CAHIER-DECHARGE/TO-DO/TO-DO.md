@@ -116,7 +116,7 @@ Navigateur ──► public/index.php
   - On ne pousse **jamais** directement sur `master` : on fusionne après relecture de l'autre membre
   - Messages de commit en français, à l'impératif : `Ajoute la pagination du catalogue`
   - `git pull` **avant** de commencer à travailler, `git push` à la fin de chaque séance
-- [ ] **[A]** Vérifier le `.gitignore` : `vendor/`, `app/config/config.php`, `database/*.sqlite`, `public/uploads/*`, `app/log/*`
+- [ ] **[A]** Vérifier le `.gitignore` : `vendor/`, `app/config/config.php`, `DATA-BASE/*.sqlite`, `public/uploads/*`, `app/log/*`
 
 ### 1.3 Environnement (chacun sur sa machine)
 - [ ] **[A]** PHP ≥ 8.0, Composer, extension `pdo_sqlite` (vérifier avec `php -m`)
@@ -288,11 +288,11 @@ app/
     ├── profil/        (index.php)                     [A]
     ├── notifications/ (index.php)                     [A]
     └── errors/        (403.php, 404.php, 500.php)     [B]
-database/
+DATA-BASE/
 ├── schema.sql      [A]
 ├── seed.sql        [B]
 ├── seed_masse.php  [B]
-└── init.php        [A]  (crée database/supermarche.sqlite à partir des 2 scripts)
+└── init.php        [A]  (crée DATA-BASE/supermarche.sqlite à partir des 2 scripts)
 public/
 ├── css/style.css   [B]
 ├── js/app.js       [B]
@@ -303,7 +303,7 @@ docs/               [A+B] (modèle de données, maquettes, note de recherche)
 > 💡 **Namespaces** : `app\controllers\gestion\ProductController` ⇒ `app/controllers/gestion/ProductController.php`.
 > Dossiers **en minuscules** comme dans le namespace.
 
-### 3.2 `database/schema.sql` **[A]**
+### 3.2 `DATA-BASE/schema.sql` **[A]**
 
 > ⚠️ **SQLite n'est pas MySQL** :
 > - pas de type `ENUM` → on utilise `CHECK (statut IN (...))` ;
@@ -457,18 +457,18 @@ CREATE TABLE audit_logs (                               -- niveau 3 : journal de
 ```
 
 - [ ] **[A]** Écrire `schema.sql` en lisant **chaque commentaire** (chacun correspond à un piège du cours)
-- [ ] **[A]** Écrire `database/init.php` : supprime l'ancien fichier `.sqlite`, exécute `schema.sql` puis `seed.sql`
-      (`$pdo->exec(file_get_contents(...))`). Commande : `php database/init.php`
+- [ ] **[A]** Écrire `DATA-BASE/init.php` : supprime l'ancien fichier `.sqlite`, exécute `schema.sql` puis `seed.sql`
+      (`$pdo->exec(file_get_contents(...))`). Commande : `php DATA-BASE/init.php`
 
-### 3.3 `database/seed.sql` **[B]**
+### 3.3 `DATA-BASE/seed.sql` **[B]**
 - [ ] **[B]** 1 admin, 1 gestionnaire, 4 clients avec compte + 2 clients sans compte (commande téléphonique)
 - [ ] **[B]** 6 catégories (Épicerie, Boissons, Produits frais, Hygiène, Entretien, Bébé), ~40 produits réalistes
       (riz 1 kg, huile 1 L, savon, lait…), dont 3 **sous le seuil d'alerte** et 1 **en rupture** (stock = 0)
 - [ ] **[B]** ~15 commandes réparties sur les 30 derniers jours, **tous les statuts** représentés, dont 1 annulée
 - [ ] **[B]** Mots de passe : **jamais** en clair. `php -r "echo password_hash('Admin123!', PASSWORD_DEFAULT);"`
-- [ ] **[B]** `database/seed_masse.php` : insère **5 000 produits** pour tester la pagination [Besoin 4]
+- [ ] **[B]** `DATA-BASE/seed_masse.php` : insère **5 000 produits** pour tester la pagination [Besoin 4]
 
-> ✅ **Test** (avec `sqlite3 database/supermarche.sqlite` ou l'extension VS Code *SQLite Viewer*) :
+> ✅ **Test** (avec `sqlite3 DATA-BASE/supermarche.sqlite` ou l'extension VS Code *SQLite Viewer*) :
 > - `SELECT statut, COUNT(*) FROM orders GROUP BY statut;` → tous les statuts apparaissent ✔
 > - `PRAGMA foreign_keys = ON; DELETE FROM categories WHERE id = 1;` → **refusé** (RESTRICT). C'est voulu ✔
 > - `UPDATE products SET stock = -1 WHERE id = 1;` → **refusé** (CHECK) ✔
@@ -478,7 +478,7 @@ CREATE TABLE audit_logs (                               -- niveau 3 : journal de
 ## PHASE 4 — Brancher Flight à SQLite et à la session [A]
 
 ### 4.1 `app/config/config.php`
-- [ ] **[A]** Section `database` : `'file_path' => __DIR__ . '/../../database/supermarche.sqlite'`
+- [ ] **[A]** Section `database` : `'file_path' => __DIR__ . '/../../DATA-BASE/supermarche.sqlite'`
 - [ ] **[A]** `date_default_timezone_set('Indian/Antananarivo');`
 - [ ] **[A]** Section applicative :
 ```php
@@ -517,6 +517,19 @@ CREATE TABLE audit_logs (                               -- niveau 3 : journal de
 
 > ✅ **Test** : route temporaire `/test-bdd` qui affiche 3 produits. Puis la **supprimer**.
 > ⚠️ Piège Flight : une route qui **renvoie `true`** passe à la suivante → 404. Ne rien renvoyer.
+
+> 💡 **Ce qui a été fait en phase 4** (à lire par les **deux** membres avant d'écrire un modèle) :
+> - **Options PDO** dans `services.php` : erreurs en exceptions, `FETCH_ASSOC` par défaut, vraies requêtes préparées
+>   (`LIMIT ? OFFSET ?` fonctionne avec des entiers).
+> - **Base absente** : SQLite est ouvert avec `SQLITE_OPEN_READWRITE`, donc **sans jamais créer** de fichier.
+>   Sans ça, une base **vide** était créée en silence. Si l'erreur « unable to open database file » apparaît : `php DATA-BASE/init.php`.
+> - `PRAGMA foreign_keys = ON` et `PRAGMA busy_timeout = 5000` sont exécutés **à chaque connexion** (rappel de `register()`). Testé : supprimer une catégorie qui a des produits → refusé.
+> - **Pièges de `PdoWrapper` (Flight 3.17)** :
+>   - `fetchRow()` **ajoute `LIMIT 1`** à la requête s'il n'y en a pas. Donc **jamais** `fetchRow()` / `fetchField()` pour un `PRAGMA` : utiliser `runQuery(...)->fetchColumn()`.
+>   - `fetchRow()` sans résultat renvoie une **`Collection` vide**, pas `null`. Dans un modèle : `return count($ligne) ? $ligne->getData() : null;`
+>   - `fetchAll()` renvoie un tableau de `Collection` : `$ligne['nom']` marche, mais pour passer un vrai tableau à une vue, `->getData()`.
+> - **Session** : cookie `tsena_session`, `HttpOnly`, `SameSite=Lax`, `Secure` seulement en HTTPS, `use_strict_mode`. Démarrée dans `services.php`, jamais en ligne de commande.
+> - **Config accessible partout** : `$app->get('config')['app']['par_page']`. Nom de l'application : `Tsena` (comme les maquettes).
 
 ---
 
@@ -561,6 +574,26 @@ Petites classes `static` dans `app/utils/`, namespace `app\utils`.
 - [ ] **[B]** Charger le fichier avec `require` dans `bootstrap.php`
 
 > 🔁 **Relecture croisée** : B relit `Auth`, `Csrf`, `Validator` ; A relit `Flash`, `Panier`, `helpers`.
+
+> 💡 **Ce qui a été fait en phase 5 (partie A)** — mode d'emploi pour B, testé (59 tests) :
+> - **`Csrf`** : `Csrf::champ()` dans chaque `<form method="post">`. `verifier()` refuse un jeton absent, faux ou envoyé en tableau.
+>   `renouveler()` est appelé par `Auth` à la connexion (nouveau jeton).
+> - **`Validator`** : `new Validator($donnees, ['prix' => 'Le prix'])` puis les règles en chaîne.
+>   - Sauf `requis()`, une règle **ignore un champ vide** (champ facultatif). Une seule erreur par champ (la première).
+>   - `date('mois', 'Y-m')` accepte un mois même le 31 du mois (préfixe `!`) ; `date('jour')` refuse « 2026-02-31 ».
+>   - `telephone()` accepte `034 12 345 67`, `0341234567`, `+261 34 12 345 67` ; refuse les fixes `020…`.
+>   - `valeurs()` = **liste blanche** : seulement les champs passés dans une règle, sans espaces autour, `''` → `null`,
+>     téléphone remis au format `034 12 345 67`. Un `role=admin` ajouté au formulaire n'y est **jamais**.
+>     ⚠️ Ne **pas** y prendre les mots de passe (les espaces y sont retirés).
+>   - `ajouterErreur('email', 'Cet e-mail est déjà utilisé.')` pour une règle vérifiée en base ; `ancienne('nom')` pour ré-afficher la saisie.
+> - **`Auth`** : la session ne contient **que** `utilisateur_id` et `derniere_activite`. `Auth::utilisateur()` relit le compte en base
+>   (1 requête par page, avec `customer_id`) via `UserModel::trouverPourSession()`. Compte supprimé ou désactivé (`actif = 0`) → plus connecté.
+>   `estGestionnaire()` est vrai pour le gestionnaire **et** l'admin. `customerId()` = fiche client (null pour le personnel) → **à utiliser pour le panier et les commandes**.
+> - **`Pagination`** : `new Pagination($total, (int) ($query['page'] ?? 1), $parPage)` ; page **bornée** (`?page=-4` → 1, `?page=99999` → dernière).
+>   `premier()` / `dernier()` pour « 25–36 sur 5 041 », `pages()` → `[1, null, 5, 6, 7, 8, 9, null, 20]` (`null` = « … ») pour `layout/pagination.php`.
+>   `lien(3, $query, '/catalogue')` garde les filtres, retire les vides, pas de `page=` pour la page 1.
+> - **`Mail`** : `Mail::envoyer()` écrit dans `app/log/mails.log` (non versionné). `Mail::lienAbsolu('/reinitialiser/…')`
+>   utilise `url_site` de `config.php`, **jamais** l'en-tête `Host` (sinon un pirate ferait pointer le lien vers son site).
 
 ---
 
@@ -655,6 +688,18 @@ Petites classes `static` dans `app/utils/`, namespace `app\utils`.
 > - 6 mauvais mots de passe → blocage ✔ ; e-mail inconnu et mauvais mot de passe → **même** message ✔
 > - Ajouter `role=admin` au formulaire d'inscription avec l'inspecteur → compte **client** quand même ✔
 
+> 💡 **Ce qui a été fait en phase 7** (A) — tout est testé dans le serveur :
+> - Routes dans `routes.php` : groupe `[SecurityHeadersMiddleware, CsrfMiddleware]` ; tokens contraints `@token:[a-f0-9]{64}`.
+>   Les routes d'exemple de Flight (`welcome`, `/hello-world`, `/api/users`) ont été retirées.
+> - Pages **provisoires** `/` (→ B, phase 11) et `/gestion` (→ A, phase 13) : les redirections après connexion y mènent.
+> - Liens d'e-mail : `app/log/mails.log` + flash `info` si `'afficher_liens_mail' => true` dans `config.php` (**recopier config_sample.php**).
+> - Jetons (vérification 24 h, réinitialisation 1 h) : à usage unique ; un nouveau lien « mot de passe oublié » annule les précédents.
+> - Mot de passe : 8 caractères minimum et 72 octets maximum (limite de bcrypt) ; `password_needs_rehash` à la connexion.
+> - Vues : `_champ.php` (libellé + champ + erreur reliée par `aria-describedby`) et `_illustration.php` (SVG de la maquette).
+> - ⚠️ **Écrits en avance pour B** (à reprendre, ne pas recréer) : `Flash`, `e()` dans `helpers.php`, `BaseController`
+>   (`afficher()`, `champ()`, `config()`), `layout/provisoire.php` + `public/css/provisoire.css` (à supprimer quand
+>   `layout/layout.php` existe : changer `BaseController::LAYOUT`). `CsrfMiddleware` (phase 8) est aussi déjà fait.
+
 ---
 
 ## PHASE 8 — Autorisation [A] [Besoin 2]
@@ -709,6 +754,18 @@ $router->group('', function (Router $router) {
 > - Client A ouvre `/mes-commandes/<id d'une commande du client B>` → 404 ✔
 > - Supprimer le champ `_csrf` avec l'inspecteur → 403 ✔
 
+> 💡 **Ce qui a été fait en phase 8** (A) — tout est testé dans le serveur :
+> - `BaseMiddleware` : parent commun avec `rediriger()` et `interdire()` (page 403). ⚠️ Dans Flight, un middleware qui
+>   renvoie `false` produit un 403 « Forbidden » brut qui **écrase une redirection** : on arrête avec `halt()`.
+> - `AuthMiddleware` : retient la page demandée (GET seulement) dans `$_SESSION['url_apres_connexion']` ;
+>   session inactive depuis `session_duree_inactivite` → déconnexion + flash ; compte désactivé en cours de session → idem.
+> - `GuestMiddleware` renvoie un connecté vers `/gestion` (personnel) ou `/` (client).
+> - `routes.php` suit la structure 8.2 ; les routes d'exemple de Flight et `ApiExampleController` / `welcome.php` sont supprimés.
+>   `/verifier-email/@token` est **hors** du groupe visiteurs (le lien doit marcher connecté ou non).
+> - **Pour B (phase 12)** : `OrderModel::trouverPourClient($id, Auth::id())` est écrit (propriété vérifiée dans le SQL) →
+>   `null` = 404. Mettre les routes `/commander`, `/mes-commandes…` dans le groupe `ClientMiddleware` déjà prêt.
+> - La page 403 utilise la mise en page provisoire : B la remplacera par la vue `errors/403` (TODO dans `BaseMiddleware`).
+
 > 🎯 **Fin du niveau 1 (avec la phase 9)** : faire le point avec le fichier d'avancement, étapes 1 à 7.
 
 ---
@@ -753,6 +810,24 @@ $sens = strtoupper($sens) === 'DESC' ? 'DESC' : 'ASC';
 > - Trier par « total des achats », page 2, filtre « sans compte » → l'URL contient tout, F5 garde tout ✔
 > - `/gestion/clients/999999` → 404 ✔ ; `&tri=nom;DROP TABLE customers` → tri par défaut ✔
 > - Téléphone invalide → erreur **sous** le champ, les autres valeurs sont toujours là ✔
+
+> 💡 **Ce qui a été fait en phase 9** (A) — modèle à suivre pour les produits, testé dans le serveur :
+> - ⚠️ L'action « fiche » s'appelle **`voir($id)`** et non `afficher($id)` : `afficher()` est déjà la méthode de rendu
+>   de `BaseController` (même nom = erreur fatale). Faire pareil dans `ProductController`.
+> - `CustomerModel::TRIS` : clé de l'URL → expression SQL ; `TRI_DEFAUT`. Le contrôleur ramène aussi chaque paramètre
+>   GET (`q`, `ville`, `compte`, `tri`, `sens`, `page`) à une valeur permise avant de l'utiliser.
+> - Recherche : `LIKE … ESCAPE ''` (un `%` tapé est cherché tel quel) ; le téléphone est aussi comparé sans espaces.
+> - Nb de commandes (toutes) et total des achats (hors annulées) en **une** sous-requête `LEFT JOIN` (pas de N+1).
+> - « ← Retour à la liste » : la dernière URL de la liste est gardée en session (`clients_retour`).
+> - Formulaire refusé → statut **422** + bandeau « N champs à corriger » + erreurs sous les champs.
+> - `creer()` / `modifier()` n'écrivent que les colonnes de `CHAMPS` : un `user_id` ajouté au formulaire est ignoré.
+> - **Écrits pour B** dans `helpers.php` : `montant()` (« 241 600 Ar »), `date_fr($utc, $avecHeure)` (UTC → heure de
+>   Madagascar), `statut_commande($statut)` → `[libellé, classe CSS]`.
+> - `public/css/gestion.css` : classes du back-office (`.filtres`, `.segments`, `.tableau`, `.tri`, `.pagination`,
+>   `.carte`, `.chiffre`, `.badge-statut`, `.statut-*`, `.champ-cadre`, `.grille-champs`…) d'après les maquettes.
+>   À charger dans `layout/layout.php` ; la barre latérale `GestionSidebar` reste à faire dans le layout (B).
+> - Liens déjà en place vers des pages à venir : `/gestion/commandes/nouvelle?client=@id` (12.3),
+>   `/gestion/commandes?client=@id` et `/gestion/commandes/@id` (B, phase 12) — le filtre `client` est attendu.
 
 ---
 
@@ -926,6 +1001,21 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 
 > ✅ **Test** : ajouter `role=admin` avec l'inspecteur → toujours client ✔ ; se déconnecter/reconnecter → préférences conservées ✔
 
+> 💡 **Ce qui a été fait en phase 14** (A) — testé dans le serveur :
+> - Routes : GET `/profil` ; POST `/profil/infos`, `/profil/email`, `/profil/verification` (renvoyer le lien),
+>   `/profil/mot-de-passe`, `/profil/preferences` — dans le groupe `AuthMiddleware` (tous les rôles).
+> - Infos : nom et prénom ; pour un **client**, aussi téléphone et adresse de livraison par défaut (sa fiche `customers`,
+>   mise à jour dans la même transaction). Le personnel n'a pas de fiche client.
+> - E-mail et mot de passe : **mot de passe actuel exigé**, et ses échecs comptent dans la limite de tentatives
+>   de connexion (`LoginAttemptModel`). L'ancienne adresse reçoit un e-mail d'alerte ; le nouvel e-mail redevient non vérifié.
+> - Mot de passe changé : `session_regenerate_id(true)`, liens « mot de passe oublié » annulés, e-mail d'alerte.
+> - Préférences en base : `langue` (`fr` / `mg`, liste blanche `ProfilController::LANGUES`) et `notif_email`.
+>   ⚠️ **Pour B** : avant d'envoyer un e-mail de suivi de commande, vérifier `notif_email = 1`.
+> - Le trait `app\controllers\OutilsCompte` regroupe les règles du mot de passe (8 caractères, 72 octets) et l'envoi
+>   du lien de vérification, utilisés par `AuthController` et `ProfilController`.
+> - 🐞 Corrigé dans `LoginAttemptModel::nbEchecsRecents()` : « après la dernière réussite » se compare par `id`
+>   (les échecs dans la même seconde que la réussite n'étaient pas comptés).
+
 > 🎯 **Fin du niveau 2** : refaire la démonstration complète du cahier des charges (voir 18.2).
 
 ---
@@ -964,6 +1054,24 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 > - Supprimer une catégorie qui a des produits → refus avec message ✔
 > - En client, envoyer un POST vers `/gestion/produits/1/supprimer` → 403 ✔
 
+> 💡 **Ce qui a été fait en phase 15** (A) — testé dans le serveur :
+> - **Interface `app\models\Corbeillable`** : `listerSupprimes`, `compterSupprimes`, `trouverSupprime`, `restaurer`,
+>   `raisonRefusDefinitif` (null = autorisé, sinon la raison en français), `supprimerDefinitivement`.
+>   `CustomerModel` et `UserModel` l'implémentent. **Pour B** : `class ProductModel implements Corbeillable` (et
+>   `CategoryModel`) → les onglets « Produits » et « Catégories » de la corbeille apparaissent tout seuls.
+>   Lignes attendues : `id`, `libelle`, `detail` (référence), `deleted_at`, `info` (« 3 commandes » / « Jamais commandé »).
+> - Modèle de suppression à recopier (voir `CustomerController::supprimer()` / `restaurer()`) : POST → règle métier
+>   (`raisonRefusSuppression`) → `supprimer()` → `AuditLogModel::ajouter()` → flash avec bouton **« Annuler »** :
+>   `Flash::ajouter('succes', '…', ['url' => '/gestion/produits/5/restaurer', 'libelle' => 'Annuler'])`
+>   (le bouton est un petit formulaire POST avec jeton, affiché par le layout : à reprendre dans `layout/layout.php`).
+> - Bouton : `<form method="post" … data-confirmer="Supprimer … ?">` — **la confirmation JS reste à écrire dans `app.js` (B)**.
+> - Client : refus si commande **en cours** ou si la fiche est liée à un **compte** actif ; définitive seulement sans aucune commande.
+>   Compte : jamais de suppression définitive (le journal s'y rattache).
+> - `AuditLogModel` : constantes d'action (`SUPPRESSION`, `RESTAURATION`, `ANNULATION`, `AJUSTEMENT_STOCK`…),
+>   `ajouter($userId, $action, $table, $cibleId, $details)`. **Pour B** : `ANNULATION` (orders) et `AJUSTEMENT_STOCK` (products).
+> - Corbeille : `/admin/corbeille?onglet=…` (liste blanche), restaurer, page de confirmation dédiée, exception 23000 → message.
+>   Journal : `/admin/journal` filtré par utilisateur, action et dates (heure de Madagascar convertie en UTC).
+
 ---
 
 ## PHASE 16 — Comptes et rôles (administration) [A] — *Niveau 2/3*
@@ -985,6 +1093,18 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 - [ ] **[B]** Appeler `NotificationModel::creer()` depuis `CommandeService` : commande reçue, confirmée, prête, livrée, annulée
       (« Votre commande CMD-2026-000042 est prête à être retirée »)
 - [ ] **[A]** Notification aux gestionnaires à chaque nouvelle commande
+
+> 💡 **Ce qui a été fait en 17.1** (A, en avance pour B) — testé :
+> - `NotificationModel` : `creer($userId, $message, $lien)` (renvoie l'id, 0 si le compte n'existe pas ou est désactivé),
+>   `creerPourPersonnel($message, $lien)` (gestionnaires + admin actifs), `nonLues`, `lister`, `compter`, `trouver`,
+>   `marquerLue($id, $userId)`, `toutMarquerLues`. Le lien n'est gardé que si c'est un chemin du site (`/…`).
+> - `creer()` envoie aussi l'e-mail (`app/log/mails.log`) **si** `notif_email = 1` dans le profil : B n'a rien d'autre à faire.
+> - **Pour B (CommandeService)** : client → `creer($userId, 'Votre commande CMD-… est prête à être retirée.', '/mes-commandes/42')`
+>   (pas de notification pour une fiche sans compte : `user_id` NULL) ; nouvelle commande →
+>   `creerPourPersonnel('Nouvelle commande CMD-… de Prénom Nom (33 300 Ar).', '/gestion/commandes/42')`.
+> - Routes : GET `/notifications` (`?filtre=non-lues`), POST `/notifications/@id/lue` (`ouvrir=1` → va au lien),
+>   POST `/notifications/tout-lire`. Notification d'un autre compte → 404.
+> - Badge 🔔 : `NotificationModel::nonLues(Auth::id())` (déjà dans `layout/provisoire.php`, à reprendre dans le vrai layout).
 
 ### 17.2 Vérifier chaque type de retour, partout **[A+B]** (chacun sur ses écrans)
 - [ ] **Succès** précis après chaque POST (« Commande CMD-2026-000042 passée au statut « Prête » »)
@@ -1017,10 +1137,10 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 - [ ] Consulter le tableau de bord (et montrer que le CA = total de la liste filtrée)
 
 ### 18.3 Livrables
-- [ ] **[A]** `README.md` : présentation, installation (`composer install`, copie de `config_sample.php`, `php database/init.php`, `composer start`),
+- [ ] **[A]** `README.md` : présentation, installation (`composer install`, copie de `config_sample.php`, `php DATA-BASE/init.php`, `composer start`),
       comptes de démonstration, répartition du travail, règles Git
-- [ ] **[A]** `database/schema.sql` + **[B]** `database/seed.sql`
-- [ ] **[B]** Maquettes dans `docs/maquettes/`
+- [ ] **[A]** `DATA-BASE/schema.sql` + **[B]** `DATA-BASE/seed.sql`
+- [ ] **[B]** Maquettes dans `design/`
 - [ ] **[A+B]** `docs/note-de-recherche.md` complète, avec sources et points ouverts
 - [ ] **[A+B]** `Flightphp-Avancement-20260712.md` rempli (journal de séance, répartition, bilan)
 - [ ] **[A+B]** Application fonctionnelle sur les deux machines à partir d'un `git clone` propre

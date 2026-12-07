@@ -10,3 +10,10 @@ consigne.md
 CLAUDE.md
 .claude/
 TO-DO-EXAMPLE/*
+DATA-BASE/*.sqlite
+
+# Journaux et fichiers envoyés (on garde seulement les dossiers)
+app/log/*
+!app/log/.gitkeep
+public/uploads/produits/*
+!public/uploads/produits/.gitkeep

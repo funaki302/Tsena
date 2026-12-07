@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mes commandes — Tsena</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#C93A3A}a:hover{color:#A82E2E}
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'Poppins', system-ui, sans-serif; color: #111111; background: #FFFFFF">
+  <dc-import name="ShopHeader" active="commandes" connecte="{{ true }}" nb-panier="{{ 0 }}" hint-size="100%,130px"></dc-import>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 96px; display: flex; flex-direction: column; gap: 32px">
+    <div role="alert" style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 16px 16px 20px; border-radius: 4px; background: #E6F4EA; color: #14532D; border: 1px solid #B7DFC3">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>
+      <p style="margin: 0; flex: 1; font-size: 14px; line-height: 1.6"><strong>Merci !</strong> Votre commande CMD-2026-000042 est enregistrée. Vous recevrez une notification à chaque étape.</p>
+      <button type="button" aria-label="Fermer le message" style="width: 32px; height: 32px; border: 0; background: transparent; color: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+
+    <h1 style="margin: 0; font-family: 'Inter', sans-serif; font-size: 36px; font-weight: 600; letter-spacing: -0.5px">Mes commandes</h1>
+
+    <section aria-labelledby="titre-cmd" style="border: 1px solid #D9D9D9; border-radius: 4px; padding: 32px; display: flex; flex-direction: column; gap: 28px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 id="titre-cmd" style="margin: 0; font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 600">Commande CMD-2026-000042</h2>
+          <span style="font-size: 14px; color: #444444">Passée le 07/12/2026 à 14:30 · Livraison à domicile · Lot II M 45 Bis, Antananarivo</span>
+        </div>
+        <span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 4px; background: #FFF4DB; color: #7A4D00; font-size: 13px; font-weight: 500"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>En attente</span>
+      </div>
+
+      <ol aria-label="Suivi de la commande" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px">
+        <sc-for list="{{ etapes }}" as="e" hint-placeholder-count="5">
+          <li aria-current="{{ e.cur }}" style="display: flex; flex-direction: column; gap: 10px">
+            <span aria-hidden="true" style="height: 6px; border-radius: 3px; {{e.barre}}"></span>
+            <span style="font-size: 14px; {{e.texte}}">{{e.nom}}</span>
+            <span style="font-size: 12px; color: #666666">{{e.info}}</span>
+          </li>
+        </sc-for>
+      </ol>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end; justify-content: space-between">
+        <ul style="list-style: none; margin: 0; padding: 0; flex: 1 1 380px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+          <li style="display: flex; justify-content: space-between"><span>Riz blanc 1 kg × 2</span><span>6 400 Ar</span></li>
+          <li style="display: flex; justify-content: space-between"><span>Huile végétale 1 L × 1</span><span>9 500 Ar</span></li>
+          <li style="display: flex; justify-content: space-between"><span>Lait concentré sucré 397 g × 3</span><span>14 400 Ar</span></li>
+          <li style="display: flex; justify-content: space-between; color: #444444"><span>Livraison</span><span>3 000 Ar</span></li>
+          <li style="display: flex; justify-content: space-between; font-weight: 600; font-size: 17px; padding-top: 10px; border-top: 1px solid #D9D9D9"><span>Total</span><span>33 300 Ar</span></li>
+        </ul>
+        <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end">
+          <button type="button" style="min-height: 48px; padding: 0 24px; border: 1px solid #A82E2E; border-radius: 4px; background: #FFFFFF; color: #A82E2E; font: inherit; font-weight: 500; cursor: pointer">Annuler la commande</button>
+          <span style="font-size: 12px; color: #666666">Possible tant que la commande est en attente</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="titre-historique" style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+        <h2 id="titre-historique" style="margin: 0; font-size: 20px; font-weight: 500">Historique</h2>
+        <nav aria-label="Filtrer par statut" style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px">
+          <a href="/MesCommandes.dc.html" aria-current="page" style="min-height: 40px; padding: 0 16px; display: flex; align-items: center; border-radius: 20px; background: #111111; color: #FFFFFF; text-decoration: none">Toutes</a>
+          <a href="/MesCommandes.dc.html" style="min-height: 40px; padding: 0 16px; display: flex; align-items: center; border-radius: 20px; background: #F5F5F5; color: #111111; text-decoration: none">En cours</a>
+          <a href="/MesCommandes.dc.html" style="min-height: 40px; padding: 0 16px; display: flex; align-items: center; border-radius: 20px; background: #F5F5F5; color: #111111; text-decoration: none">Livrées</a>
+          <a href="/MesCommandes.dc.html" style="min-height: 40px; padding: 0 16px; display: flex; align-items: center; border-radius: 20px; background: #F5F5F5; color: #111111; text-decoration: none">Annulées</a>
+        </nav>
+      </div>
+      <div style="overflow-x: auto; border: 1px solid #E5E5E5; border-radius: 4px">
+        <table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px">
+          <thead>
+            <tr style="background: #F5F5F5; text-align: left">
+              <th scope="col" style="padding: 14px 20px; font-weight: 500">N° de commande</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500">Date</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500">Réception</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500; text-align: right">Total</th>
+              <th scope="col" style="padding: 14px 12px; font-weight: 500">Statut</th>
+              <th scope="col" style="padding: 14px 20px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Action</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ commandes }}" as="c" hint-placeholder-count="5">
+              <tr style="border-top: 1px solid #E5E5E5">
+                <td style="padding: 14px 20px; font-weight: 500">{{c.num}}</td>
+                <td style="padding: 14px 12px; color: #444444">{{c.date}}</td>
+                <td style="padding: 14px 12px; color: #444444">{{c.mode}}</td>
+                <td style="padding: 14px 12px; text-align: right">{{c.total}}</td>
+                <td style="padding: 14px 12px"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; {{c.badge}}"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"></circle></svg>{{c.statut}}</span></td>
+                <td style="padding: 8px 20px; text-align: right"><a href="/MesCommandes.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; color: #A82E2E; font-weight: 500">Voir</a></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dc-import name="ShopFooter" hint-size="100%,330px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1750}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const B = {
+      en_attente: ['En attente', 'background: #FFF4DB; color: #7A4D00'],
+      livree: ['Livrée', 'background: #E6F4EA; color: #1E6B3A'],
+      annulee: ['Annulée', 'background: #EFEFEF; color: #4D4D4D']
+    };
+    const c = (num, date, mode, total, s) => ({ num, date, mode, total, statut: B[s][0], badge: B[s][1] });
+    const noms = ['En attente', 'Confirmée', 'En préparation', 'Prête', 'Livrée'];
+    return {
+      etapes: noms.map((nom, i) => ({
+        nom,
+        cur: i === 0 ? 'step' : null,
+        barre: i === 0 ? 'background: #C93A3A' : 'background: #E5E5E5',
+        texte: i === 0 ? 'font-weight: 600; color: #111111' : 'color: #666666',
+        info: i === 0 ? '07/12 · 14:30' : 'À venir'
+      })),
+      commandes: [
+        c('CMD-2026-000042', '07/12/2026', 'Livraison', '33 300 Ar', 'en_attente'),
+        c('CMD-2026-000037', '02/12/2026', 'Retrait', '18 500 Ar', 'livree'),
+        c('CMD-2026-000031', '26/11/2026', 'Livraison', '41 200 Ar', 'livree'),
+        c('CMD-2026-000024', '18/11/2026', 'Retrait', '12 000 Ar', 'annulee'),
+        c('CMD-2026-000019', '10/11/2026', 'Livraison', '27 800 Ar', 'livree')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

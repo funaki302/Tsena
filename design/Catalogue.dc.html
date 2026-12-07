@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Catalogue — Épicerie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#C93A3A}a:hover{color:#A82E2E}
+</style>
+</helmet>
+<div style="width: 100%; font-family: 'Poppins', system-ui, sans-serif; color: #111111; background: #FFFFFF">
+  <dc-import name="ShopHeader" active="catalogue" connecte="{{ false }}" nb-panier="{{ 3 }}" hint-size="100%,130px"></dc-import>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 28px 24px 96px; display: flex; flex-direction: column; gap: 28px">
+    <nav aria-label="Fil d'Ariane" style="font-size: 14px; color: #666666; display: flex; flex-wrap: wrap; gap: 8px">
+      <a href="/Main.dc.html" style="color: #666666; text-decoration: none">Accueil</a><span aria-hidden="true">/</span>
+      <a href="/Catalogue.dc.html" style="color: #666666; text-decoration: none">Catalogue</a><span aria-hidden="true">/</span>
+      <span aria-current="page" style="color: #111111">Épicerie</span>
+    </nav>
+
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-family: 'Inter', sans-serif; font-size: 36px; font-weight: 600; letter-spacing: -0.5px">Épicerie</h1>
+        <span style="font-size: 14px; color: #666666">1–12 sur 48 produits</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px">
+        <label for="tri" style="font-size: 14px; color: #444444">Trier par</label>
+        <select id="tri" name="tri" style="min-height: 44px; padding: 0 40px 0 14px; border: 1px solid #D9D9D9; border-radius: 4px; background: #FFFFFF; font: inherit; font-size: 14px; color: #111111">
+          <option>Nouveautés</option>
+          <option>Prix croissant</option>
+          <option>Prix décroissant</option>
+          <option>Nom (A → Z)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+      <form aria-label="Filtres" style="flex: 1 1 240px; max-width: 280px; display: flex; flex-direction: column; gap: 28px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="q" style="font-size: 14px; font-weight: 500">Rechercher</label>
+          <input id="q" name="q" type="search" value="riz" style="min-height: 44px; padding: 0 14px; border: 1px solid #D9D9D9; border-radius: 4px; background: #F5F5F5; font: inherit; font-size: 14px; color: #111111">
+        </div>
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+          <legend style="font-size: 14px; font-weight: 500; margin-bottom: 8px; padding: 0">Catégorie</legend>
+          <sc-for list="{{ cats }}" as="c" hint-placeholder-count="7">
+            <label style="display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 14px; color: #333333; cursor: pointer">
+              <input type="radio" name="categorie" checked="{{ c.on }}" style="width: 18px; height: 18px; accent-color: #C93A3A; margin: 0">
+              <span style="flex: 1">{{c.nom}}</span>
+            </label>
+          </sc-for>
+        </fieldset>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <label for="prix-max" style="font-size: 14px; font-weight: 500">Prix maximum</label>
+          <div style="display: flex; align-items: center; border: 1px solid #D9D9D9; border-radius: 4px; background: #FFFFFF">
+            <input id="prix-max" name="prix_max" type="number" min="0" step="500" placeholder="Ex. 10000" style="flex: 1; min-width: 0; min-height: 42px; padding: 0 14px; border: 0; background: transparent; font: inherit; font-size: 14px">
+            <span style="padding: 0 14px; font-size: 14px; color: #666666">Ar</span>
+          </div>
+        </div>
+        <label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; cursor: pointer">
+          <input type="checkbox" name="dispo" checked style="width: 18px; height: 18px; accent-color: #C93A3A; margin: 0">
+          En stock uniquement
+        </label>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <button type="button" style="min-height: 44px; border: 0; border-radius: 4px; background: #C93A3A; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer">Appliquer les filtres</button>
+          <a href="/Catalogue.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #111111">Réinitialiser</a>
+        </div>
+      </form>
+
+      <section aria-label="Produits" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span style="font-size: 13px; color: #666666; margin-right: 4px">Filtres actifs :</span>
+          <sc-for list="{{ actifs }}" as="f" hint-placeholder-count="3">
+            <span style="display: flex; align-items: center; gap: 4px; padding: 0 4px 0 12px; min-height: 32px; border-radius: 16px; background: #F5F5F5; font-size: 13px">
+              {{f.label}}
+              <button type="button" aria-label="Retirer le filtre {{f.label}}" style="width: 28px; height: 28px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #444444"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            </span>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 36px 28px">
+          <sc-for list="{{ produits }}" as="p" hint-placeholder-count="12">
+            <dc-import name="ProductCard" nom="{{p.nom}}" prix="{{p.prix}}" unite="{{p.unite}}" categorie="Épicerie" icon="{{p.icon}}" badge="{{p.badge}}" reste="{{ p.reste }}" hint-size="100%,330px"></dc-import>
+          </sc-for>
+        </div>
+        <nav aria-label="Pagination" style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding-top: 16px; font-size: 14px">
+          <span aria-disabled="true" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 6px; border: 1px solid #E5E5E5; border-radius: 4px; color: #8C8C8C">← Précédent</span>
+          <a href="/Catalogue.dc.html" aria-current="page" style="min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #111111; color: #FFFFFF; text-decoration: none">1</a>
+          <a href="/Catalogue.dc.html" style="min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid #D9D9D9; color: #111111; text-decoration: none">2</a>
+          <a href="/Catalogue.dc.html" style="min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid #D9D9D9; color: #111111; text-decoration: none">3</a>
+          <a href="/Catalogue.dc.html" style="min-width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid #D9D9D9; color: #111111; text-decoration: none">4</a>
+          <a href="/Catalogue.dc.html" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid #D9D9D9; border-radius: 4px; color: #111111; text-decoration: none">Suivant →</a>
+        </nav>
+      </section>
+    </div>
+  </main>
+
+  <dc-import name="ShopFooter" hint-size="100%,330px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const noms = ['Tout le catalogue', 'Épicerie', 'Boissons', 'Produits frais', 'Hygiène', 'Entretien', 'Bébé'];
+    return {
+      cats: noms.map((nom) => ({ nom, on: nom === 'Épicerie' })),
+      actifs: [{ label: 'Épicerie' }, { label: '« riz »' }, { label: 'En stock' }],
+      produits: [
+        { nom: 'Riz blanc 1 kg', prix: '3 200 Ar', unite: 'kg', icon: 'sac', badge: '', reste: 3 },
+        { nom: 'Riz rouge 1 kg', prix: '3 800 Ar', unite: 'kg', icon: 'sac', badge: 'nouveau', reste: 3 },
+        { nom: 'Riz parfumé 5 kg', prix: '18 500 Ar', unite: 'sachet', icon: 'sac', badge: 'faible', reste: 2 },
+        { nom: 'Huile végétale 1 L', prix: '9 500 Ar', unite: 'litre', icon: 'bouteille', badge: '', reste: 3 },
+        { nom: 'Sucre blanc 1 kg', prix: '4 000 Ar', unite: 'kg', icon: 'sac', badge: '', reste: 3 },
+        { nom: 'Farine de blé 1 kg', prix: '3 600 Ar', unite: 'kg', icon: 'sac', badge: '', reste: 3 },
+        { nom: 'Lait concentré sucré 397 g', prix: '4 800 Ar', unite: 'pièce', icon: 'boite', badge: 'faible', reste: 3 },
+        { nom: 'Thon à l’huile 160 g', prix: '6 200 Ar', unite: 'pièce', icon: 'boite', badge: '', reste: 3 },
+        { nom: 'Haricots secs 1 kg', prix: '5 500 Ar', unite: 'kg', icon: 'sac', badge: '', reste: 3 },
+        { nom: 'Pâtes spaghetti 500 g', prix: '2 800 Ar', unite: 'paquet', icon: 'brique', badge: '', reste: 3 },
+        { nom: 'Concentré de tomate 400 g', prix: '3 500 Ar', unite: 'pièce', icon: 'boite', badge: '', reste: 3 },
+        { nom: 'Sel fin 500 g', prix: '1 200 Ar', unite: 'sachet', icon: 'sac', badge: 'nouveau', reste: 3 }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

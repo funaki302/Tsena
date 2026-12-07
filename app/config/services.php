@@ -77,18 +77,49 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 /**********************************************
  *           Database Service Setup           *
  **********************************************/
-// Uncomment and configure the following for your database:
+// La configuration (section 'app' : durée de session, pagination…) devient accessible partout :
+// $app->get('config')['app']['par_page']
+$app->set('config', $config);
 
-// MySQL Example:
-// $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
+// SQLite : la base est un simple fichier, créé par « php DATA-BASE/init.php »
+$dsn = 'sqlite:' . $config['database']['file_path'];
 
-// SQLite Example:
-// $dsn = 'sqlite:' . $config['database']['file_path'];
+// En développement, PdoQueryCapture affiche les requêtes dans la barre Tracy ; en production, PdoWrapper.
+$pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
 
-// Register Flight::db() service
-// In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
-// $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-// $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+$app->register('db', $pdoClass, [ $dsn, null, null, [
+	PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION, // une erreur SQL lève une exception (jamais ignorée)
+	PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,       // ['nom' => ...] et pas aussi [0 => ...]
+	PDO::ATTR_EMULATE_PREPARES   => false,                  // vraies requêtes préparées (LIMIT ? OFFSET ? fonctionne)
+	// Ouvrir le fichier SANS jamais le créer : par défaut, SQLite crée silencieusement une base VIDE
+	// si le fichier manque. Ici on obtient l'erreur « unable to open database file »
+	// → il faut lancer « php DATA-BASE/init.php ».
+	PDO::SQLITE_ATTR_OPEN_FLAGS  => PDO::SQLITE_OPEN_READWRITE,
+] ], function (PdoWrapper $db) {
+	// SQLite désactive les clés étrangères par défaut, et ce réglage vaut pour UNE connexion :
+	// on l'active donc à chaque connexion, sinon les ON DELETE RESTRICT ne servent à rien. [Besoin 7]
+	$db->exec('PRAGMA foreign_keys = ON');
+	// Si deux requêtes écrivent en même temps, attendre 5 s au lieu d'échouer avec « database is locked ».
+	$db->exec('PRAGMA busy_timeout = 5000');
+});
+
+/**********************************************
+ *           Session sécurisée                *
+ **********************************************/
+// Démarrée ici, une seule fois par requête (pas en ligne de commande).
+if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
+	ini_set('session.use_strict_mode', '1');  // refuse un identifiant de session inventé par le client
+	ini_set('session.use_only_cookies', '1'); // jamais d'identifiant de session dans l'URL
+	session_name($config['app']['session_nom']);
+	session_set_cookie_params([
+		'lifetime' => 0,                       // cookie supprimé à la fermeture du navigateur
+		'path'     => '/',
+		'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // HTTPS seulement si le site est en HTTPS
+		'httponly' => true,                    // JavaScript ne peut pas lire le cookie (vol de session par XSS)
+		'samesite' => 'Lax',                   // le cookie n'est pas envoyé par les formulaires d'autres sites
+	]);
+	session_start();
+}
 
 /**********************************************
  *         Third-Party Integrations           *

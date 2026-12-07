@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte produit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<article style="width: 100%; box-sizing: border-box; font-family: 'Poppins', system-ui, sans-serif; color: #111111; display: flex; flex-direction: column; gap: 12px">
+  <div style="position: relative; background: #F5F5F5; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column">
+    <sc-if value="{{ showBadge }}" hint-placeholder-val="{{ false }}">
+      <span style="position: absolute; top: 12px; left: 12px; z-index: 1; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; {{badgeStyle}}">{{badgeTexte}}</span>
+    </sc-if>
+    <a href="/Produit.dc.html" aria-label="Voir {{nom}}" style="height: 190px; display: flex; align-items: center; justify-content: center; color: #8C8C8C">
+      <sc-if value="{{ isSac }}" hint-placeholder-val="{{ true }}">
+        <svg aria-hidden="true" width="104" height="104" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M20 12h24l5 9v31a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V21z"></path><path d="M15 21h34"></path><path d="M24 12l-1 9M40 12l1 9"></path><path d="M25 34h14M25 41h14M28 48h8"></path></svg>
+      </sc-if>
+      <sc-if value="{{ isBouteille }}" hint-placeholder-val="{{ false }}">
+        <svg aria-hidden="true" width="104" height="104" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 5h8v5h-8z"></path><path d="M28 10v5l-5 7v32a4 4 0 0 0 4 4h10a4 4 0 0 0 4-4V22l-5-7v-5"></path><path d="M23 30h18v14H23z"></path></svg>
+      </sc-if>
+      <sc-if value="{{ isBrique }}" hint-placeholder-val="{{ false }}">
+        <svg aria-hidden="true" width="104" height="104" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M21 20l5-12h12l5 12v36H21z"></path><path d="M21 20h22"></path><path d="M38 8l-4 12"></path><path d="M26 32h12M26 39h12"></path></svg>
+      </sc-if>
+      <sc-if value="{{ isSavon }}" hint-placeholder-val="{{ false }}">
+        <svg aria-hidden="true" width="104" height="104" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="28" width="46" height="22" rx="7"></rect><path d="M17 36h20"></path><circle cx="22" cy="18" r="4"></circle><circle cx="33" cy="12" r="3"></circle><circle cx="42" cy="20" r="2.5"></circle></svg>
+      </sc-if>
+      <sc-if value="{{ isBoite }}" hint-placeholder-val="{{ false }}">
+        <svg aria-hidden="true" width="104" height="104" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="32" cy="16" rx="15" ry="5"></ellipse><path d="M17 16v32c0 2.8 6.7 5 15 5s15-2.2 15-5V16"></path><path d="M17 26c0 2.8 6.7 5 15 5s15-2.2 15-5M17 40c0 2.8 6.7 5 15 5s15-2.2 15-5"></path></svg>
+      </sc-if>
+    </a>
+    <sc-if value="{{ dispo }}" hint-placeholder-val="{{ true }}">
+      <button type="button" style="height: 44px; border: 0; background: #111111; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"></path><circle cx="10" cy="20.5" r="1.2"></circle><circle cx="17" cy="20.5" r="1.2"></circle></svg>
+        Ajouter au panier
+      </button>
+    </sc-if>
+    <sc-if value="{{ rupture }}" hint-placeholder-val="{{ false }}">
+      <button type="button" disabled style="height: 44px; border: 0; background: #DCDCDC; color: #4D4D4D; font: inherit; font-size: 14px; font-weight: 500; cursor: not-allowed">Indisponible pour le moment</button>
+    </sc-if>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 2px">
+    <span style="font-size: 12px; color: #666666; text-transform: uppercase; letter-spacing: 0.6px">{{categorie}}</span>
+    <a href="/Produit.dc.html" style="font-size: 16px; font-weight: 500; color: #111111; text-decoration: none; line-height: 1.35">{{nom}}</a>
+    <div style="display: flex; gap: 6px; align-items: baseline">
+      <span style="color: #C93A3A; font-weight: 600; font-size: 16px">{{prix}}</span>
+      <span style="font-size: 13px; color: #666666">/ {{unite}}</span>
+    </div>
+  </div>
+</article>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"nom":{"editor":null,"default":"Riz blanc 1 kg"},"prix":{"editor":null,"default":"3 200 Ar"},"unite":{"editor":null,"default":"kg"},"categorie":{"editor":null,"default":"Épicerie"},"icon":{"editor":"enum","options":["sac","bouteille","brique","savon","boite"],"default":"sac"},"badge":{"editor":"enum","options":["","nouveau","faible","rupture"],"default":""},"reste":{"editor":"int","default":3,"min":1},"$preview":{"width":270,"height":360}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const icon = this.props.icon ?? 'sac';
+    const badge = this.props.badge ?? '';
+    const reste = this.props.reste ?? 3;
+    const styles = {
+      nouveau: 'background: #C93A3A; color: #FFFFFF',
+      faible: 'background: #FFF4DB; color: #7A4D00',
+      rupture: 'background: #4D4D4D; color: #FFFFFF'
+    };
+    const textes = { nouveau: 'Nouveau', faible: 'Plus que ' + reste + ' en stock', rupture: 'Rupture de stock' };
+    return {
+      nom: this.props.nom ?? 'Riz blanc 1 kg',
+      prix: this.props.prix ?? '3 200 Ar',
+      unite: this.props.unite ?? 'kg',
+      categorie: this.props.categorie ?? 'Épicerie',
+      isSac: icon === 'sac', isBouteille: icon === 'bouteille', isBrique: icon === 'brique', isSavon: icon === 'savon', isBoite: icon === 'boite',
+      showBadge: badge !== '',
+      badgeStyle: styles[badge] || '',
+      badgeTexte: textes[badge] || '',
+      rupture: badge === 'rupture',
+      dispo: badge !== 'rupture'
+    };
+  }
+}
+</script>
+</body>
+</html>
