@@ -12,7 +12,7 @@
 | Membre 2 (nom, prénom) | RAKOTOMALALA Sanorana Coralie Christnah |
 | ETU 2 (numéro étudiant du membre 2) | ETU004250 |
 | Contexte choisi (gargote, papeterie, autre) | Grossiste |
-| Nom du projet | Grossiste |
+| Nom du projet | Tsena. |
 | Adresse du dépôt Git | https://github.com/funaki302/Grossiste.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
@@ -37,10 +37,10 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
@@ -50,10 +50,10 @@
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : …)
+- [x] Composer installé (version : …)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -61,8 +61,8 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
 - [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
 - [ ] Le rôle de chaque dossier ou fichier principal est compris
 
@@ -74,7 +74,7 @@
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
@@ -88,7 +88,25 @@
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| **Comment stocker un mot de passe en sécurité ?** | Un mot de passe ne doit jamais être stocké en clair ni chiffré de manière réversible. Il faut utiliser une fonction de hachage cryptographique. | OWASP Password Storage Cheat Sheet |
+| **Session ou jeton : quelle différence ?** | La session est un mécanisme *stateful* : le serveur conserve les données utilisateur en mémoire et ne transmet au navigateur qu'un identifiant via un cookie `HttpOnly` et `SameSite`. Le jeton (ex. JWT) est *stateless* : les informations et la signature sont encodées dans le jeton envoyé par le client à chaque requête. | … |
+| **Authentification et autorisation : quelle différence ?** | `L'authentification` consiste à vérifier l'identité d'un utilisateur (qui est-il ?), généralement via un couple identifiant/mot de passe. `L'autorisation` intervient ensuite pour déterminer les ressources et actions auxquelles cet utilisateur authentifié a accès selon son rôle ou la propriété des données (qu'a-t-il le droit de faire ?). | OWASP Authentication & Authorization Cheat Sheets (`cheatsheetseries.owasp.org`) |
+| **Où vérifier les droits ?** | Les droits doivent impérativement être vérifiés **côté serveur** à chaque requête, car tout contrôle côté client (masquer un bouton en HTML/CSS ou JS) peut être contourné via l'inspecteur du navigateur ou une requête HTTP directe. Le rôle doit toujours être relu en base de données côté serveur et jamais reçu depuis un champ de formulaire ou un cookie modifiable par le client. | OWASP Broken Access Control — Top 10 (`owasp.org/Top10`) |
+| **Que désigne une route ?** | Une route est l'association entre un motif d'URL (chemin HTTP), une méthode HTTP (`GET`, `POST`, `PUT`, `DELETE`) et une action précise de l'application (un contrôleur ou une fonction de rappel). Dans une architecture MVC comme Flight PHP, le routeur analyse la requête entrante pour dispatcher l'exécution vers le bon traitement. | Documentation Flight PHP — Routing (`docs.flightphp.com`) ; MDN Web Docs — HTTP request methods (`developer.mozilla.org`) |
+| **Comment traiter une adresse inexistante ?** | Lorsqu'une URL ne correspond à aucune route définie, le serveur doit retourner le code de statut HTTP `404 Not Found` et afficher une page dédiée claire, expliquant que la page demandée n'existe pas. Cette page doit proposer des liens de navigation utiles (retour à l'accueil ou au tableau de bord) afin d'éviter de bloquer l'utilisateur dans une impasse. | MDN Web Docs — `404 Not Found` (`developer.mozilla.org`) ; Nielsen Norman Group — Error 404 Guidelines (`nngroup.com`) |
+| **Pagination côté client ou côté serveur ?** | La pagination côté client charge l'ensemble des données dans le navigateur avant de les découper en JavaScript, ce qui convient uniquement aux très petits volumes (quelques centaines de lignes). La pagination côté serveur ne récupère en base de données que la tranche demandée (`LIMIT` et `OFFSET`), garantissant des temps de réponse rapides, une faible consommation mémoire et une bonne montée en charge sur des milliers d'enregistrements. | Documentation SQLite — `LIMIT` and `OFFSET` (`sqlite.org`) ; MDN Web Docs — Pagination (`developer.mozilla.org`) |
+| **Comment trier et filtrer sans tout charger ?** | Le tri et le filtrage doivent être délégués au moteur de base de données via des clauses SQL `WHERE` et `ORDER BY` exécutées avant le découpage `LIMIT / OFFSET`. | OWASP SQL Injection Prevention Cheat Sheet (`cheatsheetseries.owasp.org`) ; SQLite Query Planning (`sqlite.org/queryplanner.html`) |
+| **En quoi consiste le problème $N+1$ ?** | Le problème $N+1$ survient lorsqu'une application exécute une première requête qui entraine d'autre operations en plus. | … |
+| **Comment réagir à un identifiant inexistant ?** | Si l'identifiant passé dans l'URL est mal formé ou ne correspond à aucun enregistrement actif en base de données, le contrôleur doit interrompre le traitement et renvoyer une réponse HTTP `404 Not Found` avec une vue adaptée. | … |
+| **Où valider les données ?** | La validation doit être effectuée à deux niveaux : d'abord côté client (attributs HTML5 comme `required`, `type="email"`, `min`), puis **obligatoirement côté serveur** avant toute écriture en base de données. | … |
+| **Comment éviter le double envoi ?** | Côté interface, on désactive le bouton de soumission dès le premier clic en affichant un état de chargement. Côté serveur, on redirige vers une page `GET` après un `POST` réussi afin d'éviter la resoumission au rafraîchissement (`F5`), complété par un jeton CSRF à usage unique et des contraintes d'unicité (`UNIQUE`) en base de données. | … |
+| **Suppression logique ou définitive ?** | La suppression logique consiste à marquer un enregistrement comme supprimé via un horodatage (`deleted_at`) sans l'effacer physiquement, ce qui préserve l'intégrité des historiques, permet la restauration depuis une corbeille et facilite l'audit. La suppression définitive (`DELETE SQL`) efface irréversiblement la ligne. | Documentation SQLite — `DELETE` |
+| **Que devient une donnée liée ?** | Lorsqu'un élément parent est référencé par d'autres tables, il faut éviter les suppressions en cascade involontaires qui détruiraient l'historique comptable. On configure des clés étrangères avec `ON DELETE RESTRICT` pour bloquer la suppression définitive tant que des liens existent, ou `ON DELETE SET NULL` lorsque la référence est facultative, en affichant un message explicite à l'utilisateur. | Foreign Key Support |
+| **Quels indicateurs pour ce métier ?** | … | … |
+| **Quel graphique pour quelle donnée ?** | Le choix du graphique dépend de la nature des données : un **diagramme en barres** ou une **courbe** est recommandé pour comparer des montants ou suivre une évolution temporelle, tandis qu'un diagramme en barres horizontales convient pour comparer des catégories de biens ou de services. Les diagrammes circulaires (camemberts) sont à éviter dès qu'il y a plus de 3 à 4 catégories ou des valeurs proches. | … |
+| **Quelles modifications demandent une vérification supplémentaire ?** | Toute modification affectant la sécurité ou la récupération du compte exige une vérification supplémentaire par la saisie du **mot de passe actuel** : changement de mot de passe, modification de l'adresse e-mail ou suppression du compte. | OWASP Authentication Cheat Sheet — Changing Password (`cheatsheetseries.owasp.org`) |
+| **Quels états prévoir pour chaque écran ?** | Pour garantir une interface prévisible, il faut concevoir 3 états d'écran : l'état **normal** (données affichées normalement), l'état **vide** (*empty state*, lorsqu'aucun résultat n'existe, accompagné d'une action corrective) et l'état d'**erreur** (échec réseau, validation ou droits insuffisants). | Scott Hurff — *Designing Products People Love* (UI Stack) ; Material Design — States (`m3.material.io`) |
+| **Comment présenter une erreur sans détail technique ?** | Il ne faut jamais exposer d'exceptions brutes. L'application doit journaliser l'erreur technique côté serveur avec un identifiant unique et afficher à l'écran un message clair, indiquant la marche à suivre (ex. « Une erreur est survenue, veuillez réessayer »). | OWASP Error Handling Cheat Sheet (`cheatsheetseries.owasp.org`) ; Nielsen Norman Group — Error Message Guidelines (`nngroup.com`) |
 
 ---
 
