@@ -48,11 +48,11 @@
 
 ## Phase 3 — Données de démonstration
 
-- [ ] `database/seed.sql` : 1 admin, 1 gestionnaire, 4 clients avec compte, 2 sans compte
+- [ ] `DATA-BASE/seed.sql` : 1 admin, 1 gestionnaire, 4 clients avec compte, 2 sans compte
 - [ ] 6 catégories, ~40 produits réalistes (3 sous le seuil, 1 en rupture)
 - [ ] ~15 commandes sur 30 jours, tous les statuts, dont 1 annulée
 - [ ] Mots de passe hachés (`password_hash`), jamais en clair
-- [ ] `database/seed_masse.php` : 5 000 produits
+- [ ] `DATA-BASE/seed_masse.php` : 5 000 produits
 - [ ] ✅ Tests de la phase 3 (`GROUP BY statut`, RESTRICT, CHECK)
 
 ## Phase 5 — Utilitaires
@@ -121,7 +121,7 @@
 
 - [ ] 🔁 Relire **tout le code de ETU004169** avec la checklist de sécurité (18.1)
 - [ ] Tester un produit nommé `<script>alert(1)</script>` partout où il s'affiche
-- [ ] `database/seed.sql` final
+- [ ] `DATA-BASE/seed.sql` final
 - [ ] Maquettes finales dans `docs/maquettes/`
 - [ ] **[A+B]** Note de recherche complète (sources + points ouverts)
 - [ ] **[A+B]** `Flightphp-Avancement-20260712.md` rempli (journal de séance, répartition, bilan)

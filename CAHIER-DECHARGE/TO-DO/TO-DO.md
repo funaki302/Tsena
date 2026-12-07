@@ -116,7 +116,7 @@ Navigateur ──► public/index.php
   - On ne pousse **jamais** directement sur `master` : on fusionne après relecture de l'autre membre
   - Messages de commit en français, à l'impératif : `Ajoute la pagination du catalogue`
   - `git pull` **avant** de commencer à travailler, `git push` à la fin de chaque séance
-- [ ] **[A]** Vérifier le `.gitignore` : `vendor/`, `app/config/config.php`, `database/*.sqlite`, `public/uploads/*`, `app/log/*`
+- [ ] **[A]** Vérifier le `.gitignore` : `vendor/`, `app/config/config.php`, `DATA-BASE/*.sqlite`, `public/uploads/*`, `app/log/*`
 
 ### 1.3 Environnement (chacun sur sa machine)
 - [ ] **[A]** PHP ≥ 8.0, Composer, extension `pdo_sqlite` (vérifier avec `php -m`)
@@ -288,11 +288,11 @@ app/
     ├── profil/        (index.php)                     [A]
     ├── notifications/ (index.php)                     [A]
     └── errors/        (403.php, 404.php, 500.php)     [B]
-database/
+DATA-BASE/
 ├── schema.sql      [A]
 ├── seed.sql        [B]
 ├── seed_masse.php  [B]
-└── init.php        [A]  (crée database/supermarche.sqlite à partir des 2 scripts)
+└── init.php        [A]  (crée DATA-BASE/supermarche.sqlite à partir des 2 scripts)
 public/
 ├── css/style.css   [B]
 ├── js/app.js       [B]
@@ -303,7 +303,7 @@ docs/               [A+B] (modèle de données, maquettes, note de recherche)
 > 💡 **Namespaces** : `app\controllers\gestion\ProductController` ⇒ `app/controllers/gestion/ProductController.php`.
 > Dossiers **en minuscules** comme dans le namespace.
 
-### 3.2 `database/schema.sql` **[A]**
+### 3.2 `DATA-BASE/schema.sql` **[A]**
 
 > ⚠️ **SQLite n'est pas MySQL** :
 > - pas de type `ENUM` → on utilise `CHECK (statut IN (...))` ;
@@ -457,18 +457,18 @@ CREATE TABLE audit_logs (                               -- niveau 3 : journal de
 ```
 
 - [ ] **[A]** Écrire `schema.sql` en lisant **chaque commentaire** (chacun correspond à un piège du cours)
-- [ ] **[A]** Écrire `database/init.php` : supprime l'ancien fichier `.sqlite`, exécute `schema.sql` puis `seed.sql`
-      (`$pdo->exec(file_get_contents(...))`). Commande : `php database/init.php`
+- [ ] **[A]** Écrire `DATA-BASE/init.php` : supprime l'ancien fichier `.sqlite`, exécute `schema.sql` puis `seed.sql`
+      (`$pdo->exec(file_get_contents(...))`). Commande : `php DATA-BASE/init.php`
 
-### 3.3 `database/seed.sql` **[B]**
+### 3.3 `DATA-BASE/seed.sql` **[B]**
 - [ ] **[B]** 1 admin, 1 gestionnaire, 4 clients avec compte + 2 clients sans compte (commande téléphonique)
 - [ ] **[B]** 6 catégories (Épicerie, Boissons, Produits frais, Hygiène, Entretien, Bébé), ~40 produits réalistes
       (riz 1 kg, huile 1 L, savon, lait…), dont 3 **sous le seuil d'alerte** et 1 **en rupture** (stock = 0)
 - [ ] **[B]** ~15 commandes réparties sur les 30 derniers jours, **tous les statuts** représentés, dont 1 annulée
 - [ ] **[B]** Mots de passe : **jamais** en clair. `php -r "echo password_hash('Admin123!', PASSWORD_DEFAULT);"`
-- [ ] **[B]** `database/seed_masse.php` : insère **5 000 produits** pour tester la pagination [Besoin 4]
+- [ ] **[B]** `DATA-BASE/seed_masse.php` : insère **5 000 produits** pour tester la pagination [Besoin 4]
 
-> ✅ **Test** (avec `sqlite3 database/supermarche.sqlite` ou l'extension VS Code *SQLite Viewer*) :
+> ✅ **Test** (avec `sqlite3 DATA-BASE/supermarche.sqlite` ou l'extension VS Code *SQLite Viewer*) :
 > - `SELECT statut, COUNT(*) FROM orders GROUP BY statut;` → tous les statuts apparaissent ✔
 > - `PRAGMA foreign_keys = ON; DELETE FROM categories WHERE id = 1;` → **refusé** (RESTRICT). C'est voulu ✔
 > - `UPDATE products SET stock = -1 WHERE id = 1;` → **refusé** (CHECK) ✔
@@ -478,7 +478,7 @@ CREATE TABLE audit_logs (                               -- niveau 3 : journal de
 ## PHASE 4 — Brancher Flight à SQLite et à la session [A]
 
 ### 4.1 `app/config/config.php`
-- [ ] **[A]** Section `database` : `'file_path' => __DIR__ . '/../../database/supermarche.sqlite'`
+- [ ] **[A]** Section `database` : `'file_path' => __DIR__ . '/../../DATA-BASE/supermarche.sqlite'`
 - [ ] **[A]** `date_default_timezone_set('Indian/Antananarivo');`
 - [ ] **[A]** Section applicative :
 ```php
@@ -1017,9 +1017,9 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 - [ ] Consulter le tableau de bord (et montrer que le CA = total de la liste filtrée)
 
 ### 18.3 Livrables
-- [ ] **[A]** `README.md` : présentation, installation (`composer install`, copie de `config_sample.php`, `php database/init.php`, `composer start`),
+- [ ] **[A]** `README.md` : présentation, installation (`composer install`, copie de `config_sample.php`, `php DATA-BASE/init.php`, `composer start`),
       comptes de démonstration, répartition du travail, règles Git
-- [ ] **[A]** `database/schema.sql` + **[B]** `database/seed.sql`
+- [ ] **[A]** `DATA-BASE/schema.sql` + **[B]** `DATA-BASE/seed.sql`
 - [ ] **[B]** Maquettes dans `docs/maquettes/`
 - [ ] **[A+B]** `docs/note-de-recherche.md` complète, avec sources et points ouverts
 - [ ] **[A+B]** `Flightphp-Avancement-20260712.md` rempli (journal de séance, répartition, bilan)

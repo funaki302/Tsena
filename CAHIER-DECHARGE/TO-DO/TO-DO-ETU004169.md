@@ -19,7 +19,7 @@
 - [ ] **[A+B]** Se répartir les pistes de recherche (2.4)
 - [ ] Ajouter ETU004250 comme collaborateur du dépôt GitHub
 - [ ] **[A+B]** Écrire les règles Git dans le `README.md` (branches, pas de push direct sur `master`, messages de commit)
-- [ ] Vérifier le `.gitignore` : `vendor/`, `app/config/config.php`, `database/*.sqlite`, `public/uploads/*`, `app/log/*`
+- [ ] Vérifier le `.gitignore` : `vendor/`, `app/config/config.php`, `DATA-BASE/*.sqlite`, `public/uploads/*`, `app/log/*`
 - [ ] Installer PHP ≥ 8.0, Composer, `pdo_sqlite` ; noter les versions dans le fichier d'avancement
 - [ ] **[A+B]** `composer start` → la page d'accueil Flight s'affiche
 - [ ] **[A+B]** Lire `bootstrap.php`, `config.php`, `services.php`, `routes.php` ; écrire le chemin d'une requête en 3 lignes
@@ -47,8 +47,8 @@
 ## Phase 3 — Base de données
 
 - [ ] Créer l'arborescence des dossiers et fichiers vides (3.1)
-- [ ] Écrire `database/schema.sql` (3.2)
-- [ ] Écrire `database/init.php` (crée `database/supermarche.sqlite` depuis `schema.sql` + `seed.sql`)
+- [ ] Écrire `DATA-BASE/schema.sql` (3.2)
+- [ ] Écrire `DATA-BASE/init.php` (crée `DATA-BASE/supermarche.sqlite` depuis `schema.sql` + `seed.sql`)
 - [ ] ✅ Tests de la phase 3 (RESTRICT sur catégorie, CHECK sur stock négatif)
 
 ## Phase 4 — Brancher Flight à SQLite et à la session
@@ -146,7 +146,7 @@
 
 - [ ] 🔁 Relire **tout le code de ETU004250** avec la checklist de sécurité (18.1)
 - [ ] `README.md` : installation, comptes de démonstration, répartition du travail, règles Git
-- [ ] `database/schema.sql` final
+- [ ] `DATA-BASE/schema.sql` final
 - [ ] **[A+B]** Note de recherche complète (sources + points ouverts)
 - [ ] **[A+B]** `Flightphp-Avancement-20260712.md` rempli (journal de séance, répartition, bilan)
 - [ ] **[A+B]** `git clone` propre → l'application marche sur les deux machines
