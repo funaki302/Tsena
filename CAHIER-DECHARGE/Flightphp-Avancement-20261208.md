@@ -40,10 +40,9 @@
 | 2 | Commandes et lignes de commande | En cours | — |
 | 3 | Tri, recherche et filtres | Terminé | 07/12/2026 |
 | 4 | Formulaires complets | En cours | — |
-| 5 | Suppression logique et suppression définitive | Terminé | Date non notée |
-| 6 | Tableau de bord | Terminé | 08/12/2026 |
+| 5 | Suppression logique et suppressio| 6 | Tableau de bord | Terminé | 08/12/2026 |
 | 7 | Profil et paramètres | Terminé | Date non notée |
-| 8 | Navigation et retours à l'utilisateur | En cours | — |
+| 8 | Navigation et retours à l'utilisateu| 8 | Navigation et retours à l'utilisateur | Terminé | 08/12/2026 |
 | 9 | Design finalisé | En cours | — |
 | 10 | Jalon final et démonstration | En cours | — |
 
@@ -112,7 +111,7 @@ Le formulaire envoie les filtres par paramètres GET, qui restent visibles dans 
 - [x] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [x] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
@@ -123,6 +122,11 @@ Le formulaire envoie les filtres par paramètres GET, qui restent visibles dans 
 | Ajout/modification d'un article au panier (ETU004250) | Identifiant produit valide, quantité entière positive, article en vente et quantité cumulée ne dépassant ni le stock ni la limite configurée; les boutons +/− n'acceptent qu'une variation de 1. | Produit indisponible, quantité hors limite ou action invalide signalés par un message clair. |
 | Passage de commande client (ETU004250) | Panier non vide, produits disponibles, quantités conformes au stock et à la limite configurée, mode valide, adresse requise pour la livraison (300 caractères max) et minimum de commande respecté. | Message humain en flash ou sur le formulaire; panier et valeurs utiles sont conservés pour correction. |
 | Changement de statut/annulation de commande (ETU004250) | Transition autorisée uniquement; motif d'annulation gestionnaire requis et limité à 500 caractères; client limité à l'annulation d'une commande en attente. | Transition refusée avec explication; motif manquant ou trop long signalé avant traitement. |
+| Connexion (ETU004169) | E-mail et mot de passe requis; 5 échecs en 15 minutes bloquent la connexion; compte désactivé refusé. | « E-mail ou mot de passe incorrect » sans dire lequel des deux est faux; blocage et compte désactivé expliqués; l'e-mail saisi est conservé. |
+| Mot de passe oublié (ETU004169) | E-mail requis et valide; un seul lien valable à la fois, pendant 1 heure. | Erreur sous le champ; le même message de confirmation s'affiche que le compte existe ou non. |
+| Choix d'un nouveau mot de passe (ETU004169) | Lien valide, non expiré et non utilisé; mot de passe requis (8 caractères minimum, 72 octets maximum) et confirmation identique. | Erreur sous le champ; lien invalide, expiré ou déjà utilisé signalé avec la marche à suivre. |
+| Création d'un compte gestionnaire (ETU004169) | Nom/prénom requis (100 max), e-mail valide et non utilisé; rôle imposé par le serveur; lien pour choisir le mot de passe valable 7 jours. | Erreurs sous les champs; saisie conservée; « Un compte existe déjà avec cette adresse e-mail ». |
+| Changement de rôle, désactivation, suppression d'un compte (ETU004169) | Rôle dans la liste autorisée; interdit sur son propre compte et sur le dernier administrateur actif. | Refus expliqué en message, par exemple « c'est le dernier administrateur actif »; action inscrite au journal. |
 | Profil (ETU004169) | Nom/prénom requis (100 max); numero de téléphone malgache et ville requise pour un client; e-mail valide avec mot de passe actuel pour le changer; nouveau mot de passe confirmé, différent de l'ancien, 8 caractères minimum; langue dans la liste autorisée et préférence e-mail booléenne; rôle absent des champs modifiables. | Erreur près du champ concerné, par exemple mot de passe actuel incorrect, e-mail déjà utilisé ou confirmation différente. |
 
 ---
@@ -189,8 +193,8 @@ SELECT date(o.created_at, '+10800 seconds') AS jour, SUM(o.total) AS ca
 
 - [x] Fil d'Ariane sur les écrans de détail et de formulaire
 - [x] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
 - [x] État « liste vide » avec consigne
 - [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
@@ -203,7 +207,7 @@ SELECT date(o.created_at, '+10800 seconds') AS jour, SUM(o.total) AS ca
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : 4,5:1 annoncé dans le CSS, mesure à confirmer)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : 5,06:1 au minimum, bouton rouge blanc sur #C93A3A; texte principal 18,88:1, texte secondaire 9,74:1, texte discret #666 5,74:1 sur blanc et 5,27:1 sur #F5F5F5, liens 6,78:1; formule de contraste WCAG appliquée aux 20 couples de couleurs de `style.css` et `gestion.css`, tous ≥ 4,5:1)
 - [x] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
@@ -217,8 +221,8 @@ Aucun test par une personne extérieure n'est noté. Ce test reste à faire.
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [x] Maquettes et charte ajoutées au dépôt
+- [x] `schema.sql` et `seed.sql` à jour
+t
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :** La démonstration complète reste à faire.
@@ -273,6 +277,15 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | Base de données, configuration, sécurité, comptes, clients, profils, gestion des utilisateurs et tableau de bord. |
+nalé. |
+
+---
+
+## Répartition globale du travail
+
+| Membre | Principales contributions |
+|---|---|
+| Membre 1 (ETU 1) | Base de données, configuration, sécurité, comptes, clients, profils et gestion des utilisateurs. Le tableau de bord reste à faire. |
 | Membre 2 (ETU 2) | Maquettes et design, données de démonstration, catégories, produits, catalogue, panier et commandes. |
 
 ---
