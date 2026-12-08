@@ -23,7 +23,7 @@ $champ = function (string $nom, string $libelle, ?string $aide = null) use ($err
 
 		<?php include __DIR__ . "/../layout/flash.php"; ?>
 
-		<form class="formulaire" method="post" action="/reinitialiser/<?= e($token) ?>" novalidate>
+		<form class="formulaire" method="post" data-anti-double action="/reinitialiser/<?= e($token) ?>" novalidate>
 			<?= Csrf::champ() ?>
 			<?php $champ('mot_de_passe', 'Nouveau mot de passe', '8 caractères minimum'); ?>
 			<?php $champ('mot_de_passe_confirmation', 'Confirmer le mot de passe'); ?>

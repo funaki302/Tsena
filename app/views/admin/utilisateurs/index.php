@@ -84,7 +84,7 @@ $filtresActifs = $query !== [];
 										</td>
 										<td>
 											<?php if ($u['verrou'] === null): ?>
-												<form method="post" action="/admin/comptes/<?= (int) $u['id'] ?>/role" class="role-ligne">
+												<form method="post" data-anti-double action="/admin/comptes/<?= (int) $u['id'] ?>/role" class="role-ligne">
 													<?= Csrf::champ() ?>
 													<input type="hidden" name="retour" value="<?= e($retour) ?>">
 													<label class="visuellement-cache" for="role-<?= (int) $u['id'] ?>">Rôle de <?= e($nom) ?></label>
@@ -107,7 +107,7 @@ $filtresActifs = $query !== [];
 										<td class="doux sans-retour"><?= $u['derniere_connexion'] ? e(date_fr($u['derniere_connexion'], true)) : 'Jamais' ?></td>
 										<td class="col-actions">
 											<?php if ($u['verrou'] === null || !$actif): ?>
-												<form method="post" action="/admin/comptes/<?= (int) $u['id'] ?>/<?= $actif ? 'desactiver' : 'reactiver' ?>" class="en-ligne"
+												<form method="post" data-anti-double action="/admin/comptes/<?= (int) $u['id'] ?>/<?= $actif ? 'desactiver' : 'reactiver' ?>" class="en-ligne"
 													<?= $actif ? 'data-confirmer="' . e("Désactiver le compte de $nom ? Il sera déconnecté.") . '"' : '' ?>>
 													<?= Csrf::champ() ?>
 													<input type="hidden" name="retour" value="<?= e($retour) ?>">
@@ -143,7 +143,7 @@ $filtresActifs = $query !== [];
 			<?php if ($erreurs !== []): ?>
 				<div class="flash flash-erreur" role="alert"><?= icone_message('erreur') ?><span>Le compte n'a pas été créé : corrigez les champs indiqués.</span></div>
 			<?php endif; ?>
-			<form class="formulaire-gestion" method="post" action="/admin/comptes" novalidate>
+			<form class="formulaire-gestion" method="post" data-anti-double="Création…" action="/admin/comptes" novalidate>
 				<?= Csrf::champ() ?>
 				<div class="grille-champs">
 					<?php $champ('nom', 'Nom'); ?>

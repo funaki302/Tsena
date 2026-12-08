@@ -47,7 +47,7 @@ $nbErreurs = count($erreurs);
 
 	<p class="doux">Les champs marqués d'un <span class="obligatoire">*</span> sont obligatoires.</p>
 
-	<form class="formulaire-gestion" method="post" action="<?= e($action) ?>" novalidate>
+	<form class="formulaire-gestion" method="post" data-anti-double action="<?= e($action) ?>" novalidate>
 		<?= Csrf::champ() ?>
 
 		<fieldset class="carte carte-interieur grille-champs">

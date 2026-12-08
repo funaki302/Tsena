@@ -84,7 +84,7 @@ $icone = static fn (string $traits) => '<svg aria-hidden="true" width="20" heigh
 				<small><?= $estAdmin ? 'Administrateur' : 'Gestionnaire' ?> · Mon profil</small>
 			</span>
 		</a>
-		<form method="post" action="/deconnexion">
+		<form method="post" data-anti-double="Déconnexion…" action="/deconnexion">
 			<?= Csrf::champ() ?>
 			<button type="submit" class="bl-lien">
 				<?= $icone('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"></path><path d="M10 16l-4-4 4-4M6 12h10"></path>') ?>

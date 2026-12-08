@@ -76,7 +76,7 @@ $verifie = $utilisateur['email_verifie_at'] !== null;
 	<section id="infos" class="carte carte-interieur" aria-labelledby="t-infos">
 		<h2 id="t-infos">Mes informations</h2>
 		<?php $bandeau('infos'); $champ = $champsDe('infos'); ?>
-		<form class="formulaire-gestion" method="post" action="/profil/infos" novalidate>
+		<form class="formulaire-gestion" method="post" data-anti-double action="/profil/infos" novalidate>
 			<?= Csrf::champ() ?>
 			<div class="grille-champs">
 				<?php $champ('nom', 'Nom', ['requis' => true, 'max' => 100, 'valeur' => $infos['nom'], 'autocomplete' => 'family-name']); ?>
@@ -105,13 +105,13 @@ $verifie = $utilisateur['email_verifie_at'] !== null;
 			<span class="badge-statut <?= $verifie ? 'statut-livree' : 'statut-attente' ?>"><?= $verifie ? '✔ Vérifiée' : '⚠ Non vérifiée' ?></span>
 		</p>
 		<?php if (!$verifie): ?>
-			<form method="post" action="/profil/verification" class="en-ligne">
+			<form method="post" data-anti-double="Envoi…" action="/profil/verification" class="en-ligne">
 				<?= Csrf::champ() ?>
 				<button type="submit" class="bouton-contour">Renvoyer le lien de vérification</button>
 			</form>
 		<?php endif; ?>
 		<?php $bandeau('email'); $champ = $champsDe('email'); ?>
-		<form class="formulaire-gestion" method="post" action="/profil/email" novalidate>
+		<form class="formulaire-gestion" method="post" data-anti-double action="/profil/email" novalidate>
 			<?= Csrf::champ() ?>
 			<div class="grille-champs">
 				<?php $champ('email', 'Nouvelle adresse e-mail', ['type' => 'email', 'requis' => true, 'max' => 190, 'valeur' => $nouvelEmail, 'autocomplete' => 'email']); ?>
@@ -126,7 +126,7 @@ $verifie = $utilisateur['email_verifie_at'] !== null;
 	<section id="mot-de-passe" class="carte carte-interieur" aria-labelledby="t-mdp">
 		<h2 id="t-mdp">Mot de passe</h2>
 		<?php $bandeau('mot_de_passe'); $champ = $champsDe('mot_de_passe'); ?>
-		<form class="formulaire-gestion" method="post" action="/profil/mot-de-passe" novalidate>
+		<form class="formulaire-gestion" method="post" data-anti-double action="/profil/mot-de-passe" novalidate>
 			<?= Csrf::champ() ?>
 			<div class="grille-champs">
 				<?php $champ('mot_de_passe_actuel', 'Mot de passe actuel', ['type' => 'password', 'requis' => true, 'autocomplete' => 'current-password']); ?>
@@ -141,7 +141,7 @@ $verifie = $utilisateur['email_verifie_at'] !== null;
 	<section id="preferences" class="carte carte-interieur" aria-labelledby="t-pref">
 		<h2 id="t-pref">Préférences</h2>
 		<?php $bandeau('preferences'); $erreurLangue = $section === 'preferences' ? ($erreurs['langue'] ?? null) : null; ?>
-		<form class="formulaire-gestion" method="post" action="/profil/preferences" novalidate>
+		<form class="formulaire-gestion" method="post" data-anti-double action="/profil/preferences" novalidate>
 			<?= Csrf::champ() ?>
 			<div class="grille-champs">
 				<div class="champ-cadre<?= $erreurLangue ? ' invalide' : '' ?>">

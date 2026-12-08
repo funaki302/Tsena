@@ -34,7 +34,7 @@ $champ = function (string $nom, string $libelle, string $type, string $autocompl
 			</div>
 		<?php endif; ?>
 
-		<form class="formulaire" method="post" action="/connexion" novalidate>
+		<form class="formulaire" method="post" data-anti-double="Connexion…" action="/connexion" novalidate>
 			<?= Csrf::champ() ?>
 			<?php $champ('email', 'Adresse e-mail', 'email', 'email', $email ?? ''); ?>
 			<?php $champ('mot_de_passe', 'Mot de passe', 'password', 'current-password'); ?>

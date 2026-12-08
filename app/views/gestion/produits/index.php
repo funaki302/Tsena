@@ -140,7 +140,7 @@ $filtresActifs = count(array_filter($filtres, static fn ($valeur) => $valeur !==
 								<td><?= (int) $produit['en_vente'] === 1 ? 'En vente' : 'Hors vente' ?></td>
 								<td class="col-actions">
 									<a class="lien-fort" href="/gestion/produits/<?= (int) $produit['id'] ?>">Voir<span class="visuellement-cache"> <?= e($produit['nom']) ?></span></a>
-									<form method="post" action="/gestion/produits/<?= (int) $produit['id'] ?>/supprimer"
+									<form method="post" data-anti-double="Suppression…" action="/gestion/produits/<?= (int) $produit['id'] ?>/supprimer"
 										data-confirmer="<?= e('Placer « ' . $produit['nom'] . ' » dans la corbeille ?') ?>">
 										<?= Csrf::champ() ?>
 										<button type="submit" class="bouton-ligne bouton-ligne-contour">

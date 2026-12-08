@@ -17,7 +17,7 @@ $query = $filtreNonLues ? ['filtre' => 'non-lues'] : [];
 			<p class="chapo-page"><?= $nbNonLues === 0 ? 'Tout est lu.' : ($nbNonLues > 1 ? "$nbNonLues non lues" : '1 non lue') ?></p>
 		</div>
 		<?php if ($nbNonLues > 0): ?>
-			<form method="post" action="/notifications/tout-lire" class="en-ligne">
+			<form method="post" data-anti-double action="/notifications/tout-lire" class="en-ligne">
 				<?= Csrf::champ() ?>
 				<button type="submit" class="bouton-contour">Tout marquer comme lu</button>
 			</form>
@@ -54,14 +54,14 @@ $query = $filtreNonLues ? ['filtre' => 'non-lues'] : [];
 						</div>
 						<div class="boutons">
 							<?php if ($n['lien'] !== null): ?>
-								<form method="post" action="/notifications/<?= (int) $n['id'] ?>/lue" class="en-ligne">
+								<form method="post" action="/notifications/<?= (int) $n['id'] ?>/lue" class="en-ligne" data-anti-double>
 									<?= Csrf::champ() ?>
 									<input type="hidden" name="ouvrir" value="1">
 									<button type="submit" class="bouton-contour">Voir</button>
 								</form>
 							<?php endif; ?>
 							<?php if (!$lue): ?>
-								<form method="post" action="/notifications/<?= (int) $n['id'] ?>/lue" class="en-ligne">
+								<form method="post" action="/notifications/<?= (int) $n['id'] ?>/lue" class="en-ligne" data-anti-double>
 									<?= Csrf::champ() ?>
 									<button type="submit" class="lien-bouton">Marquer comme lue</button>
 								</form>

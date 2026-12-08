@@ -55,7 +55,7 @@ use app\utils\Csrf;
 								<td class="doux"><?= e($el['info']) ?></td>
 								<td class="col-actions">
 									<span class="actions-ligne">
-										<form method="post" action="/admin/corbeille/<?= e($onglet) ?>/<?= (int) $el['id'] ?>/restaurer" class="en-ligne">
+										<form method="post" data-anti-double="Restauration…" action="/admin/corbeille/<?= e($onglet) ?>/<?= (int) $el['id'] ?>/restaurer" class="en-ligne">
 											<?= Csrf::champ() ?>
 											<button type="submit" class="bouton-ligne bouton-ligne-noir">
 												<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"></path><path d="M4 4v5h5"></path></svg>

@@ -94,7 +94,7 @@ use app\utils\Csrf;
 	<div class="commande-detail-actions">
 		<a class="boutique-bouton-secondaire" href="/mes-commandes">Retour à mes commandes</a>
 		<?php if ($peut_annuler): ?>
-			<form method="post" action="/mes-commandes/<?= (int) $commande['id'] ?>/annuler" data-confirmer="Annuler cette commande ? Le stock sera remis à disposition.">
+			<form method="post" data-anti-double="Annulation…" action="/mes-commandes/<?= (int) $commande['id'] ?>/annuler" data-confirmer="Annuler cette commande ? Le stock sera remis à disposition.">
 				<?= Csrf::champ() ?>
 				<button class="boutique-bouton-secondaire commande-annuler" type="submit">Annuler la commande</button>
 			</form>

@@ -18,7 +18,7 @@ $seuil = (int) $produit['seuil_alerte'];
 		<div class="boutons">
 			<a class="bouton-contour" href="<?= e($retour) ?>">Retour à la liste</a>
 			<a class="bouton-principal" href="/gestion/produits/<?= (int) $produit['id'] ?>/modifier">Modifier le produit</a>
-			<form method="post" action="/gestion/produits/<?= (int) $produit['id'] ?>/supprimer"
+			<form method="post" data-anti-double="Suppression…" action="/gestion/produits/<?= (int) $produit['id'] ?>/supprimer"
 				data-confirmer="<?= e('Placer « ' . $produit['nom'] . ' » dans la corbeille ?') ?>">
 				<?= Csrf::champ() ?>
 				<button type="submit" class="bouton-contour">Supprimer</button>

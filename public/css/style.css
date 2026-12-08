@@ -108,8 +108,11 @@ svg { flex: none; }
 
 /* ── Espace gestion : barre latérale + contenu — design/GestionSidebar.dc.html ──────────── */
 .espace-gestion { width: 100%; min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch; color: #111; background: #F7F7F7; }
-.colonne-laterale { flex: 1 1 240px; display: flex; }
-.barre-laterale { width: 100%; min-height: 100%; background: #FFFFFF; border-right: 1px solid #E5E5E5; color: #333; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; }
+/* La barre reste FIXÉE à l'écran sur toute la hauteur de la fenêtre : le bas (Notifications, profil,
+   Déconnexion) est toujours visible, quelle que soit la longueur de la page ou le nombre de liens du rôle.
+   Si elle ne tient pas en hauteur (petit écran, admin), elle défile seule. */
+.colonne-laterale { flex: 1 1 240px; display: flex; position: sticky; top: 0; align-self: flex-start; height: 100vh; }
+.barre-laterale { width: 100%; height: 100%; overflow-y: auto; overscroll-behavior: contain; background: #FFFFFF; border-right: 1px solid #E5E5E5; color: #333; padding: 24px 16px; display: flex; flex-direction: column; gap: 24px; }
 .bl-marque { display: flex; flex-direction: column; gap: 2px; padding: 0 12px; }
 .bl-marque a { font-family: var(--titre); font-size: 24px; font-weight: 700; color: #111; text-decoration: none; }
 .bl-marque a span { color: var(--rouge); }
@@ -170,6 +173,12 @@ svg { flex: none; }
 .bouton-large { width: 100%; margin-top: 8px; }
 
 /* ── Petits écrans ──────────────────────────────────────────────────────────────────────── */
+/* Sous 800 px, la barre passe AU-DESSUS du contenu (retour à la ligne du flex) : elle redevient normale. */
+@media (max-width: 799px) {
+	.colonne-laterale { position: static; height: auto; flex-basis: 100%; }
+	.barre-laterale { height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid #E5E5E5; }
+	.bl-bas { margin-top: 0; }
+}
 @media (max-width: 900px) {
 	.gestion-main { padding: 24px 20px 48px; }
 	.grille-produits { grid-template-columns: repeat(3, minmax(0, 1fr)); }

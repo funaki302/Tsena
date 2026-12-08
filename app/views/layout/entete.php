@@ -64,7 +64,7 @@ $recherche = $app->request()->query['q'] ?? '';
 					<span class="avatar" aria-hidden="true"><?= e(initiales($utilisateur['prenom'], $utilisateur['nom'])) ?></span>
 					<?= e($utilisateur['prenom']) ?><span class="visuellement-cache"> — <?= $utilisateur['role'] === 'client' ? 'mon profil' : 'espace gestion' ?></span>
 				</a>
-				<form class="entete-deconnexion" method="post" action="/deconnexion">
+				<form class="entete-deconnexion" method="post" data-anti-double="Déconnexion…" action="/deconnexion">
 					<?= Csrf::champ() ?>
 					<button type="submit">Déconnexion</button>
 				</form>

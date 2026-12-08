@@ -27,15 +27,39 @@ document.addEventListener('submit', (event) => {
 	if (!(bouton instanceof HTMLButtonElement) && !(bouton instanceof HTMLInputElement)) {
 		bouton = form.querySelector('button[type="submit"], button:not([type]), input[type="submit"]');
 	}
+	// data-anti-double="Connexion…" : texte affiché pendant l'envoi (par défaut « Enregistrement… »).
+	const texte = form.dataset.antiDouble || 'Enregistrement…';
 	if (bouton) {
 		bouton.disabled = true;
 		if (bouton instanceof HTMLInputElement) {
-			bouton.value = 'Enregistrement…';
+			bouton.dataset.texteInitial = bouton.value;
+			bouton.value = texte;
 		} else {
-			bouton.textContent = 'Enregistrement…';
+			// On garde le contenu d'origine (icônes, texte caché) pour le remettre au retour arrière.
+			bouton.dataset.htmlInitial = bouton.innerHTML;
+			bouton.textContent = texte;
 		}
 	}
 	form.setAttribute('aria-busy', 'true');
+});
+
+// Retour arrière : le navigateur peut réafficher la page telle quelle (cache « bfcache »),
+// avec ses boutons encore désactivés. On les réactive pour que le formulaire reste utilisable.
+window.addEventListener('pageshow', (event) => {
+	if (!event.persisted) {
+		return;
+	}
+	document.querySelectorAll('form[data-anti-double][aria-busy="true"]').forEach((form) => {
+		form.removeAttribute('aria-busy');
+		form.querySelectorAll('button:disabled, input[type="submit"]:disabled').forEach((bouton) => {
+			if (bouton instanceof HTMLInputElement && bouton.dataset.texteInitial !== undefined) {
+				bouton.value = bouton.dataset.texteInitial;
+			} else if (bouton.dataset.htmlInitial !== undefined) {
+				bouton.innerHTML = bouton.dataset.htmlInitial;
+			}
+			bouton.disabled = false;
+		});
+	});
 });
 
 document.addEventListener('input', (event) => {

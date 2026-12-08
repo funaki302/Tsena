@@ -35,7 +35,7 @@ $champ = function (string $nom, string $libelle, string $type, string $autocompl
 			</div>
 		<?php endif; ?>
 
-		<form class="formulaire formulaire-serre" method="post" action="/inscription" novalidate>
+		<form class="formulaire formulaire-serre" method="post" data-anti-double="Création du compte…" action="/inscription" novalidate>
 			<?= Csrf::champ() ?>
 			<div class="deux-colonnes">
 				<?php $champ('nom', 'Nom', 'text', 'family-name'); ?>

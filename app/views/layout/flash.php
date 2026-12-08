@@ -20,7 +20,7 @@ if ($messagesFlash === []) {
 			<?= icone_message($m['type']) ?>
 			<span><?= e($m['message']) ?></span>
 			<?php if (!empty($m['action'])): ?>
-				<form method="post" action="<?= e($m['action']['url']) ?>" class="flash-action">
+				<form method="post" data-anti-double action="<?= e($m['action']['url']) ?>" class="flash-action">
 					<?= Csrf::champ() ?>
 					<button type="submit" class="lien-bouton"><?= e($m['action']['libelle']) ?></button>
 				</form>

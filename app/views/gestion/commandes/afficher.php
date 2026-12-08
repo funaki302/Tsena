@@ -22,7 +22,7 @@ use app\utils\Csrf;
 		<section class="commande-gestion-actions" aria-label="Actions sur la commande">
 			<?php foreach ($transitions as $transition): ?>
 				<?php if ($transition === 'annulee') { continue; } ?>
-				<form method="post" action="/gestion/commandes/<?= (int) $commande['id'] ?>/statut">
+				<form method="post" data-anti-double action="/gestion/commandes/<?= (int) $commande['id'] ?>/statut">
 					<?= Csrf::champ() ?>
 					<input type="hidden" name="statut" value="<?= e($transition) ?>">
 					<button class="bouton-principal" type="submit">
@@ -110,7 +110,7 @@ use app\utils\Csrf;
 		<section id="annulation" class="carte commande-annulation-gestion" aria-labelledby="titre-annulation">
 			<h2 id="titre-annulation">Annuler cette commande</h2>
 			<p>Le stock des articles sera remis à disposition. Cette action est inscrite au journal.</p>
-			<form method="post" action="/gestion/commandes/<?= (int) $commande['id'] ?>/annuler" data-confirmer="Confirmer l’annulation de cette commande ?">
+			<form method="post" data-anti-double="Annulation…" action="/gestion/commandes/<?= (int) $commande['id'] ?>/annuler" data-confirmer="Confirmer l’annulation de cette commande ?">
 				<?= Csrf::champ() ?>
 				<label for="motif">Motif obligatoire</label>
 				<textarea id="motif" name="motif" rows="3" maxlength="500" required></textarea>

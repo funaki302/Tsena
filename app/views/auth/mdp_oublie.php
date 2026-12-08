@@ -20,7 +20,7 @@ $valeur = $valeurs['email'] ?? ''; $erreur = $erreurs['email'] ?? null;
 
 		<?php include __DIR__ . "/../layout/flash.php"; ?>
 
-		<form class="formulaire" method="post" action="/mot-de-passe-oublie" novalidate>
+		<form class="formulaire" method="post" data-anti-double="Envoi…" action="/mot-de-passe-oublie" novalidate>
 			<?= Csrf::champ() ?>
 			<?php include __DIR__ . '/_champ.php'; ?>
 			<div class="actions">

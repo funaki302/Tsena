@@ -25,7 +25,7 @@ use app\utils\Csrf;
 		<?php else: ?>
 			<p>Cet élément (<?= e(mb_strtolower(rtrim($type, 's'))) ?><?= !empty($element['detail']) ? ' · ' . e($element['detail']) : '' ?>) sera effacé de la base. <?= e($element['info']) ?> : aucune commande n'est concernée.</p>
 			<div class="boutons">
-				<form method="post" action="/admin/corbeille/<?= e($onglet) ?>/<?= (int) $element['id'] ?>/supprimer" class="en-ligne">
+				<form method="post" data-anti-double="Suppression…" action="/admin/corbeille/<?= e($onglet) ?>/<?= (int) $element['id'] ?>/supprimer" class="en-ligne">
 					<?= Csrf::champ() ?>
 					<button type="submit" class="bouton-danger-plein">Oui, supprimer définitivement</button>
 				</form>

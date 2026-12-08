@@ -43,7 +43,7 @@ $ici   = '/admin/comptes/' . (int) $compte['id'];
 		<?php if ($verrou !== null): ?>
 			<p class="role-verrouille">🔒 Rôle, désactivation et suppression verrouillés : <?= e($verrou) ?></p>
 		<?php else: ?>
-			<form method="post" action="<?= e($ici) ?>/role" class="role-ligne">
+			<form method="post" data-anti-double action="<?= e($ici) ?>/role" class="role-ligne">
 				<?= Csrf::champ() ?>
 				<input type="hidden" name="retour" value="<?= e($ici) ?>">
 				<label for="role">Rôle</label>
@@ -57,14 +57,14 @@ $ici   = '/admin/comptes/' . (int) $compte['id'];
 		<?php endif; ?>
 		<div class="boutons">
 			<?php if ($verrou === null || !$actif): ?>
-				<form method="post" action="<?= e($ici) ?>/<?= $actif ? 'desactiver' : 'reactiver' ?>" class="en-ligne">
+				<form method="post" data-anti-double action="<?= e($ici) ?>/<?= $actif ? 'desactiver' : 'reactiver' ?>" class="en-ligne">
 					<?= Csrf::champ() ?>
 					<input type="hidden" name="retour" value="<?= e($ici) ?>">
 					<button type="submit" class="<?= $actif ? 'bouton-danger' : 'bouton-contour' ?>"><?= $actif ? 'Désactiver le compte' : 'Réactiver le compte' ?></button>
 				</form>
 			<?php endif; ?>
 			<?php if ($verrou === null): ?>
-				<form method="post" action="<?= e($ici) ?>/supprimer" class="en-ligne" data-confirmer="<?= e("Supprimer le compte de $nom ? Il ira dans la corbeille.") ?>">
+				<form method="post" data-anti-double="Suppression…" action="<?= e($ici) ?>/supprimer" class="en-ligne" data-confirmer="<?= e("Supprimer le compte de $nom ? Il ira dans la corbeille.") ?>">
 					<?= Csrf::champ() ?>
 					<button type="submit" class="bouton-danger">Supprimer le compte</button>
 				</form>
