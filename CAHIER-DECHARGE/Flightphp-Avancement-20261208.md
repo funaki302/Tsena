@@ -53,11 +53,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [x] | 07/12/2026 | ETU004169 |
-| Liste des produits avec leur catégorie | [x] | 07/12/2026 | ETU004250 |
-| Détail d'un produit | [x] | 07/12/2026 | ETU004250 |
-| Création et modification d'un produit (prix, stock, catégorie) | [x] | 07/12/2026 | ETU004250 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 07/12/2026 | ETU004169 et ETU004250 |
+| Tables `Category` et `Product` ajoutées au schéma | [x] | 07/12/2026 | ETU 1 |
+| Liste des produits avec leur catégorie | [x] | 07/12/2026 | ETU 2 |
+| Détail d'un produit | [x] | 07/12/2026 | ETU 2 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | 07/12/2026 | ETU 2 |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 07/12/2026 | les deux |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -69,14 +69,14 @@ Chaque produit référence une catégorie par clé étrangère avec `ON DELETE R
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07/12/2026 | ETU004169 |
-| Création d'une commande avec plusieurs lignes | [x] | 07/12/2026 | ETU004250 |
-| Prix unitaire copié dans la ligne (`prix_unitaire`) | [x] | 07/12/2026 | ETU004250 |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 07/12/2026 | ETU 1 |
+| Création d'une commande avec plusieurs lignes | [x] | 07/12/2026 | ETU 2 |
+| Prix unitaire copié dans la ligne (`prix_unitaire`) | [x] | 07/12/2026 | ETU 2 |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | — | — |
-| Statuts et changements de statut (attente, confirmée, préparation, prête, livrée, annulée) | [x] | 07/12/2026 | ETU004250 |
-| Liste et détail d'une commande avec le client et les lignes | [x] | 07/12/2026 | ETU004250 |
-| Un utilisateur ne modifie que ses propres commandes | [x] | 07/12/2026 | ETU004169 et ETU004250 |
-| Annulation d'une commande par le gestionnaire | [x] | 07/12/2026 | ETU004250 |
+| Statuts et changements de statut (attente, confirmée, préparation, prête, livrée, annulée) | [x] | 07/12/2026 | ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 07/12/2026 | ETU 2 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 07/12/2026 | les deux |
+| Annulation d'une commande par le gestionnaire | [x] | 07/12/2026 | ETU 2 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -92,11 +92,11 @@ Un client qui demande le détail d'une commande appartenant à un autre client r
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 07/12/2026 | ETU004250 |
-| Recherche textuelle avec délai de déclenchement | [x] | 07/12/2026 | ETU004250 |
-| Filtres (statut, date, catégorie) | [x] | 07/12/2026 | ETU004250 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 07/12/2026 | ETU004250 |
-| Message clair quand aucun résultat ne correspond | [x] | 07/12/2026 | ETU004250 |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 07/12/2026 | ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | 07/12/2026 | ETU 2 |
+| Filtres (statut, date, catégorie) | [x] | 07/12/2026 | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 07/12/2026 | ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | 07/12/2026 | ETU 2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
