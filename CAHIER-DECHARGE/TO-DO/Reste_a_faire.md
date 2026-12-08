@@ -23,7 +23,7 @@
 
 ### Priorités fonctionnelles
 
-- [ ] **Transmettre à ETU004169 l'utilisation de `CommandeService::passer()`** (paramètres attendus, résultat et erreurs possibles) pour débloquer la commande téléphonique.
+- [x] **Transmettre à ETU004169 l'utilisation de `CommandeService::passer()`** : contrat, paramètres, résultat, exceptions et contrôles à garder dans le contrôleur consignés dans `TO-DO-ETU004250.md`. L'intégration du formulaire téléphonique reste à faire par ETU004169.
 - [ ] Tester le tri, la recherche, les filtres et la pagination avec les 5 000 produits de test ; noter le volume et le temps observé dans le suivi.
 - [ ] Vérifier sur les écrans de la boutique, du panier et des commandes les messages de succès et d'erreur, les retours visuels après action, les états vides et l'accessibilité ; corriger les défauts constatés.
 - [ ] Faire tester la maquette du panier par 2 ou 3 camarades et le parcours de commande par au moins une personne extérieure au binôme ; noter les observations et les améliorations apportées.
@@ -31,7 +31,7 @@
 
 ### Recherche et conception
 
-- [ ] Compléter la piste attribuée sur les outils de maquette et les tests utilisateurs, avec une source, dans `docs/note-de-recherche.md`.
+- [x] Compléter la piste attribuée sur les outils de maquette et les tests utilisateurs, avec des sources, dans `docs/note-de-recherche.md`. Les tests utilisateurs eux-mêmes restent à réaliser.
 - [ ] Relire les pistes de recherche rédigées par ETU004169 et lui transmettre les corrections ou questions.
 
 ## À faire ensemble — ETU004169 et ETU004250
