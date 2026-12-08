@@ -50,6 +50,7 @@ class DashboardController extends BaseController
             'jours'       => $jours,
             'top'         => $stats->topProduits($periode),
             'aTraiter'    => $stats->commandesATraiter(),
+            'duJour'      => $stats->commandesDuJour(),
             'stock'       => $stats->compteursStock(),
             'ruptures'    => $stats->produitsAlerte('rupture'),
             'faibles'     => $stats->produitsAlerte('faible'),

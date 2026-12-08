@@ -34,6 +34,13 @@ class StatistiqueModel
         return $this->commandes->total($periode);
     }
 
+    /** Commandes reçues aujourd'hui (date locale, tous statuts) : le comptage de la liste des commandes. */
+    public function commandesDuJour(): int
+    {
+        $aujourdhui = (new DateTimeImmutable('today'))->format('Y-m-d');
+        return $this->commandes->compter(['date_debut' => $aujourdhui, 'date_fin' => $aujourdhui]);
+    }
+
     /**
      * Chiffre d'affaires par jour LOCAL (les dates sont stockées en UTC), hors annulées.
      * @return array<string, int> 'AAAA-MM-JJ' => total ; seuls les jours avec des ventes sont présents

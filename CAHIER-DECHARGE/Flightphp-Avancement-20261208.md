@@ -41,7 +41,7 @@
 | 3 | Tri, recherche et filtres | Terminé | 07/12/2026 |
 | 4 | Formulaires complets | En cours | — |
 | 5 | Suppression logique et suppression définitive | Terminé | Date non notée |
-| 6 | Tableau de bord | À faire | — |
+| 6 | Tableau de bord | Terminé | 08/12/2026 |
 | 7 | Profil et paramètres | Terminé | Date non notée |
 | 8 | Navigation et retours à l'utilisateur | En cours | — |
 | 9 | Design finalisé | En cours | — |
@@ -145,20 +145,32 @@ Une catégorie qui contient des produits ne peut pas être supprimée. Un produi
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | — | — |
-| Chiffre d'affaires | [ ] | — | — |
-| Commandes en attente | [ ] | — | — |
-| Choix de la période | [ ] | — | — |
-| Graphique d'évolution adapté à la donnée | [ ] | — | — |
-| Totaux identiques à ceux des listes | [ ] | — | — |
+| Commandes du jour | [x] | 08/12/2026 | ETU 1 |
+| Chiffre d'affaires | [x] | 08/12/2026 | ETU 1 |
+| Commandes en attente | [x] | 08/12/2026 | ETU 1 |
+| Choix de la période | [x] | 08/12/2026 | ETU 1 |
+| Graphique d'évolution adapté à la donnée | [x] | 08/12/2026 | ETU 1 |
+| Totaux identiques à ceux des listes | [x] | 08/12/2026 | les deux |
 
-**Type de graphique choisi et justification :** Le graphique prévu est un graphique en barres du chiffre d'affaires par jour. Le tableau de bord n'est pas encore réalisé.
+**Type de graphique choisi et justification :** Un graphique en barres verticales pour le chiffre d'affaires par jour. Chaque jour est une valeur distincte, et les barres permettent de comparer les jours entre eux. Les jours sans vente restent visibles à 0. Une courbe laisserait croire à des valeurs entre deux jours. Le top 5 des produits vendus utilise des barres horizontales, car les noms de produits sont longs. Les graphiques sont dessinés en SVG sans JavaScript, car la politique de sécurité du site interdit les styles en ligne. Un tableau caché donne les mêmes chiffres aux lecteurs d'écran.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
--- Le tableau de bord et sa requête ne sont pas encore réalisés.
+-- Chiffre d'affaires par jour (heure locale d'Antananarivo, UTC+3) sur la période choisie.
+-- Le WHERE est construit par OrderModel::construireWhere() : c'est le même que celui de la liste des commandes.
+-- Le total de la période vient de OrderModel::total(), d'où un CA identique au total de /gestion/commandes.
+SELECT date(o.created_at, '+10800 seconds') AS jour, SUM(o.total) AS ca
+  FROM orders o
+  JOIN customers c ON c.id = o.customer_id
+ WHERE o.deleted_at IS NULL
+   AND o.created_at >= ?   -- début de période (minuit local, converti en UTC)
+   AND o.created_at <  ?   -- lendemain de la fin de période (minuit local, converti en UTC)
+   AND o.statut <> 'annulee'
+ GROUP BY jour;
 ```
+
+**Test de cohérence :** sur la période du 09/11 au 08/12/2026, le tableau de bord affiche un chiffre d'affaires de 529 500 Ar. Le total en bas de `/gestion/commandes` est le même pour les mêmes dates, tout comme la somme calculée directement en SQL et la somme des 30 barres. Les « Commandes du jour » (2) correspondent à la liste filtrée sur la date du jour (2 commandes).
 
 ---
 
@@ -217,7 +229,7 @@ Aucun test par une personne extérieure n'est noté. Ce test reste à faire.
 - [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
 - [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
@@ -232,6 +244,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Phases 1 à 18 | Copilot (assistant IA) | Aide pour réaliser et expliquer des tâches des deux TO-DO. | Les tests indiqués dans les phases terminées ont été notés dans les deux TO-DO. | Les changements retenus ont été adaptés au projet; la compréhension des deux membres reste à confirmer. |
 | Panier et README | Copilot (assistant IA) | Remplacer la mise à jour manuelle du panier et écrire un guide de lancement. | Tests des boutons +/− et limites du panier; validation Composer et vérification des comptes de démonstration. | Le panier se met à jour côté serveur; le README explique comment lancer l'application. |
+| Tableau de bord | Claude Code (assistant IA) | Réaliser la phase 13 d'après la maquette Dashboard. | Cohérence testée : CA = total de la liste des commandes = somme SQL; commandes du jour = liste du jour; accès refusé au client. | Raccourci « Saisir une commande » remplacé par « Nouveau client » (route pas encore faite). |
 | Suivi du 08/12 | Copilot (assistant IA) | Comparer les tâches de ETU004169 et ETU004250 et compléter ce suivi. | Relecture des deux TO-DO et vérifications ciblées dans le code. | Les tâches non terminées restent décochées et les phrases ont été simplifiées. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
@@ -251,6 +264,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 08/12/2026 | Non notée | Comparaison des TO-DO et mise à jour de ce suivi. | Tableau de bord, formulaires, tests de design et démonstration restent à terminer. | Aucun blocage signalé. |
+| 08/12/2026 | Non notée | Tableau de bord (phase 13) : chiffres, période, graphiques, alertes, raccourcis; cohérence des totaux vérifiée. | Formulaires, tests de design et démonstration. | Saisie d'une commande par le gestionnaire (`/gestion/commandes/nouvelle`) pas encore faite : raccourci remplacé par « Nouveau client ». |
 
 ---
 
@@ -258,7 +272,7 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | Base de données, configuration, sécurité, comptes, clients, profils et gestion des utilisateurs. Le tableau de bord reste à faire. |
+| Membre 1 (ETU 1) | Base de données, configuration, sécurité, comptes, clients, profils, gestion des utilisateurs et tableau de bord. |
 | Membre 2 (ETU 2) | Maquettes et design, données de démonstration, catégories, produits, catalogue, panier et commandes. |
 
 ---

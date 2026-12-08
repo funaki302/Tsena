@@ -4,7 +4,7 @@
  * Phase 13.1 du TO-DO — responsable : A — ETU004169
  *
  * Variables : $prenom, $du, $au (DateTimeImmutable), $periode (date_debut, date_fin), $erreur, $parDefaut,
- *             $ca, $jours (date, ca), $top (nom, quantite), $aTraiter, $stock, $ruptures, $faibles, $maintenant
+ *             $ca, $jours (date, ca), $top (nom, quantite), $aTraiter, $duJour, $stock, $ruptures, $faibles, $maintenant
  *
  * ⚠️ CSP : pas de style="…". Les barres sont des <rect> SVG dont la taille est donnée par des ATTRIBUTS
  * (x, y, width, height en %), et les couleurs par des classes de gestion.css.
@@ -66,7 +66,8 @@ $liste = static fn (array $produits, bool $avecStock) => implode(', ', array_map
 		<div class="indicateur">
 			<span class="indicateur-libelle"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A4D00" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Commandes à traiter</span>
 			<strong><?= (int) $aTraiter['total'] ?></strong>
-			<small>En attente (<?= (int) $aTraiter['en_attente'] ?>) ou confirmées (<?= (int) $aTraiter['confirmee'] ?>) · au <?= e($maintenant->format('d/m/Y, H:i')) ?></small>
+			<small>En attente (<?= (int) $aTraiter['en_attente'] ?>) ou confirmées (<?= (int) $aTraiter['confirmee'] ?>) · au <?= e($maintenant->format('d/m/Y, H:i')) ?>
+				<br><a class="lien-discret" href="/gestion/commandes?<?= e(http_build_query(['date_debut' => $maintenant->format('Y-m-d'), 'date_fin' => $maintenant->format('Y-m-d')])) ?>">Commandes du jour : <?= (int) $duJour ?></a></small>
 			<a href="/gestion/commandes?statut=a_traiter">Traiter les commandes →</a>
 		</div>
 		<div class="indicateur">

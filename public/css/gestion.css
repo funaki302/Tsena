@@ -337,3 +337,4 @@ a.alerte:hover span:first-of-type { text-decoration: underline; }
 .raccourci span { font-size: 20px; line-height: 1; }
 .raccourci-principal, .raccourci-principal:hover { border: 0; background: var(--rouge); color: #fff; }
 .raccourci-principal:hover { background: var(--rouge-fonce); }
+.indicateur small .lien-discret { margin: 0; font-size: 12px; font-weight: 500; }
