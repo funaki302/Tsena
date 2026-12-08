@@ -28,7 +28,7 @@
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** Aucun blocage précis n'est noté. Le projet doit encore être testé sur une copie propre.
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** suppression avec confirmation.
 
 ---
 
