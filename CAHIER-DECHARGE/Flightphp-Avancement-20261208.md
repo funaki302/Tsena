@@ -39,11 +39,11 @@
 | 1 | Produits et catégories | Terminé | 07/12/2026 |
 | 2 | Commandes et lignes de commande | En cours | — |
 | 3 | Tri, recherche et filtres | Terminé | 07/12/2026 |
-| 4 | Formulaires complets | En cours | — |
-| 5 | Suppression logique et suppression définitive | Terminé | Date non notée |
-| 6 | Tableau de bord | À faire | — |
+| 4 | Formulaires complets | Terminé  | 07/12/2026 |
+| 5 | Suppression logique et suppression definitive | Terminé | 07/12/2026 |  
+| 6 | Tableau de bord | Terminé | 08/12/2026 |
 | 7 | Profil et paramètres | Terminé | Date non notée |
-| 8 | Navigation et retours à l'utilisateur | En cours | — |
+| 8 | Navigation et retours à l'utilisateu| Terminé | 08/12/2026 |
 | 9 | Design finalisé | En cours | — |
 | 10 | Jalon final et démonstration | En cours | — |
 
@@ -112,7 +112,7 @@ Le formulaire envoie les filtres par paramètres GET, qui restent visibles dans 
 - [x] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [x] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
@@ -123,6 +123,11 @@ Le formulaire envoie les filtres par paramètres GET, qui restent visibles dans 
 | Ajout/modification d'un article au panier (ETU004250) | Identifiant produit valide, quantité entière positive, article en vente et quantité cumulée ne dépassant ni le stock ni la limite configurée; les boutons +/− n'acceptent qu'une variation de 1. | Produit indisponible, quantité hors limite ou action invalide signalés par un message clair. |
 | Passage de commande client (ETU004250) | Panier non vide, produits disponibles, quantités conformes au stock et à la limite configurée, mode valide, adresse requise pour la livraison (300 caractères max) et minimum de commande respecté. | Message humain en flash ou sur le formulaire; panier et valeurs utiles sont conservés pour correction. |
 | Changement de statut/annulation de commande (ETU004250) | Transition autorisée uniquement; motif d'annulation gestionnaire requis et limité à 500 caractères; client limité à l'annulation d'une commande en attente. | Transition refusée avec explication; motif manquant ou trop long signalé avant traitement. |
+| Connexion (ETU004169) | E-mail et mot de passe requis; 5 échecs en 15 minutes bloquent la connexion; compte désactivé refusé. | « E-mail ou mot de passe incorrect » sans dire lequel des deux est faux; blocage et compte désactivé expliqués; l'e-mail saisi est conservé. |
+| Mot de passe oublié (ETU004169) | E-mail requis et valide; un seul lien valable à la fois, pendant 1 heure. | Erreur sous le champ; le même message de confirmation s'affiche que le compte existe ou non. |
+| Choix d'un nouveau mot de passe (ETU004169) | Lien valide, non expiré et non utilisé; mot de passe requis (8 caractères minimum, 72 octets maximum) et confirmation identique. | Erreur sous le champ; lien invalide, expiré ou déjà utilisé signalé avec la marche à suivre. |
+| Création d'un compte gestionnaire (ETU004169) | Nom/prénom requis (100 max), e-mail valide et non utilisé; rôle imposé par le serveur; lien pour choisir le mot de passe valable 7 jours. | Erreurs sous les champs; saisie conservée; « Un compte existe déjà avec cette adresse e-mail ». |
+| Changement de rôle, désactivation, suppression d'un compte (ETU004169) | Rôle dans la liste autorisée; interdit sur son propre compte et sur le dernier administrateur actif. | Refus expliqué en message, par exemple « c'est le dernier administrateur actif »; action inscrite au journal. |
 | Profil (ETU004169) | Nom/prénom requis (100 max); numero de téléphone malgache et ville requise pour un client; e-mail valide avec mot de passe actuel pour le changer; nouveau mot de passe confirmé, différent de l'ancien, 8 caractères minimum; langue dans la liste autorisée et préférence e-mail booléenne; rôle absent des champs modifiables. | Erreur près du champ concerné, par exemple mot de passe actuel incorrect, e-mail déjà utilisé ou confirmation différente. |
 
 ---
@@ -145,20 +150,32 @@ Une catégorie qui contient des produits ne peut pas être supprimée. Un produi
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | — | — |
-| Chiffre d'affaires | [ ] | — | — |
-| Commandes en attente | [ ] | — | — |
-| Choix de la période | [ ] | — | — |
-| Graphique d'évolution adapté à la donnée | [ ] | — | — |
-| Totaux identiques à ceux des listes | [ ] | — | — |
+| Commandes du jour | [x] | 08/12/2026 | ETU 1 |
+| Chiffre d'affaires | [x] | 08/12/2026 | ETU 1 |
+| Commandes en attente | [x] | 08/12/2026 | ETU 1 |
+| Choix de la période | [x] | 08/12/2026 | ETU 1 |
+| Graphique d'évolution adapté à la donnée | [x] | 08/12/2026 | ETU 1 |
+| Totaux identiques à ceux des listes | [x] | 08/12/2026 | les deux |
 
-**Type de graphique choisi et justification :** Le graphique prévu est un graphique en barres du chiffre d'affaires par jour. Le tableau de bord n'est pas encore réalisé.
+**Type de graphique choisi et justification :** Un graphique en barres verticales pour le chiffre d'affaires par jour. Chaque jour est une valeur distincte, et les barres permettent de comparer les jours entre eux. Les jours sans vente restent visibles à 0. Une courbe laisserait croire à des valeurs entre deux jours. Le top 5 des produits vendus utilise des barres horizontales, car les noms de produits sont longs. Les graphiques sont dessinés en SVG sans JavaScript, car la politique de sécurité du site interdit les styles en ligne. Un tableau caché donne les mêmes chiffres aux lecteurs d'écran.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
--- Le tableau de bord et sa requête ne sont pas encore réalisés.
+-- Chiffre d'affaires par jour (heure locale d'Antananarivo, UTC+3) sur la période choisie.
+-- Le WHERE est construit par OrderModel::construireWhere() : c'est le même que celui de la liste des commandes.
+-- Le total de la période vient de OrderModel::total(), d'où un CA identique au total de /gestion/commandes.
+SELECT date(o.created_at, '+10800 seconds') AS jour, SUM(o.total) AS ca
+  FROM orders o
+  JOIN customers c ON c.id = o.customer_id
+ WHERE o.deleted_at IS NULL
+   AND o.created_at >= ?   -- début de période (minuit local, converti en UTC)
+   AND o.created_at <  ?   -- lendemain de la fin de période (minuit local, converti en UTC)
+   AND o.statut <> 'annulee'
+ GROUP BY jour;
 ```
+
+**Test de cohérence :** sur la période du 09/11 au 08/12/2026, le tableau de bord affiche un chiffre d'affaires de 529 500 Ar. Le total en bas de `/gestion/commandes` est le même pour les mêmes dates, tout comme la somme calculée directement en SQL et la somme des 30 barres. Les « Commandes du jour » (2) correspondent à la liste filtrée sur la date du jour (2 commandes).
 
 ---
 
@@ -177,8 +194,8 @@ Une catégorie qui contient des produits ne peut pas être supprimée. Un produi
 
 - [x] Fil d'Ariane sur les écrans de détail et de formulaire
 - [x] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
 - [x] État « liste vide » avec consigne
 - [x] Aucune trace technique affichée à l'utilisateur
 - [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
@@ -191,7 +208,7 @@ Une catégorie qui contient des produits ne peut pas être supprimée. Un produi
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : 4,5:1 annoncé dans le CSS, mesure à confirmer)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : 5,06:1 au minimum, bouton rouge blanc sur #C93A3A; texte principal 18,88:1, texte secondaire 9,74:1, texte discret #666 5,74:1 sur blanc et 5,27:1 sur #F5F5F5, liens 6,78:1; formule de contraste WCAG appliquée aux 20 couples de couleurs de `style.css` et `gestion.css`, tous ≥ 4,5:1)
 - [x] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
@@ -205,8 +222,8 @@ Aucun test par une personne extérieure n'est noté. Ce test reste à faire.
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [x] Maquettes et charte ajoutées au dépôt
+- [x] `schema.sql` et `seed.sql` à jour
+t
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :** La démonstration complète reste à faire.
@@ -217,7 +234,7 @@ Aucun test par une personne extérieure n'est noté. Ce test reste à faire.
 - [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
 - [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
