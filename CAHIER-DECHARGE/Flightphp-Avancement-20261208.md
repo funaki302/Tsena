@@ -247,9 +247,9 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| Comprehension TO-DO | Gemini | Explication des points importants, et aide a l'organisation des taches | Coherence aux attentes du cahier de charges | ... |
+| README | Copilot (assistant IA) | Completer les etapes de guide au lancement du projet | Verifier les lien de depot git, les version proposees, le port ou tourne le projet | Ajout des roles de teste avec leur email et mot de passe |
 | Phases 1 à 18 | Copilot (assistant IA) | Aide pour réaliser et expliquer des tâches des deux TO-DO. | Les tests indiqués dans les phases terminées ont été notés dans les deux TO-DO. | Les changements retenus ont été adaptés au projet; la compréhension des deux membres reste à confirmer. |
-| Panier et README | Copilot (assistant IA) | Remplacer la mise à jour manuelle du panier et écrire un guide de lancement. | Tests des boutons +/− et limites du panier; validation Composer et vérification des comptes de démonstration. | Le panier se met à jour côté serveur; le README explique comment lancer l'application. |
-| Tableau de bord | Claude Code (assistant IA) | Réaliser la phase 13 d'après la maquette Dashboard. | Cohérence testée : CA = total de la liste des commandes = somme SQL; commandes du jour = liste du jour; accès refusé au client. | Raccourci « Saisir une commande » remplacé par « Nouveau client » (route pas encore faite). |
 | Suivi du 08/12 | Copilot (assistant IA) | Comparer les tâches de ETU004169 et ETU004250 et compléter ce suivi. | Relecture des deux TO-DO et vérifications ciblées dans le code. | Les tâches non terminées restent décochées et les phrases ont été simplifiées. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
@@ -268,17 +268,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 08/12/2026 | Non notée | Comparaison des TO-DO et mise à jour de ce suivi. | Tableau de bord, formulaires, tests de design et démonstration restent à terminer. | Aucun blocage signalé. |
-| 08/12/2026 | Non notée | Tableau de bord (phase 13) : chiffres, période, graphiques, alertes, raccourcis; cohérence des totaux vérifiée. | Formulaires, tests de design et démonstration. | Saisie d'une commande par le gestionnaire (`/gestion/commandes/nouvelle`) pas encore faite : raccourci remplacé par « Nouveau client ». |
-
----
-
-## Répartition globale du travail
-
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | Base de données, configuration, sécurité, comptes, clients, profils, gestion des utilisateurs et tableau de bord. |
-nalé. |
+| 08/12/2026 | 1h environ | Tableau de bord | Finalisation design et Teste avec beaucoup de donnees. | ... |
 
 ---
 
@@ -299,4 +289,4 @@ nalé. |
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route reçoit la demande; le serveur vérifie les données et les droits, puis utilise la base pour lire ou enregistrer les informations.
 
-**Points à reprendre avec l'enseignant :** Confirmer les attentes pour le tableau de bord, les tests de design et la démonstration finale.
+**Points à reprendre avec l'enseignant :** Confirmer les tests de design et la démonstration finale.

@@ -38,7 +38,7 @@
   - [x] Charte graphique ; grille, espacement, hiérarchie typographique
   - [x] Contraste minimal ; taille d'une zone tactile (**valeurs chiffrées → source obligatoire**, ex. WCAG 2.2)
   - [x] Design system ; états d'un composant
-  - [ ] **[A+B]** Outils de maquette ; test avec peu d'utilisateurs
+  - [x] **[A+B]** Outils de maquette ; test avec peu d'utilisateurs — réponse rédigée dans `docs/note-de-recherche.md` ; les tests terrain restent à faire (voir mini-test ci-dessous)
 - [ ] **[A+B]** Section « Points laissés ouverts » de la note de recherche
 - [x] Relire les pistes de ETU004169
 - [x] Charte graphique : couleurs (principales + états), polices, échelle d'espacement
@@ -102,7 +102,19 @@
 - [x] `CommandeClientController` : commander, mes commandes, détail (propriété), annuler si en attente
 - [x] Page de confirmation de commande
 - [x] `OrderController` (gestion) : liste filtrée + total, détail avec historique, changement de statut, annulation avec motif
-- [ ] **[A+B]** Fournir `CommandeService::passer()` à ETU004169 pour la commande téléphonique
+- [x] **[A+B]** Fournir `CommandeService::passer()` à ETU004169 pour la commande téléphonique
+
+  Contrat transmis : créer `new CommandeService($app)`, puis appeler
+  `passer($customerId, $saisiePar, $lignes, $modeReception, $adresse, $jetonEnvoi)`.
+  `$lignes` est un tableau `[product_id => quantite]`, `$modeReception` vaut `livraison` ou `retrait`,
+  `$adresse` est requise pour une livraison (300 caractères maximum) et `$jetonEnvoi` est une chaîne
+  hexadécimale de 64 caractères générée avec `bin2hex(random_bytes(32))`. La méthode retourne l'identifiant
+  de la commande (`int`) ; elle lève `InvalidArgumentException` pour les entrées invalides et `DomainException`
+  pour les règles métier (produit indisponible, stock ou minimum de commande). Une nouvelle tentative avec le
+  même jeton, le même client et le même auteur retourne l'identifiant de la commande déjà créée. Les erreurs de
+  configuration (`RuntimeException`) et de base (`PDOException`) ne doivent pas être masquées. Le contrôleur doit
+  vérifier le rôle gestionnaire, le jeton CSRF et l'existence du client sélectionné ; le service ne remplace pas
+  ces contrôles d'accès.
 - [x] ✅ Tests de la phase 12 (stock, double clic, dernier article dans 2 onglets, annulation, prix trafiqué, transition interdite)
 
 ## Phase 15 — Suppression (ma part)
