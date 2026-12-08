@@ -1,117 +1,108 @@
-# Flight PHP Skeleton App
+# Tsena — supérette en ligne
 
-Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
+Tsena est une application web de vente et de gestion pour une supérette. Les visiteurs peuvent parcourir le catalogue et remplir un panier; les clients peuvent commander et suivre leurs commandes; le personnel gère les produits, les catégories et les commandes selon son rôle.
 
-This skeleton is designed to be AI-friendly out of the box, with predefined instructions files for popular AI coding assistants such as GitHub Copilot, Cursor, and Windsurf. This helps streamline development and ensures your project is ready for modern, AI-assisted workflows.
+## Prérequis
 
-This skeleton application was built for Composer. You also could download a zip of this repo, downloading a zip of the [flightphp/core](https://github.com/flightphp/core) repo, and manually autoload the files by running `require('flight/autoload.php')` in your `app/config/# FlightPHP Skeleton Project Instructions
+Installez les outils suivants :
 
-This document provides guidelines and best practices for structuring and developing a project using the FlightPHP framework.
+- PHP 8.0 ou supérieur, avec les extensions `pdo_sqlite`, `fileinfo` et `mbstring`
+- [Composer](https://getcomposer.org/)
+- Git
 
-## Installation
+Vérifiez PHP et ses extensions dans PowerShell :
 
-Run this command from the directory in which you want to install your new Flight PHP application. (this will require PHP 7.4 or newer)
-
-```bash
-composer create-project flightphp/skeleton cool-project-name
+```powershell
+php -v
+php -m
 ```
 
-Replace `cool-project-name` with the desired directory name for your new application.
+Si une extension requise est absente, activez-la dans le `php.ini` utilisé par PHP (par exemple `extension=pdo_sqlite`, `extension=fileinfo` et `extension=mbstring`), puis rouvrez le terminal. `composer install` signale également les extensions manquantes.
 
-After you create the project, make sure you go to the `app/config/config.php` and `app/config/services.php` and uncomment the lines related to the database you want to use before you get started.
+## Installation sur une nouvelle machine
 
-> _Tip: This skeleton includes configuration files for AI coding assistants (Copilot, Cursor, Windsurf) to help you get the most out of AI-driven development tools from the start._
+Dans PowerShell, clonez le dépôt puis entrez dans le dossier du projet :
 
-### Robust Setup of the Application
+```powershell
+git clone https://github.com/funaki302/Tsena.git
+Set-Location Tsena
+```
 
-This skeleton will come with 2 versions of a starter application. The robust version is a fully structured application meant for projects that you anticipate will be a bigger size. This is setup with object oriented programming in mind so that it is easier to unit test and scale your project with multiple developers (or make it easier on yourself).
+Installez les dépendances PHP :
 
-The robust version adds an `app/` directory where everything has a basic structure. This is how this skeleton is configured by default.meant
+```powershell
+composer install
+```
 
-### Simple Setup of the Application
+Créez la configuration locale à partir du modèle si elle n'existe pas déjà :
 
-This is basically a single file application. The only exception to this is the config file which is still in the `app/config/` directory. This is a good starting point for smaller projects or projects that you don't anticipate will grow much.
+```powershell
+if (-not (Test-Path 'app/config/config.php')) {
+    Copy-Item 'app/config/config_sample.php' 'app/config/config.php'
+}
+```
 
-To use the simple version, you'll need to move the `index-simple.php` file to the `public/` directory and rename it to `index.php`. You can delete any other controllers, views, or config files (except the `config.php` file of course).
+Créez la base de données SQLite avec son jeu de démonstration :
 
-With the simple setup, there is two very import security steps to be aware of. 
-- **DO NOT SAVE SENSITIVE CREDENTIALS TO THE `index.php` FILE**. 
-- **DO NOT COMMIT ANY TYPE OF SENSITIVE CREDENTIALS TO YOUR REPOSITORY**.
+```powershell
+php DATA-BASE/init.php
+```
 
-This is what the config file is for. If you need to save sensitive credentials, save them to the config file and then reference them in the `index.php` file.
+Ce script crée `DATA-BASE/supermarche.sqlite` à partir de `schema.sql` et `seed.sql`. **Il supprime et recrée la base si elle existe déjà : les données locales ajoutées seront perdues.** Pour ajouter les 5 000 produits de test, utilisez `php DATA-BASE/init.php --masse` à la place.
 
-## Running the Application
+## Lancer l'application
 
-### No Dependency Setup
+Depuis la racine du projet, démarrez le serveur de développement :
 
-To run the application in development, you can run these commands 
-
-```bash
-cd cool-project-name
+```powershell
 composer start
 ```
 
-After that, open `http://localhost:8000` in your browser.
+Ouvrez ensuite [http://localhost:8000](http://localhost:8000). Pour arrêter le serveur, revenez dans le terminal et appuyez sur `Ctrl+C`.
 
-__Note: If you run into an error similar to this `Failed to listen on localhost:8000 (reason: Address already in use)` then you'll need to change the port that the application is running on. You can do this by editing the `composer.json` file and changing the port in the `scripts.start` key.__
+Si le port 8000 est déjà utilisé, lancez directement PHP sur un autre port :
 
-### Docker Setup
-
-You can [install Docker](https://docs.docker.com/engine/install/) and use `docker-compose` to run the app with `docker`, so you can run these commands:
-```bash
-cd cool-project-name
-docker-compose up -d
-# or if a newer version of docker
-docker compose up -d
-```
-After that, open `http://localhost:8000` in your browser.
-
-### Vagrant Setup
-You can [install Vagrant](https://vagrantup.com/download) and a provider like [VirtualBox](https://www.virtualbox.org/wiki/Downloads) and use simple run the following command to bring up an environment with PHP/MariaDB already setup based on [n0nag0n/firefly](https://github.com/n0nag0n/firefly)
-
-```bash
-cd cool-project-name
-vagrant up
+```powershell
+php -S localhost:8010 -t public
 ```
 
-After that, open `http://localhost:8000` in your browser.
+Puis ouvrez [http://localhost:8010](http://localhost:8010). Si vous utilisez un port différent, mettez aussi à jour `url_site` dans `app/config/config.php` pour les liens affichés dans les e-mails de développement.
 
-## Project Structure
+## Comptes de démonstration
 
-This skeleton is organized for clarity and maintainability, and is also structured to be easily navigable by AI coding assistants. The following layout is recommended:
+Ces comptes sont créés par `DATA-BASE/seed.sql` :
 
-```
-project-root/
-│
-├── app/                # Application-specific code
-│   ├── controllers/    # Route controllers (e.g., HomeController.php)
-│   ├── middlewares/    # Custom middleware classes/functions
-│   ├── models/         # Data models (if needed)
-│   ├── utils/          # Utility/helper functions
-│   ├── views/          # View templates (if using)
-│   └── commands/       # Custom CLI commands for Runway
-│
-├── public/             # Web root (index.php, assets, etc.)
-│
-├── config/             # Configuration files (database, app settings, routes)
-│
-├── vendor/             # Composer dependencies
-│
-├── tests/              # Unit and integration tests
-│
-├── composer.json       # Composer config
-│
-└── README.md           # Project overview
+| Rôle | Adresse e-mail | Mot de passe |
+|---|---|---|
+| Administrateur | `admin@supermarche.test` | `Admin123!` |
+| Gestionnaire | `gestion@supermarche.test` | `Gestion123!` |
+| Client | `client1@supermarche.test` | `Client123!` |
+
+Les autres comptes clients de démonstration utilisent le mot de passe `Client123!`. Ce sont des identifiants de développement uniquement : ne les réutilisez pas en production.
+
+## Réinitialiser la base de démonstration
+
+Pour repartir du jeu de données initial, depuis la racine :
+
+```powershell
+php DATA-BASE/init.php
 ```
 
-> _Predefined instructions for AI tools are included in this skeleton, making it easier for AI assistants to understand and help you with this structure._
+Cette opération efface les données enregistrées dans la base locale avant de la recréer.
 
-## Do it!
-That's it! Go build something flipping sweet!
+## Structure utile
+
+- `app/config/` : configuration locale, services et routes
+- `app/controllers/` : traitement des requêtes
+- `app/models/` : accès aux données
+- `app/views/` : pages HTML
+- `DATA-BASE/schema.sql` et `DATA-BASE/seed.sql` : schéma et données de démonstration
+- `design/` : maquettes de référence
+- `public/` : point d'entrée HTTP, feuilles de style, scripts et fichiers publics
 
 ## Règles de travail du binôme
 
 - Créer une branche par fonctionnalité, par exemple `feat/catalogue`, `feat/panier` ou `feat/commandes`.
 - Ne jamais pousser directement sur `master` : faire relire les changements par l'autre membre avant la fusion.
-- Rédiger les messages de commit en français, à l'impératif, par exemple : `Ajoute la pagination du catalogue`.
+- Rédiger les messages de commit en français, à l'impératif, par exemple `Ajoute la pagination du catalogue`.
 - Faire `git pull` avant chaque séance et `git push` à la fin de chaque séance.
