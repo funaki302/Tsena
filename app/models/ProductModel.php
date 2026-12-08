@@ -16,7 +16,7 @@ use Throwable;
  *
  * Phase 10.2 du TO-DO — responsable : B — ETU004250
  */
-class ProductModel
+class ProductModel implements Corbeillable
 {
     public const TRIS = [
         'reference' => 'p.reference COLLATE NOCASE {sens}',
@@ -41,6 +41,11 @@ class ProductModel
         'unite', 'stock', 'seuil_alerte', 'image', 'en_vente',
     ];
 
+    private const SQL_SUPPRIMES = "SELECT p.id, p.nom AS libelle, p.reference AS detail, p.deleted_at,
+                   (SELECT COUNT(DISTINCT ol.order_id) FROM order_lines ol WHERE ol.product_id = p.id) AS nb
+              FROM products p
+             WHERE p.deleted_at IS NOT NULL";
+
     protected PdoWrapper $db;
     private Engine $app;
 
@@ -53,7 +58,7 @@ class ProductModel
     /**
      * WHERE partagé par lister() et compter().
      *
-     * @param array{q?: string, categorie?: string|int, prix_min?: string|int, prix_max?: string|int, stock?: string, en_vente?: string|int} $filtres
+     * @param array{q?: string, categorie?: string|int, prix_min?: string|int, prix_max?: string|int, stock?: string, en_vente?: string|int, categorie_active?: bool} $filtres
      * @return array{0: string, 1: list<mixed>}
      */
     public function construireWhere(array $filtres): array
@@ -100,6 +105,9 @@ class ProductModel
             $conditions[] = 'p.en_vente = ?';
             $params[] = (int) $enVente;
         }
+        if (($filtres['categorie_active'] ?? false) === true) {
+            $conditions[] = 'c.deleted_at IS NULL';
+        }
 
         return ['WHERE ' . implode(' AND ', $conditions), $params];
     }
@@ -132,7 +140,10 @@ class ProductModel
     public function compter(array $filtres): int
     {
         [$where, $params] = $this->construireWhere($filtres);
-        return (int) $this->db->fetchField("SELECT COUNT(*) FROM products p $where", $params);
+        $join = ($filtres['categorie_active'] ?? false) === true
+            ? ' JOIN categories c ON c.id = p.category_id'
+            : '';
+        return (int) $this->db->fetchField("SELECT COUNT(*) FROM products p $join $where", $params);
     }
 
     /** @return list<array<string, mixed>> */
@@ -155,7 +166,7 @@ class ProductModel
                     c.nom AS categorie_nom
                FROM products p
                JOIN categories c ON c.id = p.category_id
-              WHERE p.id = ? AND p.deleted_at IS NULL AND p.en_vente = 1',
+              WHERE p.id = ? AND p.deleted_at IS NULL AND p.en_vente = 1 AND c.deleted_at IS NULL',
             [$id]
         );
         return $ligne !== null && count($ligne) > 0 ? $ligne->getData() : null;
@@ -268,6 +279,84 @@ class ProductModel
         return (int) $this->db->fetchField($sql, $params) > 0;
     }
 
+    /** Un produit peut être placé dans la corbeille même s'il figure dans l'historique des commandes. */
+    public function raisonRefusSuppression(int $id): ?string
+    {
+        return null;
+    }
+
+    public function supprimer(int $id): bool
+    {
+        return $this->db->runQuery(
+            'UPDATE products
+                SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+              WHERE id = ? AND deleted_at IS NULL',
+            [$id]
+        )->rowCount() === 1;
+    }
+
+    public function restaurer(int $id): bool
+    {
+        return $this->db->runQuery(
+            'UPDATE products
+                SET deleted_at = NULL, updated_at = CURRENT_TIMESTAMP
+              WHERE id = ? AND deleted_at IS NOT NULL',
+            [$id]
+        )->rowCount() === 1;
+    }
+
+    /** Un produit commandé, même dans une commande annulée, doit rester dans l'historique. */
+    public function raisonRefusDefinitif(int $id): ?string
+    {
+        $nombre = (int) $this->db->fetchField(
+            'SELECT COUNT(DISTINCT order_id) FROM order_lines WHERE product_id = ?',
+            [$id]
+        );
+        return $nombre > 0
+            ? 'Suppression définitive impossible : ce produit figure dans '
+                . $nombre . ' commande' . ($nombre > 1 ? 's' : '') . ' de l’historique.'
+            : null;
+    }
+
+    public function supprimerDefinitivement(int $id): bool
+    {
+        return $this->db->runQuery(
+            'DELETE FROM products
+              WHERE id = ? AND deleted_at IS NOT NULL
+                AND NOT EXISTS (SELECT 1 FROM order_lines ol WHERE ol.product_id = products.id)',
+            [$id]
+        )->rowCount() === 1;
+    }
+
+    public function listerSupprimes(): array
+    {
+        return array_map(
+            [$this, 'ligneCorbeille'],
+            $this->enTableaux($this->db->fetchAll(self::SQL_SUPPRIMES . ' ORDER BY p.deleted_at DESC, p.id DESC'))
+        );
+    }
+
+    public function compterSupprimes(): int
+    {
+        return (int) $this->db->fetchField('SELECT COUNT(*) FROM products WHERE deleted_at IS NOT NULL');
+    }
+
+    public function trouverSupprime(int $id): ?array
+    {
+        $ligne = $this->db->fetchRow(self::SQL_SUPPRIMES . ' AND p.id = ?', [$id]);
+        return count($ligne) > 0 ? $this->ligneCorbeille($ligne->getData()) : null;
+    }
+
+    private function ligneCorbeille(array $ligne): array
+    {
+        $nombre = (int) $ligne['nb'];
+        $ligne['info'] = $nombre === 0
+            ? 'Jamais commandé'
+            : $nombre . ' commande' . ($nombre > 1 ? 's' : '');
+        unset($ligne['nb']);
+        return $ligne;
+    }
+
     /** Ajustement atomique du stock et journalisation de son motif. */
     public function ajusterStock(int $id, int $delta, string $motif): bool
     {
@@ -338,6 +427,7 @@ class ProductModel
             'prix_max'  => $filtres['prix_max'] ?? '',
             'dispo'     => ($filtres['dispo'] ?? '') === '1' ? '1' : '',
             'en_vente'  => '1',
+            'categorie_active' => true,
         ];
     }
 

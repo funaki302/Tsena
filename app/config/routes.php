@@ -146,12 +146,16 @@ $router->group('', function (Router $router) use ($provisoire) {
 			$router->get('/categories', [CategoryController::class, 'index']);
 			$router->get('/categories/nouveau', [CategoryController::class, 'creer']);
 			$router->post('/categories', [CategoryController::class, 'enregistrer']);
+			$router->post('/categories/@id:[0-9]+/supprimer', [CategoryController::class, 'supprimer']);
+			$router->post('/categories/@id:[0-9]+/restaurer', [CategoryController::class, 'restaurer']);
 			$router->get('/categories/@id:[0-9]+/modifier', [CategoryController::class, 'editer']);
 			$router->post('/categories/@id:[0-9]+/modifier', [CategoryController::class, 'mettreAJour']);
 
 			$router->get('/produits', [ProductController::class, 'index']);
 			$router->get('/produits/nouveau', [ProductController::class, 'creer']);
 			$router->post('/produits', [ProductController::class, 'enregistrer']);
+			$router->post('/produits/@id:[0-9]+/supprimer', [ProductController::class, 'supprimer']);
+			$router->post('/produits/@id:[0-9]+/restaurer', [ProductController::class, 'restaurer']);
 			$router->get('/produits/@id:[0-9]+/modifier', [ProductController::class, 'editer']);
 			$router->post('/produits/@id:[0-9]+/modifier', [ProductController::class, 'mettreAJour']);
 			$router->get('/produits/@id:[0-9]+', [ProductController::class, 'voir']);

@@ -107,22 +107,22 @@
 
 ## Phase 15 — Suppression (ma part)
 
-- [ ] `supprimer`, `restaurer`, `supprimerDefinitivement`, `listerSupprimes` dans `ProductModel` et `CategoryModel`
-- [ ] Règles : catégorie non vide refusée ; produit déjà commandé jamais supprimé définitivement
-- [ ] Vérifier `AND deleted_at IS NULL` dans **mes** modèles (catalogue public compris)
-- [ ] Boutons « Supprimer » avec `data-confirmer` sur mes écrans
+- [x] `supprimer`, `restaurer`, `supprimerDefinitivement`, `listerSupprimes` dans `ProductModel` et `CategoryModel`
+- [x] Règles : catégorie non vide refusée ; produit déjà commandé jamais supprimé définitivement
+- [x] Vérifier `AND deleted_at IS NULL` dans **mes** modèles (catalogue public compris)
+- [x] Boutons « Supprimer » avec `data-confirmer` sur mes écrans
 
 ## Phase 17 — Notifications et retours
 
-- [ ] Appeler `NotificationModel::creer()` (de ETU004169) depuis `CommandeService` : reçue, confirmée, prête, livrée, annulée
+- [x] Appeler `NotificationModel::creer()` (de ETU004169) depuis `CommandeService` : reçue, confirmée, prête, livrée, annulée
 - [ ] Vérifier sur **mes** écrans : succès précis, erreurs humaines, chargement, liste/panier vide, accessibilité
 
 ## Phase 18 — Finitions et livrables
 
-- [ ] 🔁 Relire **tout le code de ETU004169** avec la checklist de sécurité (18.1)
-- [ ] Tester un produit nommé `<script>alert(1)</script>` partout où il s'affiche
-- [ ] `DATA-BASE/seed.sql` final
-- [ ] Maquettes finales dans `design/`
+- [x] 🔁 Relire **tout le code de ETU004169** avec la checklist de sécurité (18.1)
+- [x] Tester un produit nommé `<script>alert(1)</script>` partout où il s'affiche
+- [x] `DATA-BASE/seed.sql` final
+- [x] Maquettes finales dans `design/`
 - [ ] **[A+B]** Note de recherche complète (sources + points ouverts)
 - [ ] **[A+B]** `Flightphp-Avancement-20260712.md` rempli (journal de séance, répartition, bilan)
 - [ ] **[A+B]** `git clone` propre → l'application marche sur les deux machines

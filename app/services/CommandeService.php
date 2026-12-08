@@ -168,6 +168,15 @@ class CommandeService
                  VALUES (?, NULL, ?, ?)',
                 [$orderId, 'en_attente', $saisiePar]
             );
+            $commandeNotification = $this->commandePourChangement($orderId);
+            if ($commandeNotification === null) {
+                throw new RuntimeException('La commande créée ne peut pas être retrouvée pour sa notification.');
+            }
+            $this->notifierClient(
+                $commandeNotification,
+                'Votre commande ' . $numero . ' a bien été reçue et est en attente de confirmation.',
+                $orderId
+            );
             $this->db->commit();
             return $orderId;
         } catch (PDOException $e) {

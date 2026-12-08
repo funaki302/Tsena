@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace app\controllers\gestion;
 
 use app\controllers\BaseController;
+use app\models\AuditLogModel;
 use app\models\CategoryModel;
-use app\utils\Flash;
+use app\utils\{Auth, Flash};
 use app\utils\Validator;
 use flight\Engine;
 use PDOException;
@@ -116,6 +117,64 @@ class CategoryController extends BaseController
         }
 
         Flash::ajouter('succes', 'La catégorie « ' . $valeurs['nom'] . ' » a été mise à jour.');
+        $this->app->redirect('/gestion/categories');
+    }
+
+    /** POST /gestion/categories/@id/supprimer */
+    public function supprimer(string $id): void
+    {
+        $categorie = $this->trouverOu404((int) $id);
+        if ($categorie === null) {
+            return;
+        }
+
+        $refus = $this->categories->raisonRefusSuppression((int) $categorie['id']);
+        if ($refus !== null) {
+            Flash::ajouter('erreur', $refus);
+            $this->app->redirect('/gestion/categories');
+            return;
+        }
+        if (!$this->categories->supprimer((int) $categorie['id'])) {
+            Flash::ajouter('erreur', 'La catégorie a changé ou contient maintenant des produits actifs.');
+            $this->app->redirect('/gestion/categories');
+            return;
+        }
+
+        (new AuditLogModel($this->app))->ajouter(
+            (int) Auth::id(),
+            AuditLogModel::SUPPRESSION,
+            'categories',
+            (int) $categorie['id'],
+            'Catégorie « ' . $categorie['nom'] . ' » placée dans la corbeille'
+        );
+        Flash::ajouter('succes', 'La catégorie « ' . $categorie['nom'] . ' » a été placée dans la corbeille.', [
+            'url' => '/gestion/categories/' . $categorie['id'] . '/restaurer',
+            'libelle' => 'Annuler',
+        ]);
+        $this->app->redirect('/gestion/categories');
+    }
+
+    /** POST /gestion/categories/@id/restaurer — action « Annuler » après la mise à la corbeille. */
+    public function restaurer(string $id): void
+    {
+        if (!$this->categories->restaurer((int) $id)) {
+            $this->app->notFound();
+            return;
+        }
+        $categorie = $this->categories->trouver((int) $id);
+        if ($categorie === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        (new AuditLogModel($this->app))->ajouter(
+            (int) Auth::id(),
+            AuditLogModel::RESTAURATION,
+            'categories',
+            (int) $id,
+            'Catégorie « ' . $categorie['nom'] . ' » restaurée'
+        );
+        Flash::ajouter('succes', 'La catégorie « ' . $categorie['nom'] . ' » est de retour dans la liste.');
         $this->app->redirect('/gestion/categories');
     }
 

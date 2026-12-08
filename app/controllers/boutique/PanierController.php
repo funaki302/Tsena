@@ -125,14 +125,15 @@ class PanierController extends BaseController
     public function modifier(): void
     {
         $id = $this->entierPost($this->champ('product_id'), false);
-        $quantite = $this->entierPost($this->champ('quantite'), true);
-        if ($id === null || $quantite === null) {
-            Flash::ajouter('erreur', 'Identifiant ou quantité invalide.');
+        $variation = $this->champ('variation');
+        if ($id === null || !in_array($variation, ['-1', '1'], true)) {
+            Flash::ajouter('erreur', 'Identifiant ou action de quantité invalide.');
             $this->app->redirect('/panier');
             return;
         }
 
-        if (!array_key_exists($id, Panier::contenu())) {
+        $contenu = Panier::contenu();
+        if (!array_key_exists($id, $contenu)) {
             Flash::ajouter('erreur', 'Cet article ne se trouve pas dans votre panier.');
             $this->app->redirect('/panier');
             return;
@@ -147,17 +148,20 @@ class PanierController extends BaseController
         }
 
         $maximum = $this->configurationEntiere('quantite_max_par_ligne');
-        if ($quantite > $maximum || $quantite > (int) $produit['stock']) {
+        $quantiteActuelle = $contenu[$id];
+        if ($variation === '1'
+            && ($quantiteActuelle >= $maximum || $quantiteActuelle >= (int) $produit['stock'])) {
             Flash::ajouter('erreur', 'La quantité demandée dépasse le stock disponible ou la limite de '
                 . $maximum . ' par produit.');
             $this->app->redirect('/panier');
             return;
         }
 
+        $quantite = $quantiteActuelle + (int) $variation;
         Panier::modifier($id, $quantite);
         Flash::ajouter('succes', $quantite === 0
             ? 'L’article a été retiré du panier.'
-            : 'La quantité a été mise à jour.');
+            : 'Quantité mise à jour : ' . $quantite . '.');
         $this->app->redirect('/panier');
     }
 

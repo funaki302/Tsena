@@ -295,9 +295,12 @@ svg { flex: none; }
 .panier-produit a { color: var(--texte); font-weight: 500; text-decoration: none; }
 .panier-produit a:hover { text-decoration: underline; }
 .panier-produit small, .panier-table td small { color: #666; font-size: 12px; }
-.panier-quantite-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.panier-quantite-form input { width: 68px; min-height: 42px; padding: 0 8px; border: 1px solid #8C8C8C; border-radius: 4px; }
-.panier-quantite-form .boutique-bouton-secondaire { min-height: 42px; padding: 0 10px; font-size: 12px; }
+.panier-quantite-controles { display: flex; align-items: center; gap: 8px; }
+.panier-quantite-controles form { margin: 0; }
+.panier-quantite-bouton { width: 40px; height: 40px; padding: 0; border: 1px solid #8C8C8C; border-radius: 4px; background: #fff; color: var(--texte); font-size: 20px; font-weight: 600; cursor: pointer; }
+.panier-quantite-bouton:hover:not(:disabled) { background: #F5F5F5; }
+.panier-quantite-bouton:disabled { opacity: .5; cursor: not-allowed; }
+.panier-quantite-valeur { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
 .panier-sous-total { font-weight: 500; text-align: right; white-space: nowrap; }
 .panier-retirer { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: #444; font-size: 24px; cursor: pointer; }
 .panier-retirer:hover { background: #FDECEC; color: #8A1C14; }

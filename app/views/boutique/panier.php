@@ -45,13 +45,23 @@ use app\utils\Csrf;
 									</td>
 									<td><?= e(montant($ligne['prix'])) ?> <small>/ <?= e(mb_strtolower($unite)) ?></small></td>
 									<td>
-										<form class="panier-quantite-form" method="post" action="/panier/modifier" data-anti-double>
-											<?= Csrf::champ() ?>
-											<input type="hidden" name="product_id" value="<?= (int) $ligne['id'] ?>">
-											<label class="visuellement-cache" for="qte-<?= (int) $ligne['id'] ?>">Quantité de <?= e($ligne['nom']) ?></label>
-											<input id="qte-<?= (int) $ligne['id'] ?>" name="quantite" type="number" min="0" max="<?= (int) $max_par_ligne ?>" value="<?= (int) $ligne['quantite'] ?>" required>
-											<button class="boutique-bouton-secondaire" type="submit">Mettre à jour</button>
-										</form>
+										<div class="panier-quantite-controles">
+											<form method="post" action="/panier/modifier" data-anti-double>
+												<?= Csrf::champ() ?>
+												<input type="hidden" name="product_id" value="<?= (int) $ligne['id'] ?>">
+												<input type="hidden" name="variation" value="-1">
+												<button class="panier-quantite-bouton" type="submit" aria-label="Diminuer la quantité de <?= e($ligne['nom']) ?>">−</button>
+											</form>
+											<output class="panier-quantite-valeur" aria-label="Quantité de <?= e($ligne['nom']) ?>"><?= (int) $ligne['quantite'] ?></output>
+											<form method="post" action="/panier/modifier" data-anti-double>
+												<?= Csrf::champ() ?>
+												<input type="hidden" name="product_id" value="<?= (int) $ligne['id'] ?>">
+												<input type="hidden" name="variation" value="1">
+												<button class="panier-quantite-bouton" type="submit"
+													aria-label="Augmenter la quantité de <?= e($ligne['nom']) ?>"
+													<?= (int) $ligne['quantite'] >= min($max_par_ligne, (int) $ligne['stock']) ? 'disabled' : '' ?>>+</button>
+											</form>
+										</div>
 									</td>
 									<td class="panier-sous-total"><?= e(montant($ligne['sous_total'])) ?></td>
 									<td>

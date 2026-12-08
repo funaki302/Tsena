@@ -3,6 +3,7 @@
  * Vue : gestion/categories/index
  * Phase 10.1 du TO-DO — responsable : B — ETU004250
  */
+use app\utils\Csrf;
 ?>
 <div class="gestion">
 	<div class="gestion-entete">
@@ -43,6 +44,14 @@
 									<a class="bouton-ligne bouton-ligne-contour" href="/gestion/categories/<?= (int) $categorie['id'] ?>/modifier">
 										Modifier<span class="visuellement-cache"> <?= e($categorie['nom']) ?></span>
 									</a>
+									<form method="post" action="/gestion/categories/<?= (int) $categorie['id'] ?>/supprimer"
+										data-confirmer="<?= e('Placer « ' . $categorie['nom'] . ' » dans la corbeille ?') ?>">
+										<?= Csrf::champ() ?>
+										<button type="submit" class="bouton-ligne bouton-ligne-contour"
+											<?= (int) $categorie['nb_produits'] > 0 ? 'disabled title="Déplacez ou supprimez d’abord les produits actifs."' : '' ?>>
+											Supprimer<span class="visuellement-cache"> <?= e($categorie['nom']) ?></span>
+										</button>
+									</form>
 								</td>
 							</tr>
 						<?php endforeach; ?>

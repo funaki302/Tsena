@@ -4,6 +4,7 @@
  * Phase 10.3 du TO-DO — responsable : B — ETU004250
  */
 use app\models\ProductModel;
+use app\utils\Csrf;
 
 $sensParDefaut = ['prix' => 'asc', 'stock' => 'desc', 'en_vente' => 'desc'];
 $entete = function (string $cle, string $libelle, string $classe = '') use ($tri, $sens, $query, $pagination, $sensParDefaut) {
@@ -139,6 +140,13 @@ $filtresActifs = count(array_filter($filtres, static fn ($valeur) => $valeur !==
 								<td><?= (int) $produit['en_vente'] === 1 ? 'En vente' : 'Hors vente' ?></td>
 								<td class="col-actions">
 									<a class="lien-fort" href="/gestion/produits/<?= (int) $produit['id'] ?>">Voir<span class="visuellement-cache"> <?= e($produit['nom']) ?></span></a>
+									<form method="post" action="/gestion/produits/<?= (int) $produit['id'] ?>/supprimer"
+										data-confirmer="<?= e('Placer « ' . $produit['nom'] . ' » dans la corbeille ?') ?>">
+										<?= Csrf::champ() ?>
+										<button type="submit" class="bouton-ligne bouton-ligne-contour">
+											Supprimer<span class="visuellement-cache"> <?= e($produit['nom']) ?></span>
+										</button>
+									</form>
 								</td>
 							</tr>
 						<?php endforeach; ?>

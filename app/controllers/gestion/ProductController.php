@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace app\controllers\gestion;
 
 use app\controllers\BaseController;
-use app\models\CategoryModel;
-use app\models\ProductModel;
-use app\utils\Flash;
+use app\models\{AuditLogModel, CategoryModel, ProductModel};
+use app\utils\{Auth, Flash};
 use app\utils\Pagination;
 use app\utils\Validator;
 use flight\Engine;
@@ -235,6 +234,61 @@ class ProductController extends BaseController
         }
         Flash::ajouter('succes', 'Le produit « ' . $valeurs['nom'] . ' » a été mis à jour.');
         $this->app->redirect('/gestion/produits/' . $produit['id']);
+    }
+
+    /** POST /gestion/produits/@id/supprimer */
+    public function supprimer(string $id): void
+    {
+        $produit = $this->trouverOu404((int) $id);
+        if ($produit === null) {
+            return;
+        }
+        if (!$this->produits->supprimer((int) $produit['id'])) {
+            $this->app->notFound();
+            return;
+        }
+
+        (new AuditLogModel($this->app))->ajouter(
+            (int) Auth::id(),
+            AuditLogModel::SUPPRESSION,
+            'products',
+            (int) $produit['id'],
+            'Produit ' . $produit['reference'] . ' « ' . $produit['nom'] . ' » placé dans la corbeille'
+        );
+        Flash::ajouter('succes', 'Le produit « ' . $produit['nom'] . ' » a été placé dans la corbeille.', [
+            'url' => '/gestion/produits/' . $produit['id'] . '/restaurer',
+            'libelle' => 'Annuler',
+        ]);
+        $this->app->redirect($this->urlRetour());
+    }
+
+    /** POST /gestion/produits/@id/restaurer — action « Annuler » après la mise à la corbeille. */
+    public function restaurer(string $id): void
+    {
+        $produit = $this->produits->trouverSupprime((int) $id);
+        if ($produit === null) {
+            $this->app->notFound();
+            return;
+        }
+        if (!$this->produits->restaurer((int) $id)) {
+            $this->app->notFound();
+            return;
+        }
+
+        $produitActif = $this->produits->trouver((int) $id);
+        if ($produitActif === null) {
+            $this->app->notFound();
+            return;
+        }
+        (new AuditLogModel($this->app))->ajouter(
+            (int) Auth::id(),
+            AuditLogModel::RESTAURATION,
+            'products',
+            (int) $id,
+            'Produit ' . $produit['detail'] . ' « ' . $produit['libelle'] . ' » restauré'
+        );
+        Flash::ajouter('succes', 'Le produit « ' . $produit['libelle'] . ' » est de retour dans la liste.');
+        $this->app->redirect('/gestion/produits/' . (int) $id);
     }
 
     private function valider(): Validator
