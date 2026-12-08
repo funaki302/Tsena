@@ -283,3 +283,57 @@ fieldset.filtre legend { margin-bottom: 6px; }
 .tableau-comptes .role-ligne { flex-wrap: nowrap; }
 .client-nom a { color: #111; font-weight: 500; text-decoration: none; }
 .client-nom a:hover { color: var(--rouge-fonce); text-decoration: underline; }
+
+/* Tableau de bord (phase 13) — design/Dashboard.dc.html */
+.tableau-de-bord { gap: 28px; }
+.entete-bas { align-items: flex-end; gap: 20px; }
+.titre-espace { gap: 6px; }
+.titre-espace .doux { font-size: 14px; }
+.periode { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 0; }
+.periode .filtre { flex: 0 0 auto; }
+.indicateurs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.indicateur { background: #fff; border: 1px solid #E5E5E5; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.indicateur-libelle { font-size: 14px; color: #444; display: flex; align-items: center; gap: 8px; }
+.indicateur strong { font-family: var(--titre); font-size: 34px; font-weight: 600; letter-spacing: -0.5px; line-height: 1.2; }
+.indicateur small { font-size: 12px; color: #666; line-height: 1.5; }
+.indicateur a { margin-top: 4px; font-size: 14px; font-weight: 500; }
+.indicateur-sombre { background: #111; border-color: #111; color: #fff; }
+.indicateur-sombre .indicateur-libelle { color: #D4D4D4; }
+.indicateur-sombre small { color: #BFBFBF; }
+.indicateur-sombre a, .indicateur-sombre a:hover { color: #fff; }
+.rangee { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+.panneau { flex: 1 1 300px; min-width: 0; background: #fff; border: 1px solid #E5E5E5; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.panneau-large { flex: 999 1 520px; gap: 20px; }
+.panneau-serre { gap: 14px; }
+.panneau-titre { display: flex; flex-direction: column; gap: 4px; }
+.panneau-titre span { font-size: 12px; color: #666; }
+.panneau .liste-vide { margin: 0; padding: 24px 0; }
+.graphique { display: flex; gap: 12px; }
+.graduations { display: flex; flex-direction: column; justify-content: space-between; height: 220px; font-size: 11px; color: #666; text-align: right; }
+.graduations span { line-height: 1; }
+.graphique-zone { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.barres { display: block; border-bottom: 1px solid #BFBFBF; background-image: linear-gradient(#EFEFEF 1px, transparent 1px); background-size: 100% 73.3px; }
+.barre { fill: #111; }
+.barre-actuelle { fill: var(--rouge); }
+.barres rect:hover { opacity: .75; }
+.axe-dates { display: flex; justify-content: space-between; font-size: 11px; color: #666; }
+.top-produits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.top-produits li { display: flex; flex-direction: column; gap: 6px; }
+.top-ligne { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.top-ligne strong { font-weight: 600; }
+.jauge { display: block; }
+.jauge-fond { fill: #F0F0F0; }
+.jauge-valeur { fill: var(--rouge); }
+.alerte { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 4px; text-decoration: none; font-size: 14px; margin: 0; }
+.alerte > span:first-of-type { flex: 1; }
+.alerte-rouge, .alerte-rouge:hover { background: #FDECEC; color: #8A1C14; }
+.alerte-jaune, .alerte-jaune:hover { background: #FFF4DB; color: #5C3A00; }
+.alerte-ok { background: #E6F4EA; color: #14532D; }
+a.alerte:hover span:first-of-type { text-decoration: underline; }
+.panneau-raccourcis { gap: 12px; }
+.panneau-raccourcis h2 { margin-bottom: 2px; }
+.raccourci { min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 18px; border-radius: 4px; border: 1px solid #8C8C8C; color: #111; text-decoration: none; font-size: 14px; font-weight: 500; }
+.raccourci:hover { border-color: #111; color: #111; }
+.raccourci span { font-size: 20px; line-height: 1; }
+.raccourci-principal, .raccourci-principal:hover { border: 0; background: var(--rouge); color: #fff; }
+.raccourci-principal:hover { background: var(--rouge-fonce); }

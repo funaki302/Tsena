@@ -5,7 +5,7 @@ use app\controllers\NotificationController;
 use app\controllers\ProfilController;
 use app\controllers\boutique\{CatalogueController, CommandeClientController, PanierController};
 use app\controllers\admin\{CorbeilleController, JournalController, UserController};
-use app\controllers\gestion\{CategoryController, CustomerController, OrderController, ProductController};
+use app\controllers\gestion\{CategoryController, CustomerController, DashboardController, OrderController, ProductController};
 use app\middlewares\{AdminMiddleware, AuthMiddleware, ClientMiddleware, CsrfMiddleware, GestionMiddleware, GuestMiddleware, SecurityHeadersMiddleware};
 use app\utils\MiseEnPage;
 use flight\Engine;
@@ -68,12 +68,7 @@ $app->map('error', static function (Throwable $erreur) use ($app): void {
     $response->write($html)->send();
 });
 
-// Page d'attente (titre + texte, dans la bonne mise en page) tant que la vraie page n'existe pas.
-$provisoire = function (string $titre, string $texte): void {
-	echo MiseEnPage::pageSimple($titre, $texte);
-};
-
-$router->group('', function (Router $router) use ($provisoire) {
+$router->group('', function (Router $router) {
 
 	// ── Boutique publique (tout le monde) : accueil, catalogue, fiche produit, panier ──────────
 	$router->get('/', [CatalogueController::class, 'accueil']);
@@ -101,7 +96,7 @@ $router->group('', function (Router $router) use ($provisoire) {
 	}, [GuestMiddleware::class]);
 
 	// ── Connecté (tous rôles) : profil, notifications, déconnexion ───────────────────────────
-	$router->group('', function (Router $router) use ($provisoire) {
+	$router->group('', function (Router $router) {
 		$router->post('/deconnexion', [AuthController::class, 'deconnexion']);
 
 		// Profil — phase 14 (A) : une seule page ; l'utilisateur modifié est toujours Auth::id().
@@ -127,11 +122,9 @@ $router->group('', function (Router $router) use ($provisoire) {
 		}, [ClientMiddleware::class]);
 
 		// Gestionnaire + admin
-		$router->group('/gestion', function (Router $router) use ($provisoire) {
-			// TODO (A, phase 13) : remplacer par le tableau de bord.
-			$router->get('', function () use ($provisoire) {
-				$provisoire('Tableau de bord', 'Le tableau de bord arrive bientôt.');
-			});
+		$router->group('/gestion', function (Router $router) {
+			// Tableau de bord — phase 13 (A).
+			$router->get('', [DashboardController::class, 'index']);
 			// Clients — phase 9 (A). « nouveau » est déclaré AVANT @id, et @id n'accepte que des chiffres.
 			$router->get('/clients', [CustomerController::class, 'index']);
 			$router->get('/clients/nouveau', [CustomerController::class, 'creer']);

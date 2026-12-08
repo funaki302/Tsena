@@ -102,13 +102,13 @@
 
 ## Phase 13 — Tableau de bord (niveau 2)
 
-- [ ] Attendre / récupérer `OrderModel::total()` de ETU004250
-- [ ] 3 chiffres : chiffre d'affaires, commandes à traiter, produits en rupture ou sous le seuil (chacun cliquable vers la liste filtrée)
-- [ ] Période en GET (30 derniers jours par défaut), date + source sous chaque chiffre
-- [ ] Graphique en barres du CA par jour ; (bonus) top 5 produits en barres horizontales
-- [ ] Alertes (ruptures, commandes en attente > 24 h) et raccourcis
-- [ ] Tableau caché pour lecteurs d'écran
-- [ ] ✅ CA du tableau de bord = total de `/gestion/commandes` sur la même période
+- [ok] Attendre / récupérer `OrderModel::total()` de ETU004250
+- [ok] 3 chiffres : chiffre d'affaires, commandes à traiter, produits en rupture ou sous le seuil (chacun cliquable vers la liste filtrée)
+- [ok] Période en GET (30 derniers jours par défaut), date + source sous chaque chiffre
+- [ok] Graphique en barres du CA par jour ; (bonus) top 5 produits en barres horizontales
+- [ok] Alertes (ruptures, commandes en attente > 24 h) et raccourcis
+- [ok] Tableau caché pour lecteurs d'écran
+- [ok] ✅ CA du tableau de bord = total de `/gestion/commandes` sur la même période
 
 ## Phase 14 — Profil (niveau 2)
 

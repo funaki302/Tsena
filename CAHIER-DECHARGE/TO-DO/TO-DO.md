@@ -1000,6 +1000,18 @@ Les **3 chiffres** que le gérant du supermarché veut voir en premier :
 
 > ✅ **Test** : le CA du tableau de bord pour une période = le total en bas de `/gestion/commandes` avec les mêmes dates ✔
 
+> 💡 **Ce qui a été fait en phase 13** (A) :
+> - `app\models\StatistiqueModel` : tout en SQL. Le WHERE vient de `OrderModel::construireWhere()` et le CA de
+>   `OrderModel::total()` → testé : 529 500 Ar au tableau de bord = total de `/gestion/commandes` (mêmes dates) = somme SQL.
+> - Période `?du=&au=` (30 derniers jours par défaut, 1 an maximum, message si la saisie est invalide) ; jours groupés
+>   en heure **locale** (`date(created_at, '+10800 seconds')`), jours sans vente affichés à 0.
+> - Graphiques **sans JavaScript** (la CSP interdit `style="…"`) : barres SVG dont la taille est donnée par les attributs
+>   `x`, `y`, `width`, `height` en %, couleurs dans `gestion.css` ; tableau caché avec les mêmes chiffres.
+> - Liens : CA → `/gestion/commandes?date_debut=&date_fin=` ; à traiter → `?statut=a_traiter` ; stock → `/gestion/produits?stock=faible`
+>   (ruptures : `?stock=rupture`) ; attente > 24 h → `?statut=en_attente` ; « Commandes à préparer » → `?statut=confirmee`.
+> - ⚠️ Raccourci « Saisir une commande » de la maquette remplacé par « Nouveau client » : la route
+>   `/gestion/commandes/nouvelle` (12.3, A+B) n'existe pas encore — le bouton de la fiche client y mène aussi (404).
+
 ---
 
 ## PHASE 14 — Profil et paramètres [A] [Besoin 9] — *Niveau 2*
