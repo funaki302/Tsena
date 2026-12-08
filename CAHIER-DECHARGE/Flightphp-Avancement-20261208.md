@@ -39,10 +39,11 @@
 | 1 | Produits et catégories | Terminé | 07/12/2026 |
 | 2 | Commandes et lignes de commande | En cours | — |
 | 3 | Tri, recherche et filtres | Terminé | 07/12/2026 |
-| 4 | Formulaires complets | En cours | — |
-| 5 | Suppression logique et suppressio| 6 | Tableau de bord | Terminé | 08/12/2026 |
+| 4 | Formulaires complets | Terminé  | 07/12/2026 |
+| 5 | Suppression logique et suppression definitive | Terminé | 07/12/2026 |  
+| 6 | Tableau de bord | Terminé | 08/12/2026 |
 | 7 | Profil et paramètres | Terminé | Date non notée |
-| 8 | Navigation et retours à l'utilisateu| 8 | Navigation et retours à l'utilisateur | Terminé | 08/12/2026 |
+| 8 | Navigation et retours à l'utilisateu| Terminé | 08/12/2026 |
 | 9 | Design finalisé | En cours | — |
 | 10 | Jalon final et démonstration | En cours | — |
 
