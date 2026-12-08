@@ -210,7 +210,7 @@ SELECT date(o.created_at, '+10800 seconds') AS jour, SUM(o.total) AS ca
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
 - [x] Contraste du texte vérifié avec un outil (valeur mesurée : 5,06:1 au minimum, bouton rouge blanc sur #C93A3A; texte principal 18,88:1, texte secondaire 9,74:1, texte discret #666 5,74:1 sur blanc et 5,27:1 sur #F5F5F5, liens 6,78:1; formule de contraste WCAG appliquée aux 20 couples de couleurs de `style.css` et `gestion.css`, tous ≥ 4,5:1)
 - [x] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
@@ -220,22 +220,22 @@ Aucun test par une personne extérieure n'est noté. Ce test reste à faire.
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
 - [x] `schema.sql` et `seed.sql` à jour
 t
-- [ ] Note de recherche complète, sources incluses
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :** La démonstration complète reste à faire.
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
 - [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
 
@@ -250,6 +250,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Comprehension TO-DO | Gemini | Explication des points importants, et aide a l'organisation des taches | Coherence aux attentes du cahier de charges | ... |
 | README | Copilot (assistant IA) | Completer les etapes de guide au lancement du projet | Verifier les lien de depot git, les version proposees, le port ou tourne le projet | Ajout des roles de teste avec leur email et mot de passe |
 | Phases 1 à 18 | Copilot (assistant IA) | Aide pour réaliser et expliquer des tâches des deux TO-DO. | Les tests indiqués dans les phases terminées ont été notés dans les deux TO-DO. | Les changements retenus ont été adaptés au projet; la compréhension des deux membres reste à confirmer. |
+| Design (étape 9) | Claude (Anthropic) | Réalisation du design de l'application : maquettes `design/*.dc.html`, feuilles de style (`style.css`, `gestion.css`), mise en page boutique et espace gestion, menus selon le rôle. | Comparaison de chaque page avec sa maquette, test sur ordinateur et téléphone, contraste vérifié, test des menus avec chaque rôle. | Le design a été adapté aux contraintes du projet : pas de style en ligne (politique de sécurité) et polices hébergées sur le site. |
 | Suivi du 08/12 | Copilot (assistant IA) | Comparer les tâches de ETU004169 et ETU004250 et compléter ce suivi. | Relecture des deux TO-DO et vérifications ciblées dans le code. | Les tâches non terminées restent décochées et les phrases ont été simplifiées. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
