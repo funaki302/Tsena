@@ -27,6 +27,8 @@ class AuditLogModel
     public const REACTIVATION           = 'reactivation';
     public const AJUSTEMENT_STOCK       = 'ajustement_stock';
     public const CREATION_COMPTE        = 'creation_compte';
+    /** Niveau 3, étape 3 : auteur NULL (personne n'est connecté), cible = le compte visé s'il existe, sinon NULL. */
+    public const CONNEXION_ECHOUEE      = 'connexion_echouee';
 
     /** Libellés affichés et classe CSS du badge (liste blanche des actions du filtre). */
     public const ACTIONS = [
@@ -39,6 +41,7 @@ class AuditLogModel
         self::REACTIVATION           => ['Réactivation', 'action-restauration'],
         self::AJUSTEMENT_STOCK       => ['Ajustement de stock', 'action-stock'],
         self::CREATION_COMPTE        => ['Création de compte', 'action-stock'],
+        self::CONNEXION_ECHOUEE      => ['Connexion échouée', 'action-annulation'],
     ];
 
     /** Nom affiché des tables (colonne « Élément »). */
@@ -57,12 +60,27 @@ class AuditLogModel
         $this->db = $app->db();
     }
 
-    public function ajouter(int $userId, string $action, string $table, int $cibleId, ?string $details = null): void
+    /**
+     * @param int|null $userId  auteur ; null pour un visiteur non connecté (connexion échouée)
+     * @param int|null $cibleId élément visé ; null s'il n'existe pas (e-mail sans compte)
+     * JAMAIS de mot de passe, de hash ni de jeton dans $details.
+     */
+    public function ajouter(?int $userId, string $action, string $table, ?int $cibleId, ?string $details = null): void
     {
         $this->db->runQuery(
             'INSERT INTO audit_logs (user_id, action, table_cible, cible_id, details) VALUES (?, ?, ?, ?, ?)',
             [$userId, $action, $table, $cibleId, $details]
         );
+    }
+
+    /**
+     * Connexion échouée (ou mot de passe actuel faux sur le profil). On note l'e-mail SAISI, l'IP et le motif :
+     * jamais le mot de passe tapé. $auteurId : le compte connecté (profil), null sur la page de connexion.
+     */
+    public function connexionEchouee(?int $auteurId, ?int $compteId, string $emailSaisi, string $ip, string $motif): void
+    {
+        $email = mb_substr($emailSaisi, 0, 190); // un « e-mail » démesuré ne doit pas remplir le journal
+        $this->ajouter($auteurId, self::CONNEXION_ECHOUEE, 'users', $compteId, "$motif · e-mail saisi : $email · IP : $ip");
     }
 
     /**
@@ -97,7 +115,7 @@ class AuditLogModel
     {
         [$where, $params] = $this->construireWhere($filtres);
         $lignes = $this->db->fetchAll(
-            "SELECT a.*, u.prenom || ' ' || u.nom AS auteur,
+            "SELECT a.*, COALESCE(u.prenom || ' ' || u.nom, 'Visiteur non connecté') AS auteur,
                     -- Nom lisible de l'élément visé (NULL s'il a été supprimé définitivement).
                     CASE a.table_cible
                         WHEN 'products'   THEN (SELECT p.nom FROM products p WHERE p.id = a.cible_id)
@@ -109,7 +127,7 @@ class AuditLogModel
                     CASE a.table_cible
                         WHEN 'products' THEN (SELECT p.reference FROM products p WHERE p.id = a.cible_id)
                     END AS cible_ref
-               FROM audit_logs a JOIN users u ON u.id = a.user_id
+               FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
                $where
               ORDER BY a.created_at DESC, a.id DESC
               LIMIT " . max(1, $limite) . ' OFFSET ' . max(0, $offset),

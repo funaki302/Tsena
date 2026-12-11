@@ -40,6 +40,8 @@ CREATE TABLE users (
     role             TEXT NOT NULL DEFAULT 'client'
                      CHECK (role IN ('client','gestionnaire','admin')),  -- décidé par le serveur [Besoin 2]
     email_verifie_at TEXT NULL,
+    email_en_attente TEXT NULL COLLATE NOCASE,               -- nouvelle adresse demandée, pas encore confirmée :
+                                                             -- « email » reste l'adresse de connexion jusqu'au clic sur le lien
     langue           TEXT NOT NULL DEFAULT 'fr',             -- préférences en BDD [Besoin 9]
     notif_email      INTEGER NOT NULL DEFAULT 1 CHECK (notif_email IN (0,1)),
     actif            INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0,1)),   -- compte désactivé par l'admin
@@ -163,6 +165,7 @@ CREATE TABLE tokens (
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     type       TEXT NOT NULL CHECK (type IN ('verification_email','reset_mdp')),
     token_hash TEXT NOT NULL,                             -- hash('sha256', $token), pas le token
+    email      TEXT NULL COLLATE NOCASE,                  -- vérification d'e-mail : l'adresse que ce lien confirme
     expire_at  TEXT NOT NULL,                             -- un jeton a TOUJOURS une expiration [Besoin 1]
     utilise_at TEXT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -198,10 +201,11 @@ CREATE INDEX idx_notifications_user ON notifications(user_id, lu_at);
 -- ---------------------------------------------------------------------
 CREATE TABLE audit_logs (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    user_id     INTEGER NULL REFERENCES users(id) ON DELETE RESTRICT, -- auteur ; NULL = visiteur non connecté
+                                                        -- (connexion échouée : personne n'est connecté)
     action      TEXT NOT NULL,                          -- 'suppression', 'restauration', 'changement_role', 'annulation'…
     table_cible TEXT NOT NULL,
-    cible_id    INTEGER NOT NULL,
+    cible_id    INTEGER NULL,                           -- NULL : élément inexistant (e-mail sans compte)
     details     TEXT NULL,
     created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

@@ -48,7 +48,10 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
 
 **Reste à faire :**
 
-- [ ] ❌ **[A] Limite du nombre de demandes de réinitialisation** (ligne « Limite du nombre
+- [x] ✅ **[A] Limite du nombre de demandes de réinitialisation** — fait le 11/12/2026 :
+  `TokenModel::nbRecents()` + contrôle dans `mdpOublie()`, 3 demandes/heure par compte
+  (clés `reset_mdp_max` et `reset_mdp_fenetre_min` dans `config_sample.php`), testé.
+  Ancienne description : (ligne « Limite du nombre
   de demandes par adresse ou par période » de l'avancement) : aujourd'hui `mdpOublie()`
   (`AuthController.php:226-254`) crée un jeton et un e-mail **à chaque POST**, sans aucun
   compteur — spam de liens illimité. Implémenter p. ex. max. 3 demandes/heure par e-mail
@@ -56,13 +59,16 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
   `LoginAttemptModel`) : au-delà, **ne pas** créer de jeton ni d'e-mail, mais afficher
   **le même message générique** (sinon on révèle que le compte existe). Ajouter les clés
   dans `config_sample.php` et le test associé (étape 5).
-- [ ] ⚠️ **[A] Corriger/vérifier le cas « message identique » en développement** :
+- [x] ✅ **[A] Cas « message identique » en développement** — tranché le 11/12/2026 : le bouton
+  « Ouvrir le lien » est gardé comme simple aide à la simulation, documenté dans le README ;
+  `afficher_liens_mail` à `false` en production et pour le test de l'étape 5.
+  Ancienne description : Corriger/vérifier le cas « message identique » en développement :
   `montrerLienEnDev()` (`AuthController.php:248`) n'affiche le lien que si le compte existe,
   et `afficher_liens_mail => true` est la valeur par défaut de `config_sample.php:86`.
   En démo, un e-mail connu produit donc un flash différent d'un e-mail inconnu.
   Trancher : test de l'étape 5 avec le flag à `false`, et/ou ne pas afficher le lien de
   reset à l'écran (juste le log). Documenter le choix.
-- [ ] 📝 **[A+B — à écrire dans l'avancement]** : durée 1 h et sa raison ; jeton **haché**
+- [x] 📝 **[A+B — à écrire dans l'avancement]** (déjà écrit) : durée 1 h et sa raison ; jeton **haché**
   (SHA-256, jamais en clair) et sa raison ; envoi **simulé** (`app/log/mails.log` + flash dev) ;
   explication en 3 lignes « pourquoi le jeton expire et ne sert qu'une fois ».
 
@@ -79,7 +85,10 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
 
 **Reste à faire :**
 
-- [ ] ⚠️ **[A] « Accès limité tant que l'adresse n'est pas vérifiée » : non appliqué.**
+- [x] ✅ **[A] Accès limité** — fait le 11/12/2026 : la validation de commande (`GET`/`POST /commander`)
+  est bloquée tant que l'e-mail n'est pas vérifié (`CommandeClientController::emailVerifie()`),
+  retour au panier avec un bouton « Renvoyer le lien » ; catalogue, panier et profil libres. Testé.
+  Ancienne description : « Accès limité tant que l'adresse n'est pas vérifiée » : non appliqué.
   Aucun middleware ni contrôleur ne bloque un compte non vérifié (vérifié par recherche
   dans `app/middlewares/` : aucune mention de `email_verifie_at`) : l'inscription connecte
   directement (`AuthController.php:193`), la connexion se contente d'un flash d'alerte
@@ -89,7 +98,11 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
   tant que l'e-mail n'est pas vérifié (contrôle dans `formCommander()`/`commander()` +
   message + bouton « Renvoyer le lien ») — puis l'appliquer et écrire la règle retenue
   dans l'avancement (étape 2, « Règle retenue pour l'accès avant vérification »).
-- [ ] ❌ **[A] Changement d'e-mail : non conforme aux deux lignes de l'avancement**
+- [x] ✅ **[A] Changement d'e-mail** — fait le 11/12/2026 : colonnes `users.email_en_attente` et
+  `tokens.email` (schéma), `UserModel::demanderChangementEmail()` / `confirmerEmail()` /
+  `annulerChangementEmail()`, routes `POST /profil/email/renvoyer` et `/profil/email/annuler`,
+  bloc « Changement en attente » dans le profil. Testé (5 scénarios).
+  Ancienne description : Changement d'e-mail non conforme aux deux lignes de l'avancement
   (« nouvelle adresse vérifiée avant remplacement » / « ancienne adresse conservée
   jusqu'à la confirmation »). Aujourd'hui `UserModel::changerEmail()` (`UserModel.php:188-205`)
   remplace **immédiatement** l'e-mail et remet `email_verifie_at = NULL` (la fiche client
@@ -99,7 +112,7 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
   vérification porte la nouvelle adresse, et l'échange a lieu uniquement quand le lien est
   cliqué (`verifierEmail()`) ; gérer expiration/annulation de la demande en attente et
   l'affichage « en attente de confirmation » dans le profil.
-- [ ] 📝 **[A] Rédiger la règle d'accès avant vérification** (fonctions bloquées ou non,
+- [x] 📝 **[A] Rédiger la règle d'accès avant vérification** (fait le 11/12/2026) (fonctions bloquées ou non,
   avec justification) dans l'avancement, étape 2.
 
 ## Étape 3 — Journal des actions sensibles
@@ -123,7 +136,11 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
 
 **Reste à faire :**
 
-- [ ] ⚠️ **[A] Connexions échouées : enregistrées, mais pas dans le journal.**
+- [x] ✅ **[A] Connexions échouées dans le journal** — fait le 11/12/2026 : `audit_logs.user_id` et
+  `cible_id` acceptent NULL, action `connexion_echouee` (`AuditLogModel::connexionEchouee()`) appelée
+  à la connexion (e-mail inconnu, mauvais mot de passe, compte désactivé) et sur le profil
+  (mot de passe actuel faux) ; `LEFT JOIN` dans `lister()`, auteur « Visiteur non connecté ». Testé.
+  Ancienne description : Connexions échouées : enregistrées, mais pas dans le journal.
   Les échecs sont bien écrits dans `login_attempts` (`LoginAttemptModel`, via
   `AuthController.php:91` et `ProfilController.php:231`) — c'est ce qui alimente le blocage
   après 5 échecs/15 min et la « dernière connexion » des comptes. En revanche, **aucune
@@ -140,7 +157,7 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
   mot de passe, hash ou jeton — y compris le motif d'annulation saisi librement
   (consigne : ne jamais y coller de donnée sensible). À rattacher à la checklist 18.1,
   encore non cochée dans les deux TO-DO.
-- [ ] 📝 **[A] Remplir le tableau « actions journalisées et justification »** de l'avancement
+- [x] 📝 **[A] Remplir le tableau « actions journalisées et justification »** (déjà écrit) de l'avancement
   (étape 3) à partir des constantes de `AuditLogModel::ACTIONS`.
 
 ## Étape 4 — Historique des changements de statut des commandes
@@ -201,7 +218,8 @@ entièrement vide), et il n'existe aucun script de test dans le dépôt (recherc
   dans `audit_logs`) ; changement d'e-mail → ancien e-mail toujours valable tant que le
   lien n'est pas cliqué (après refonte étape 2) ; aucun mot de passe/jeton dans
   `audit_logs.details` après ces actions.
-- [ ] 📝 **[A+B] Consigner** chaque résultat constaté (date + « réalisé par ») dans le
+- [x] ✅ Les 6 tests de l'étape 5 ont été faits et notés le 11/12/2026, tous OK.
+- [x] 📝 **[A+B] Consigner** chaque résultat constaté (date + « réalisé par ») dans le
   tableau de l'étape 5 de l'avancement.
 
 ## Étape 6 — Jalon de la partie 1
@@ -217,7 +235,10 @@ entièrement vide), et il n'existe aucun script de test dans le dépôt (recherc
   usage de l'IA, journal de séance, répartition du travail et bilan. Les prérequis niveau 2
   sont déjà cochés dans la copie de travail — attention, le 5ᵉ (« README à jour ») n'est
   vrai qu'après l'ajout ci-dessous.
-- [ ] ⚠️ **[A] `README.md` : ajouter la méthode d'envoi des e-mails** (exigée par l'étape 6,
+- [x] ✅ **[A] `README.md` : méthode d'envoi des e-mails** — fait le 11/12/2026 : section
+  « Envoi des e-mails (simulé) » (mails.log, `url_site`, `afficher_liens_mail`, bouton « Ouvrir le
+  lien » présenté comme simple aide à la simulation, `false` en production, limite des demandes).
+  Ancienne description : ajouter la méthode d'envoi des e-mails (exigée par l'étape 6,
   absente aujourd'hui) : envoi **simulé** dans `app/log/mails.log` (pas de serveur SMTP),
   rôle de `url_site` et d'`afficher_liens_mail` dans `config.php` (copie de
   `config_sample.php`), où trouver les liens en démo, et avertissement « false en production ».

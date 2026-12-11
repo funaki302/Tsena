@@ -81,7 +81,7 @@ class UserController extends BaseController
         );
         Flash::ajouter('succes', "Le compte de {$val['prenom']} {$val['nom']} est créé. Un lien pour choisir son mot de passe a été envoyé à {$val['email']}.");
         if ($this->config('afficher_liens_mail') === true) {
-            Flash::ajouter('info', '[Développement] Lien envoyé par e-mail (voir aussi app/log/mails.log) : ' . $lien);
+            Flash::lienDeveloppement($lien);
         }
         $this->app->redirect('/admin/comptes');
     }

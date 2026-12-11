@@ -28,14 +28,24 @@ trait OutilsCompte
         }
     }
 
-    protected function envoyerLienVerification(int $userId, string $email, string $prenom): void
+    /**
+     * Envoie à $email un lien qui confirme CETTE adresse (l'adresse actuelle, ou la nouvelle adresse demandée).
+     * Le lien précédent pour la même adresse est annulé : un seul lien valable à la fois par adresse.
+     */
+    protected function envoyerLienVerification(int $userId, string $email, string $prenom, bool $nouvelleAdresse = false): void
     {
-        $jeton = (new TokenModel($this->app))->creer($userId, TokenModel::VERIFICATION_EMAIL, self::$dureeVerifEmailMin);
+        $tokens = new TokenModel($this->app);
+        $tokens->invaliderVerification($userId, $email);
+        $jeton = $tokens->creer($userId, TokenModel::VERIFICATION_EMAIL, self::$dureeVerifEmailMin, $email);
         $lien  = Mail::lienAbsolu('/verifier-email/' . $jeton);
         Mail::envoyer(
             $email,
             'Tsena — confirmez votre adresse e-mail',
-            "Bonjour $prenom,\n\nConfirmez votre adresse e-mail en ouvrant ce lien (valable 24 heures) :\n$lien"
+            "Bonjour $prenom,\n\n"
+            . ($nouvelleAdresse
+                ? "Vous avez demandé à utiliser cette adresse pour votre compte Tsena. Elle ne remplacera l'ancienne qu'après confirmation.\n"
+                : '')
+            . "Confirmez votre adresse e-mail en ouvrant ce lien (valable 24 heures) :\n$lien"
         );
         $this->montrerLienEnDev($lien);
     }
@@ -44,7 +54,7 @@ trait OutilsCompte
     protected function montrerLienEnDev(string $lien): void
     {
         if ($this->config('afficher_liens_mail') === true) {
-            Flash::ajouter('info', '[Développement] Lien envoyé par e-mail (voir aussi app/log/mails.log) : ' . $lien);
+            Flash::lienDeveloppement($lien);
         }
     }
 }

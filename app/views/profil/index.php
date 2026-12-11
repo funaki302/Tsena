@@ -110,6 +110,26 @@ $verifie = $utilisateur['email_verifie_at'] !== null;
 				<button type="submit" class="bouton-contour">Renvoyer le lien de vérification</button>
 			</form>
 		<?php endif; ?>
+		<?php if ($utilisateur['email_en_attente'] !== null): ?>
+			<div class="flash flash-alerte" role="status">
+				<?= icone_message('alerte') ?>
+				<span>
+					Changement en attente : <strong><?= e($utilisateur['email_en_attente']) ?></strong> remplacera votre adresse actuelle
+					quand vous aurez cliqué sur le lien envoyé à cette nouvelle adresse (valable 24 heures).
+					D'ici là, connectez-vous toujours avec <?= e($utilisateur['email']) ?>.
+				</span>
+			</div>
+			<div class="boutons">
+				<form method="post" data-anti-double="Envoi…" action="/profil/email/renvoyer" class="en-ligne">
+					<?= Csrf::champ() ?>
+					<button type="submit" class="bouton-contour">Renvoyer le lien à la nouvelle adresse</button>
+				</form>
+				<form method="post" data-anti-double="Annulation…" action="/profil/email/annuler" class="en-ligne">
+					<?= Csrf::champ() ?>
+					<button type="submit" class="bouton-contour">Annuler le changement</button>
+				</form>
+			</div>
+		<?php endif; ?>
 		<?php $bandeau('email'); $champ = $champsDe('email'); ?>
 		<form class="formulaire-gestion" method="post" data-anti-double action="/profil/email" novalidate>
 			<?= Csrf::champ() ?>
@@ -117,7 +137,7 @@ $verifie = $utilisateur['email_verifie_at'] !== null;
 				<?php $champ('email', 'Nouvelle adresse e-mail', ['type' => 'email', 'requis' => true, 'max' => 190, 'valeur' => $nouvelEmail, 'autocomplete' => 'email']); ?>
 				<?php $champ('mot_de_passe_actuel', 'Mot de passe actuel', ['type' => 'password', 'requis' => true, 'autocomplete' => 'current-password', 'aide' => 'pour confirmer que c\'est bien vous']); ?>
 			</div>
-			<p class="doux">Un lien de confirmation sera envoyé à la nouvelle adresse ; l'ancienne sera prévenue du changement.</p>
+			<p class="doux">Un lien de confirmation sera envoyé à la nouvelle adresse. Votre adresse actuelle reste valable jusqu'au clic sur ce lien, et elle est prévenue de la demande.</p>
 			<div class="boutons"><button type="submit" class="bouton-principal">Changer d'adresse e-mail</button></div>
 		</form>
 	</section>

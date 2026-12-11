@@ -66,7 +66,7 @@ Si le port 8000 est déjà utilisé, lancez directement PHP sur un autre port :
 php -S localhost:8010 -t public
 ```
 
-Puis ouvrez [http://localhost:8010](http://localhost:8010). Si vous utilisez un port différent, mettez aussi à jour `url_site` dans `app/config/config.php` pour les liens affichés dans les e-mails de développement.
+Puis ouvrez [http://localhost:8010](http://localhost:8010). Si vous utilisez un port différent, mettez aussi à jour `url_site` dans `app/config/config.php` pour les liens écrits dans les e-mails simulés (voir « Envoi des e-mails (simulé) »).
 
 ## Comptes de démonstration
 
@@ -79,6 +79,25 @@ Ces comptes sont créés par `DATA-BASE/seed.sql` :
 | Client | `client1@supermarche.test` | `Client123!` |
 
 Les autres comptes clients de démonstration utilisent le mot de passe `Client123!`. Ce sont des identifiants de développement uniquement : ne les réutilisez pas en production.
+
+`client4@supermarche.test` a une adresse e-mail **non vérifiée**. Il sert à tester le blocage de la validation de commande et l'envoi du lien de vérification.
+
+## Envoi des e-mails (simulé)
+
+Le projet n'utilise pas de serveur d'envoi (SMTP). Les e-mails sont **simulés** : chaque message est écrit dans le fichier `app/log/mails.log`, avec la date, le destinataire, le sujet et le texte. Cela concerne la vérification de l'adresse, le mot de passe oublié, le changement d'adresse et la création d'un compte gestionnaire.
+
+Pour lire les e-mails envoyés pendant une démonstration, ouvrez `app/log/mails.log`. Le fichier est recréé à chaque envoi s'il a été supprimé.
+
+Deux réglages de `app/config/config.php` (copie de `config_sample.php`) concernent ces e-mails :
+
+| Réglage | Rôle |
+|---|---|
+| `url_site` | Début des liens écrits dans les e-mails, par exemple `http://localhost:8000`. Les liens ne sont jamais construits à partir de l'en-tête `Host` de la requête. Changez cette valeur si le site tourne sur un autre port. |
+| `afficher_liens_mail` | `true` en développement : un message « [Développement] » avec un bouton **Ouvrir le lien** apparaît à l'écran après l'envoi. |
+
+Le bouton **Ouvrir le lien** est **seulement une aide pour la simulation**. Il évite d'aller chercher le lien dans `mails.log` pendant les tests et la démonstration. Il ouvre la page du lien sur le site en cours, quel que soit le port. Ce n'est pas une fonctionnalité de l'application : un vrai utilisateur reçoit le lien uniquement par e-mail. Ce bouton apparaît seulement pour un compte qui existe, donc il révèle si une adresse a un compte. C'est pourquoi `afficher_liens_mail` doit valoir **`false` en production**, et pourquoi le test « même message pour une adresse inconnue » se fait avec ce réglage à `false`.
+
+Les demandes « mot de passe oublié » sont limitées à 3 par compte et par heure (`reset_mdp_max`, `reset_mdp_fenetre_min`). Au-delà, aucun lien n'est créé et le message affiché reste le même.
 
 ## Réinitialiser la base de démonstration
 

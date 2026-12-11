@@ -104,6 +104,8 @@ $router->group('', function (Router $router) {
 		$router->post('/profil/infos', [ProfilController::class, 'modifierInfos']);
 		$router->post('/profil/email', [ProfilController::class, 'modifierEmail']);
 		$router->post('/profil/verification', [ProfilController::class, 'renvoyerVerification']);
+		$router->post('/profil/email/renvoyer', [ProfilController::class, 'renvoyerConfirmationEmail']);
+		$router->post('/profil/email/annuler', [ProfilController::class, 'annulerChangementEmail']);
 		$router->post('/profil/mot-de-passe', [ProfilController::class, 'modifierMotDePasse']);
 		$router->post('/profil/preferences', [ProfilController::class, 'modifierPreferences']);
 

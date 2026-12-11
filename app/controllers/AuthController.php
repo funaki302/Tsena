@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\AuditLogModel;
 use app\models\LoginAttemptModel;
 use app\models\TokenModel;
 use app\models\UserModel;
@@ -89,6 +90,14 @@ class AuthController extends BaseController
 
         if ($utilisateur === null || !$mdpOk) {
             $tentatives->enregistrer($email, $ip, false);
+            // Journal admin : le motif exact y figure (l'écran est réservé à l'administrateur), jamais le mot de passe.
+            (new AuditLogModel($this->app))->connexionEchouee(
+                null,
+                $utilisateur === null ? null : (int) $utilisateur['id'],
+                $email,
+                (string) $ip,
+                $utilisateur === null ? 'Aucun compte avec cet e-mail' : 'Mot de passe incorrect'
+            );
             // MÊME message pour « e-mail inconnu » et « mauvais mot de passe » [piège besoin 1]
             Flash::ajouter('erreur', 'E-mail ou mot de passe incorrect.');
             $this->afficherConnexion($email);
@@ -97,6 +106,7 @@ class AuthController extends BaseController
 
         // Le mot de passe est bon : on peut dire que le compte est désactivé sans rien révéler à un inconnu.
         if ((int) $utilisateur['actif'] !== 1) {
+            (new AuditLogModel($this->app))->connexionEchouee(null, (int) $utilisateur['id'], $email, (string) $ip, 'Compte désactivé');
             Flash::ajouter('erreur', 'Ce compte a été désactivé. Contactez le magasin pour le réactiver.');
             $this->afficherConnexion($email);
             return;
@@ -205,9 +215,35 @@ class AuthController extends BaseController
         if ($jeton === null || !$tokens->marquerUtilise($jeton['id'])) {
             Flash::ajouter('erreur', 'Ce lien de vérification est invalide ou a expiré.');
         } else {
-            (new UserModel($this->app))->marquerEmailVerifie($jeton['user_id']);
+            $users = new UserModel($this->app);
+            try {
+                $confirmation = $users->confirmerEmail($jeton['user_id'], $jeton['email']);
+            } catch (PDOException $e) {
+                if ($e->getCode() !== '23000') {
+                    throw $e;
+                }
+                // La nouvelle adresse a été prise par un autre compte entre la demande et le clic.
+                $users->annulerChangementEmail($jeton['user_id']);
+                $confirmation = false;
+            }
             Auth::oublierCache();
-            Flash::ajouter('succes', 'Merci, votre adresse e-mail est vérifiée.');
+            if ($confirmation === false) {
+                Flash::ajouter('erreur', "Cette adresse e-mail est maintenant utilisée par un autre compte : votre adresse n'a pas changé.");
+            } elseif ($confirmation === null) {
+                Flash::ajouter('erreur', "Ce lien ne correspond plus à une demande en cours (elle a été annulée ou remplacée).");
+            } elseif ($confirmation['resultat'] === 'remplacee') {
+                $compte = $users->trouverParId($jeton['user_id']);
+                // L'ancienne adresse est prévenue : si ce n'est pas le titulaire qui a fait le changement, il le saura.
+                Mail::envoyer(
+                    $confirmation['ancienne'],
+                    'Tsena — votre adresse e-mail a été changée',
+                    "Bonjour {$compte['prenom']},\n\nL'adresse e-mail de votre compte Tsena est maintenant : {$compte['email']}\n"
+                    . "Si vous n'êtes pas à l'origine de ce changement, contactez le magasin."
+                );
+                Flash::ajouter('succes', 'Merci, votre nouvelle adresse e-mail ' . $compte['email'] . ' est confirmée : utilisez-la pour vous connecter.');
+            } else {
+                Flash::ajouter('succes', 'Merci, votre adresse e-mail est vérifiée.');
+            }
         }
         Auth::estConnecte() ? $this->redirigerVersEspace() : $this->app->redirect('/connexion');
     }
@@ -234,8 +270,15 @@ class AuthController extends BaseController
         $email       = (string) $v->valeurs()['email'];
         $utilisateur = (new UserModel($this->app))->trouverParEmail($email);
 
-        if ($utilisateur !== null && (int) $utilisateur['actif'] === 1) {
-            $tokens = new TokenModel($this->app);
+        $tokens = new TokenModel($this->app);
+        // Limite : au plus N liens par compte sur la fenêtre (3 par heure par défaut). Au-delà, rien n'est créé
+        // ni envoyé, mais le message affiché reste le même : il ne doit pas révéler que le compte existe.
+        $max     = (int) ($this->config('reset_mdp_max') ?? 3);
+        $fenetre = (int) ($this->config('reset_mdp_fenetre_min') ?? 60);
+        $autorise = $utilisateur !== null && (int) $utilisateur['actif'] === 1
+            && $tokens->nbRecents((int) $utilisateur['id'], TokenModel::RESET_MDP, $fenetre) < $max;
+
+        if ($autorise) {
             $tokens->invaliderTous((int) $utilisateur['id'], TokenModel::RESET_MDP); // un seul lien valable à la fois
             $jeton = $tokens->creer((int) $utilisateur['id'], TokenModel::RESET_MDP, self::DUREE_RESET_MDP_MIN);
             $lien  = Mail::lienAbsolu('/reinitialiser/' . $jeton);

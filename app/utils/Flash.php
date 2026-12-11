@@ -20,8 +20,8 @@ final class Flash
     private const CLE  = 'flash';
 
     /**
-     * @param array{url: string, libelle: string}|null $action bouton facultatif affiché dans le message, envoyé en POST
-     *        (avec le jeton CSRF), par ex. « Annuler » après une suppression :
+     * @param array{url: string, libelle: string, methode?: string}|null $action bouton facultatif affiché dans le message,
+     *        envoyé en POST avec le jeton CSRF (ou simple lien si 'methode' => 'get'), par ex. « Annuler » après une suppression :
      *        Flash::ajouter('succes', 'Fiche placée dans la corbeille.', ['url' => '/gestion/clients/5/restaurer', 'libelle' => 'Annuler']);
      */
     public static function ajouter(string $type, string $message, ?array $action = null): void
@@ -34,6 +34,19 @@ final class Flash
             $action = null;
         }
         $_SESSION[self::CLE][] = ['type' => $type, 'message' => $message, 'action' => $action];
+    }
+
+    /**
+     * DÉVELOPPEMENT : message avec un bouton « Ouvrir le lien » vers le lien d'un e-mail simulé.
+     * Seul le chemin est gardé (/reinitialiser/…) : le lien s'ouvre sur le site en cours, quel que soit le port,
+     * et la longue adresse n'est pas affichée dans le message.
+     */
+    public static function lienDeveloppement(string $lienAbsolu): void
+    {
+        $chemin = (string) parse_url($lienAbsolu, PHP_URL_PATH);
+        self::ajouter('info', '[Développement] Le lien envoyé par e-mail est aussi dans app/log/mails.log.', [
+            'url' => $chemin, 'libelle' => 'Ouvrir le lien', 'methode' => 'get',
+        ]);
     }
 
     /**
