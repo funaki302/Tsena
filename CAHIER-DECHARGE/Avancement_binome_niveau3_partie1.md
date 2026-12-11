@@ -49,23 +49,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | … | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | … | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | … | ETU 1 |
+| Page de saisie du nouveau mot de passe | [x] | … | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [x] | … | ETU 1 |
+| Message identique que le compte existe ou non | [x] | … | ETU 1 |
 | Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 1 heure (60 minutes), durée assez longue pour ouvrir sa messagerie et cliquer, mais assez courte pour limiter la fenêtre d'utilisation en cas d'interception du lien.
+- Jeton stocké en clair ou haché, avec la raison : jeton **haché** (SHA-256) : seul le hash est stocké (`tokens.token_hash`), le jeton en clair n'existe que dans le lien envoyé, donc une fuite de la base ne permet pas de réutiliser les liens.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi **simulé** (pas de serveur SMTP dans le projet) : chaque e-mail est écrit dans `app/log/mails.log` via `Mail::envoyer()` ; en développement, le lien est aussi affiché en message flash (`afficher_liens_mail` dans `config.php`).
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Si le lien n'expirait pas, un ancien e-mail intercepté ou oublié resterait utilisable indéfiniment pour prendre le contrôle du compte. L'usage unique garantit qu'après un premier changement de mot de passe réussi, le même lien ne peut plus être rejoué, ni par un tiers ni par un double envoi. Expiration et usage unique limitent donc la fenêtre d'attaque au seul moment où l'utilisateur vient de demander le lien.
 
 ---
 
@@ -73,16 +73,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | … | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [x] | … | ETU 1 |
+| Renvoi possible du lien | [x] | … | ETU 1 |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
 | Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
 | Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+État actuel : aucune fonction n'est bloquée tant que l'adresse n'est pas vérifiée — catalogue, panier, commande et profil restent accessibles ; l'utilisateur voit seulement un flash d'alerte à la connexion, un badge « Non vérifiée » sur son profil et le bouton de renvoi du lien. Justification provisoire : l'inscription connecte directement (le panier rempli avant l'inscription est conservé) et l'utilisateur peut vérifier ensuite ; le blocage éventuel de la validation de commande reste à trancher. Même limite pour le changement d'adresse : l'e-mail est remplacé immédiatement puis revérifié, l'ancienne adresse est seulement prévenue par e-mail.
 
 ---
 
@@ -90,19 +90,26 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | … | ETU 1 |
 | Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Suppressions (logiques et définitives) enregistrées | [x] | … | les deux |
+| Changements de rôle enregistrés | [x] | … | ETU 1 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | … | ETU 1 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | … | ETU 1 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | … | les deux |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Suppression (logique, corbeille) | Savoir qui a retiré un élément et pouvoir retrouver son auteur dans la corbeille |
+| Suppression définitive | Action irréversible : garder la trace de qui l'a faite et sur quel élément |
+| Restauration | Retracer les remises en service après une suppression |
+| Annulation de commande | Changement métier important (stock remis), avec le motif de l'annulation |
+| Changement de rôle | Action de sécurité : elle modifie les droits d'un compte |
+| Désactivation / réactivation de compte | Elle coupe ou rétablit l'accès d'un compte |
+| Ajustement de stock | Expliquer les entrées/sorties de stock hors commande |
+| Création de compte (gestionnaire par l'admin) | Savoir qui a créé un compte du personnel |
 
 ---
 
@@ -110,16 +117,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | … | les deux |
+| Enregistrement automatique à chaque changement de statut | [x] | … | ETU 2 |
+| Affichage chronologique dans le détail d'une commande | [x] | … | ETU 2 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | … | ETU 2 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| `en_attente` | `confirmee`, `annulee` | Gestionnaire, administrateur (annulation par le client propriétaire de sa commande) |
+| `confirmee` | `en_preparation`, `annulee` | Gestionnaire, administrateur |
+| `en_preparation` | `prete`, `annulee` | Gestionnaire, administrateur |
+| `prete` | `livree`, `annulee` | Gestionnaire, administrateur |
+| `livree` | aucune | — |
+| `annulee` | aucune | — |
 
 ---
 
@@ -169,7 +181,10 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | 5 min | Lecture de l'avancement partie 1 et des TO-DO (général + ETU004169 + ETU004250) | Verification etat actuel | Aucun blocage technique |
+| 11/12/2026 | 15 min | vérification du code existant par rapport aux étapes 1 à 4 | Implémenter les manques relevés | … |
+| 11/12/2026 | 5 min | rédaction de `CAHIER-DECHARGE/TO-DO/demande.md` (topo des points manquants et tâches restantes) | remplisage de avancement partie 3 | … |
+| 11/12/2026 | 10 min | remplissage des étapes 1 à 4 de ce fichier selon l'état réel du code | remplir les etapes 5, 6, et les case manquantes | … |
 
 ---
 
