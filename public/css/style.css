@@ -51,6 +51,13 @@ a.flash-action { align-self: center; text-decoration: underline; }
 .flash-fermer { width: 44px; min-width: 44px; height: 44px; border: 0; border-radius: 4px; background: transparent; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
 .flash-fermer:hover { background: rgb(0 0 0 / 8%); }
 
+/* Perte de connexion (app.js) : message dans le formulaire + bandeau en haut de l'écran quand on est hors ligne. */
+.erreur-reseau { margin-bottom: 16px; align-items: center; }
+.flash > .erreur-reseau-icone { flex: 0 0 auto; font-size: 18px; line-height: 1; }
+.erreur-reseau .lien-bouton { font-weight: 600; color: inherit; text-decoration: underline; white-space: nowrap; }
+.bandeau-hors-ligne { position: sticky; top: 0; z-index: 1000; padding: 10px 16px; background: #FFF4DB; color: #5C3A00; border-bottom: 1px solid #F0D9A8; font-size: 14px; font-weight: 600; text-align: center; }
+.bandeau-hors-ligne[hidden] { display: none; }
+
 /* ── En-tête de la boutique — design/ShopHeader.dc.html ─────────────────────────────────── */
 .boutique-entete { width: 100%; background: #FFFFFF; border-bottom: 1px solid #E5E5E5; color: #111; }
 .bandeau { background: #111111; color: #FAFAFA; font-size: 13px; padding: 12px 24px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; text-align: center; }

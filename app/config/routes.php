@@ -80,6 +80,13 @@ $router->group('', function (Router $router) {
 	$router->post('/panier/retirer', [PanierController::class, 'retirer']);
 	$router->post('/panier/vider', [PanierController::class, 'vider']);
 
+	// Perte de connexion (niveau 3, partie 2) : app.js vérifie ici que le serveur répond AVANT d'envoyer un formulaire.
+	// Réponse vide (204), jamais mise en cache, sans toucher à la session ni aux messages.
+	$router->get('/ping', function () {
+		\Flight::app()->response()->cache(0);
+		\Flight::app()->response()->status(204);
+	});
+
 	// Liens reçus par e-mail : ils doivent marcher connecté ou non.
 	$router->get('/verifier-email/@token:[a-f0-9]{64}', [AuthController::class, 'verifierEmail']);
 

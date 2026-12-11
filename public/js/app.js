@@ -2,6 +2,83 @@
 
 const recherchesEnAttente = new WeakMap();
 
+/* ── Perte de connexion (niveau 3, partie 2 — A, ETU004169) ─────────────────────────────────────
+ * Avant d'envoyer un formulaire POST, on vérifie que le serveur répond (/ping).
+ * - Pas de réponse : RIEN n'est envoyé, la saisie reste dans la page, un message propose « Réessayer ».
+ * - Réponse : le formulaire part normalement, UNE seule fois (le bouton est ensuite bloqué, voir plus bas).
+ * Un bandeau signale aussi quand le navigateur passe hors ligne, puis quand le réseau revient.
+ */
+const boutonsEnvoi = new WeakMap(); // formulaire → bouton cliqué (pour « Réessayer »)
+
+const serveurJoignable = async () => {
+	if (!navigator.onLine) {
+		return false;
+	}
+	const arret = new AbortController();
+	const minuterie = window.setTimeout(() => arret.abort(), 5000);
+	try {
+		const reponse = await fetch('/ping', { cache: 'no-store', credentials: 'same-origin', signal: arret.signal });
+		return reponse.ok;
+	} catch {
+		return false; // réseau coupé, serveur arrêté ou délai dépassé
+	} finally {
+		window.clearTimeout(minuterie);
+	}
+};
+
+const retirerErreurReseau = (form) => {
+	const ancienne = form.querySelector(':scope > .erreur-reseau');
+	if (ancienne) {
+		ancienne.remove();
+	}
+};
+
+const afficherErreurReseau = (form) => {
+	retirerErreurReseau(form);
+	const message = document.createElement('div');
+	message.className = 'flash flash-erreur erreur-reseau';
+	message.setAttribute('role', 'alert');
+
+	const icone = document.createElement('span');
+	icone.className = 'erreur-reseau-icone';
+	icone.setAttribute('aria-hidden', 'true');
+	icone.textContent = '⚠';
+
+	const texte = document.createElement('span');
+	texte.textContent = "Pas de connexion : rien n'a été envoyé. Vos saisies sont gardées. Vérifiez votre réseau puis réessayez.";
+
+	const bouton = document.createElement('button');
+	bouton.type = 'button';
+	bouton.className = 'lien-bouton';
+	bouton.textContent = 'Réessayer';
+	bouton.addEventListener('click', () => {
+		const envoi = boutonsEnvoi.get(form);
+		form.requestSubmit(envoi && envoi.form === form ? envoi : undefined);
+	});
+
+	message.append(icone, texte, bouton);
+	form.prepend(message);
+	bouton.focus();
+};
+
+const bandeauHorsLigne = document.createElement('div');
+bandeauHorsLigne.className = 'bandeau-hors-ligne';
+bandeauHorsLigne.setAttribute('role', 'status');
+bandeauHorsLigne.hidden = true;
+document.body.prepend(bandeauHorsLigne);
+
+const majBandeau = () => {
+	if (navigator.onLine) {
+		bandeauHorsLigne.hidden = true;
+	} else {
+		bandeauHorsLigne.textContent = '⚠ Vous êtes hors ligne. Vos saisies restent dans la page : envoyez-les quand le réseau revient.';
+		bandeauHorsLigne.hidden = false;
+	}
+};
+window.addEventListener('offline', majBandeau);
+window.addEventListener('online', majBandeau);
+majBandeau();
+
 document.addEventListener('submit', (event) => {
 	const form = event.target;
 	if (!(form instanceof HTMLFormElement)) {
@@ -14,8 +91,34 @@ document.addEventListener('submit', (event) => {
 		recherchesEnAttente.delete(form);
 	}
 
-	if (form.dataset.confirmer && !window.confirm(form.dataset.confirmer)) {
+	// 2e passage, après la vérification du réseau : la confirmation a déjà été demandée.
+	const reseauVerifie = form.dataset.reseauOk === '1';
+	delete form.dataset.reseauOk;
+
+	if (!reseauVerifie && form.dataset.confirmer && !window.confirm(form.dataset.confirmer)) {
 		event.preventDefault();
+		return;
+	}
+
+	// 1er passage d'un formulaire POST : on vérifie d'abord que le serveur répond.
+	if (!reseauVerifie && form.method.toLowerCase() === 'post') {
+		event.preventDefault();
+		if (form.dataset.verificationReseau === '1') {
+			return; // déjà en cours (double clic) : un seul envoi
+		}
+		form.dataset.verificationReseau = '1';
+		const envoi = event.submitter;
+		boutonsEnvoi.set(form, envoi);
+		serveurJoignable().then((joignable) => {
+			delete form.dataset.verificationReseau;
+			if (!joignable) {
+				afficherErreurReseau(form);
+				return;
+			}
+			retirerErreurReseau(form);
+			form.dataset.reseauOk = '1';
+			form.requestSubmit(envoi && envoi.form === form ? envoi : undefined);
+		});
 		return;
 	}
 

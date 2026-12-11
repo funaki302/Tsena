@@ -151,7 +151,7 @@ $liste = static fn (array $produits, bool $avecStock) => implode(', ', array_map
 				</a>
 			<?php endif; ?>
 			<?php if ($aTraiter['attente_24h'] > 0): ?>
-				<a class="alerte alerte-jaune" href="/gestion/commandes?statut=en_attente">
+				<a class="alerte alerte-jaune" href="/gestion/commandes?statut=en_retard">
 					<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
 					<span><strong><?= (int) $aTraiter['attente_24h'] ?> commande<?= $aTraiter['attente_24h'] > 1 ? 's' : '' ?></strong> en attente depuis plus de 24 h</span><span aria-hidden="true">→</span>
 				</a>
