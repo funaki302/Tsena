@@ -93,6 +93,10 @@ class OrderModel
         $statut = $filtres['statut'] ?? '';
         if ($statut === 'a_traiter') {
             $conditions[] = "o.statut IN ('en_attente', 'confirmee')";
+        } elseif ($statut === 'en_retard') {
+            // Même règle que l'alerte du tableau de bord (StatistiqueModel::commandesATraiter) :
+            // en attente depuis plus de 24 h, personne ne l'a encore confirmée.
+            $conditions[] = "o.statut = 'en_attente' AND o.created_at < datetime('now', '-1 day')";
         } elseif ($statut === 'en_cours') {
             $conditions[] = "o.statut IN ('en_attente', 'confirmee', 'en_preparation', 'prete')";
         } elseif (is_string($statut) && $statut !== '') {

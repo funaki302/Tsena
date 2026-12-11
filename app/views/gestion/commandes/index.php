@@ -40,6 +40,7 @@ $entete = function (string $cle, string $libelle) use ($tri, $sens, $query, $pag
 			<select id="statut" name="statut">
 				<option value="">Tous</option>
 				<option value="a_traiter"<?= $filtres['statut'] === 'a_traiter' ? ' selected' : '' ?>>À traiter</option>
+				<option value="en_retard"<?= $filtres['statut'] === 'en_retard' ? ' selected' : '' ?>>En retard (en attente depuis plus de 24 h)</option>
 				<?php foreach (OrderModel::STATUTS as $statut): ?>
 					<option value="<?= e($statut) ?>"<?= $filtres['statut'] === $statut ? ' selected' : '' ?>><?= e(OrderModel::LIBELLES_STATUTS[$statut]) ?></option>
 				<?php endforeach; ?>

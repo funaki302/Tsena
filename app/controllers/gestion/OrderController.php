@@ -47,7 +47,7 @@ class OrderController extends BaseController
             'date_fin'       => $this->dateFiltre($get['date_fin'] ?? ''),
         ];
         $erreurs = [];
-        if (!in_array($filtres['statut'], ['', 'a_traiter', ...OrderModel::STATUTS], true)) {
+        if (!in_array($filtres['statut'], ['', 'a_traiter', 'en_retard', ...OrderModel::STATUTS], true)) {
             $filtres['statut'] = '';
         }
         if (!in_array($filtres['mode_reception'], ['', 'livraison', 'retrait'], true)) {
