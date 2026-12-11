@@ -75,10 +75,14 @@ use app\models\AuditLogModel;
 								<td><span class="badge-statut <?= e($classe) ?>"><svg aria-hidden="true" width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"></circle></svg><?= e($libelle) ?></span></td>
 								<td>
 									<?php $typeCible = AuditLogModel::TABLES[$l['table_cible']] ?? $l['table_cible']; ?>
+									<?php if ($l['cible_id'] === null): ?>
+										<span class="client-nom"><span>E-mail sans compte</span><small>Aucun <?= e(mb_strtolower($typeCible)) ?> visé</small></span>
+									<?php else: ?>
 									<span class="client-nom">
 										<span><?= e($l['cible_nom'] ?? ($typeCible . ' supprimé')) ?></span>
 										<small><?= e($typeCible) ?> <?= $l['cible_ref'] !== null ? e($l['cible_ref']) : 'n° ' . (int) $l['cible_id'] ?></small>
 									</span>
+									<?php endif; ?>
 								</td>
 								<td class="doux"><?= e($l['details'] ?? '') ?></td>
 							</tr>

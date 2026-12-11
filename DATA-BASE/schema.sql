@@ -201,10 +201,11 @@ CREATE INDEX idx_notifications_user ON notifications(user_id, lu_at);
 -- ---------------------------------------------------------------------
 CREATE TABLE audit_logs (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    user_id     INTEGER NULL REFERENCES users(id) ON DELETE RESTRICT, -- auteur ; NULL = visiteur non connecté
+                                                        -- (connexion échouée : personne n'est connecté)
     action      TEXT NOT NULL,                          -- 'suppression', 'restauration', 'changement_role', 'annulation'…
     table_cible TEXT NOT NULL,
-    cible_id    INTEGER NOT NULL,
+    cible_id    INTEGER NULL,                           -- NULL : élément inexistant (e-mail sans compte)
     details     TEXT NULL,
     created_at  TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

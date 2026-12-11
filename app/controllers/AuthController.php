@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\AuditLogModel;
 use app\models\LoginAttemptModel;
 use app\models\TokenModel;
 use app\models\UserModel;
@@ -89,6 +90,14 @@ class AuthController extends BaseController
 
         if ($utilisateur === null || !$mdpOk) {
             $tentatives->enregistrer($email, $ip, false);
+            // Journal admin : le motif exact y figure (l'écran est réservé à l'administrateur), jamais le mot de passe.
+            (new AuditLogModel($this->app))->connexionEchouee(
+                null,
+                $utilisateur === null ? null : (int) $utilisateur['id'],
+                $email,
+                (string) $ip,
+                $utilisateur === null ? 'Aucun compte avec cet e-mail' : 'Mot de passe incorrect'
+            );
             // MÊME message pour « e-mail inconnu » et « mauvais mot de passe » [piège besoin 1]
             Flash::ajouter('erreur', 'E-mail ou mot de passe incorrect.');
             $this->afficherConnexion($email);
@@ -97,6 +106,7 @@ class AuthController extends BaseController
 
         // Le mot de passe est bon : on peut dire que le compte est désactivé sans rien révéler à un inconnu.
         if ((int) $utilisateur['actif'] !== 1) {
+            (new AuditLogModel($this->app))->connexionEchouee(null, (int) $utilisateur['id'], $email, (string) $ip, 'Compte désactivé');
             Flash::ajouter('erreur', 'Ce compte a été désactivé. Contactez le magasin pour le réactiver.');
             $this->afficherConnexion($email);
             return;

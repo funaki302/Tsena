@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
-use app\models\{LoginAttemptModel, TokenModel, UserModel};
+use app\models\{AuditLogModel, LoginAttemptModel, TokenModel, UserModel};
 use app\utils\{Auth, Flash, Mail, Validator};
 
 /**
@@ -249,7 +249,11 @@ class ProfilController extends BaseController
         }
         $hash = (new UserModel($this->app))->motDePasseHash((int) $utilisateur['id']);
         if ($hash === null || !password_verify($saisi, $hash)) {
-            $tentatives->enregistrer($utilisateur['email'], (string) $this->app->request()->ip, false);
+            $ip = (string) $this->app->request()->ip;
+            $tentatives->enregistrer($utilisateur['email'], $ip, false);
+            (new AuditLogModel($this->app))->connexionEchouee(
+                (int) $utilisateur['id'], (int) $utilisateur['id'], $utilisateur['email'], $ip, 'Mot de passe actuel incorrect (page profil)'
+            );
             $v->ajouterErreur('mot_de_passe_actuel', 'Le mot de passe actuel est incorrect.');
         }
     }
