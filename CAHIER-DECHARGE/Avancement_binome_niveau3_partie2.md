@@ -40,7 +40,7 @@
 | 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
 | 3 | Préférences de l'utilisateur | En cours | … |
 | 4 | Gestion de la perte de connexion | Terminé | 11/12/2026 |
-| 5 | Contrôle qualité final | En cours | … |
+| 5 | Contrôle qualité final | Terminé | 11/12/2026 |
 | 6 | Jalon final du niveau 3 et démonstration | En cours | … |
 
 ---
@@ -149,9 +149,13 @@ Si le réseau coupe après l'arrivée de la demande au serveur, l'utilisateur ne
 - [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
 - [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
 - [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
 - [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+- [x] (Optionnel) Tests automatisés sur les parcours critiques
+
+**Relecture téléphone et ordinateur (11/12/2026) :** toutes les pages principales des trois rôles ont été ouvertes en largeur téléphone (375 px) et ordinateur (1280 px). Aucune page ne dépasse de l'écran ; les grands tableaux défilent dans leur cadre. Seul défaut vu : le menu de l'espace gestion sur téléphone (voir les faiblesses).
+
+**Tests automatiques :** le script `tests/parcours.sh` fait 25 vérifications (connexion, droits, mot de passe oublié, statuts des commandes, commande bloquée sans e-mail vérifié, page 404). Résultat : 25 réussies, 0 échec.
 
 **Faiblesses connues du projet, expliquées honnêtement :**
 
@@ -160,8 +164,8 @@ Si le réseau coupe après l'arrivée de la demande au serveur, l'utilisateur ne
 - Les gestionnaires ne sont pas prévenus quand une nouvelle commande arrive : ils doivent regarder le tableau de bord.
 - Si le réseau coupe pendant l'envoi lui-même d'un formulaire, le navigateur affiche sa propre page d'erreur.
 - Les e-mails ne partent pas vraiment : ils sont écrits dans un fichier (`app/log/mails.log`).
-- Il n'y a pas de tests automatiques : tous les tests ont été faits à la main.
-- La relecture complète sur téléphone n'a pas encore été faite par le binôme.
+- Les tests automatiques (`tests/parcours.sh`) couvrent les parcours importants, mais pas tout : le reste a été testé à la main.
+- Sur téléphone, dans l'espace gestion, le menu prend tout le premier écran : il faut descendre pour voir la page.
 
 ---
 
@@ -170,7 +174,7 @@ Si le réseau coupe après l'arrivée de la demande au serveur, l'utilisateur ne
 - [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration)
 - [x] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :** chaque étape a été essayée une par une le 11/12/2026, sans erreur. La répétition complète, d'un seul trait, reste à faire à deux.
 
@@ -196,6 +200,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Vérification de la partie 2 | Claude (Anthropic) | Conseils pour savoir ce qui était déjà fait dans le code et ce qui manquait encore. | Chaque point a été vérifié dans l'application avant d'être coché. | Des cases cochées par erreur (perte de connexion) ont été repérées et corrigées. |
 | Étape 2 (commandes en retard) | Claude (Anthropic) | Idée pour définir une commande en retard et pour que l'alerte mène à la bonne liste. Le code proposé par l'IA a été relu et compris. | La liste filtrée ne montre que la commande en retard de la base de démo. | Même règle que l'alerte du tableau de bord : en attente depuis plus de 24 h. |
 | Étape 4 (perte de connexion) | Claude (Anthropic) | Conseils et explications : comment savoir que le réseau est coupé, comment garder la saisie, comment éviter un doublon. Le code proposé par l'IA a été relu et compris. | Test dans le navigateur en arrêtant le serveur : message affiché, saisie gardée, « Réessayer » n'envoie qu'une fois. | Le message a été corrigé : il était trop serré à l'écran. |
+| Étape 5 (tests automatiques et relecture téléphone) | Claude (Anthropic) | Aide pour écrire le script de tests et pour mesurer si les pages dépassent de l'écran. Le code proposé par l'IA a été relu et compris. | Le script a été lancé : 25 tests réussis. Les pages ont aussi été regardées à l'œil. | Une première mesure était fausse (la barre de débogage et une session restée ouverte faussaient le résultat) : elle a été refaite. |
+| Étape 6 (note de recherche) | Claude (Anthropic) | Conseils et explications pour les pistes de ETU 1 (mot de passe, session, droits, validation, suppression, graphiques…). | Chaque réponse a été comparée au code du projet. | Texte simplifié, sources officielles ajoutées (PHP, OWASP, SQLite, MDN). |
 | Étapes 1, 5 et 6, README | Claude (Anthropic) | Aide pour écrire simplement la règle de la corbeille, les faiblesses du projet et la liste des fonctions non terminées. | Chaque règle a été vérifiée dans le code avant d'être écrite. | Texte simplifié. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
@@ -220,6 +226,7 @@ Une ligne par séance de travail.
 | 11/12/2026 | ≈ 15 min | Vérification de la partie 2 : ce qui est fait, ce qui manque | Coder les manques | Aucun |
 | 11/12/2026 | ≈ 45 min | Filtre « commandes en retard ». Perte de connexion : message, saisie gardée, « Réessayer », bandeau hors ligne. Tests dans le navigateur. | Rédaction des étapes 1, 5 et 6 | Une erreur qui cassait tout le site, corrigée tout de suite |
 | 11/12/2026 | ≈ 30 min | Droits vérifiés sur chaque route. Étapes 1, 5 et 6 remplies. Liste des fonctions non terminées dans le README. | Relecture sur téléphone, note de recherche, démo complète, bilan | Aucun |
+| 11/12/2026 | ≈ 45 min | Relecture sur téléphone et ordinateur. Script de tests automatiques (25 tests). Note de recherche : pistes de ETU 1 et points laissés ouverts. | Démonstration complète à deux, commit final | Aucun |
 
 ---
 
@@ -227,7 +234,7 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | Écran de la corbeille et restauration (clients, comptes), alertes du tableau de bord (stock bas, commandes en retard), gestion de la perte de connexion, vérification des droits sur chaque route, liste des fonctions non terminées dans le README |
+| Membre 1 (ETU 1) | Écran de la corbeille et restauration (clients, comptes), alertes du tableau de bord (stock bas, commandes en retard), gestion de la perte de connexion, vérification des droits sur chaque route, liste des fonctions non terminées dans le README, script de tests automatiques, relecture téléphone et ordinateur, pistes de ETU 1 de la note de recherche |
 | Membre 2 (ETU 2) | Corbeille des produits et des catégories, blocage du double clic sur les boutons et numéro unique pour chaque commande (pas de doublon), vérification de ce qui manquait et suivi de l'avancement de la partie 2 |
 
 ---
@@ -236,12 +243,15 @@ Une ligne par séance de travail.
 
 **Points réussis :** Corbeille et restauration, Alertes du tableau de bord (stock bas et commandes en retard), Gestion de la perte de connexion. Sur tout le projet : les comptes et leur sécurité, la boutique avec panier et commandes, l'espace gestion, le journal des actions. Chaque rôle n'a accès qu'à ce qui le concerne.
 
+**Tests :** un script de tests automatiques (`tests/parcours.sh`) vérifie 25 points importants : connexion, droits sur les pages, mot de passe oublié, statuts des commandes, commande bloquée sans e-mail vérifié, page 404. Résultat : 25 réussis, 0 échec. Le reste a été testé à la main, dans le navigateur, sur téléphone et sur ordinateur.
+
 **Difficultés principales du projet :**
 
 - Garder des données justes : le stock, les commandes et leur historique ne doivent jamais être faussés, même après une suppression.
 - Penser aux cas où ça se passe mal : double clic, coupure du réseau, lien expiré, adresse déjà prise.
 - Travailler à deux sur les mêmes fichiers : il y a eu des conflits de fusion à régler à la main.
 - Le temps : la traduction du site a été abandonnée pour finir le reste correctement.
+- Bien tester : un test peut réussir pour une mauvaise raison (par exemple une page refusée au lieu de la vraie page). Il a fallu vérifier ce que chaque test regardait vraiment.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :**
 
@@ -249,6 +259,7 @@ Une ligne par séance de travail.
 - Les données envoyées par un formulaire peuvent être modifiées par n'importe qui : le serveur doit tout revérifier, même si la page le fait déjà.
 - On lit une page avec GET, et on modifie des données avec POST, protégé par un jeton contre les envois venant d'un autre site.
 - La base fait les calculs (totaux, alertes) avec des requêtes préparées, ce qui évite les injections SQL.
+- On peut tester un site sans navigateur : on envoie les demandes avec un script et on regarde la réponse du serveur (code 200, 403, 404, redirection).
 
 **Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** Au début, on demandait surtout des explications et de l'aide pour organiser les tâches. Au niveau 3, on s'en sert comme d'un conseiller : on lui demande des idées et des explications, mais on garde les décisions (par exemple ne pas dire si un compte existe, ou abandonner la traduction). On vérifie chaque proposition en testant dans l'application, et on déclare chaque usage. Les tests ont plusieurs fois montré des erreurs de l'IA, qui ont été corrigées.
 
@@ -257,3 +268,4 @@ Une ligne par séance de travail.
 - Est-ce acceptable d'avoir abandonné la traduction du site ?
 - La gestion de la perte de connexion est-elle suffisante, sachant qu'une coupure pendant l'envoi lui-même n'est pas rattrapée ?
 - Le bouton « Ouvrir le lien », qui sert à simuler les e-mails : est-ce acceptable pour la démonstration ?
+- Les tests automatiques couvrent les parcours importants, mais pas tout : est-ce suffisant ?

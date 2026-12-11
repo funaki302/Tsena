@@ -106,6 +106,7 @@ Les demandes « mot de passe oublié » sont limitées à 3 par compte et par he
 | Choix de la langue | La langue choisie est enregistrée dans le profil, mais le site reste en français. La traduction n'a pas été faite. |
 | Saisir une commande par téléphone (bouton « Saisir une commande » sur la fiche d'un client) | Pas faite : le bouton mène à une page qui n'existe pas encore. Les commandes se passent seulement depuis la boutique. |
 | Prévenir les gestionnaires à chaque nouvelle commande | Pas faite : la notification est prête dans le code, mais elle n'est pas encore envoyée quand une commande est passée. |
+| Espace gestion sur téléphone | Utilisable, mais le menu prend tout le premier écran : il faut descendre pour voir la page. L'espace gestion est surtout prévu pour l'ordinateur. |
 | Perte de connexion | Faite pour le cas courant : rien n'est envoyé si le serveur ne répond pas. Si le réseau coupe pendant l'envoi lui-même, le navigateur affiche sa propre page d'erreur. Pour les commandes, un numéro unique empêche quand même le doublon. |
 
 ## Réinitialiser la base de démonstration
@@ -118,6 +119,16 @@ php DATA-BASE/init.php
 
 Cette opération efface les données enregistrées dans la base locale avant de la recréer.
 
+## Tests automatiques
+
+Un script teste les parcours importants : connexion, droits sur les pages, mot de passe oublié, changements de statut des commandes, commande bloquée sans e-mail vérifié, page 404. Depuis la racine (avec Git Bash) :
+
+```bash
+bash tests/parcours.sh
+```
+
+Il lance lui-même un serveur sur le port 8765 et affiche `[OK]` ou `[ÉCHEC]` pour chaque test. **Il recrée la base de démonstration au début et à la fin** : les données ajoutées à la main seront perdues.
+
 ## Structure utile
 
 - `app/config/` : configuration locale, services et routes
@@ -126,6 +137,8 @@ Cette opération efface les données enregistrées dans la base locale avant de 
 - `app/views/` : pages HTML
 - `DATA-BASE/schema.sql` et `DATA-BASE/seed.sql` : schéma et données de démonstration
 - `design/` : maquettes de référence
+- `tests/` : script de tests automatiques
+- `docs/` : note de recherche
 - `public/` : point d'entrée HTTP, feuilles de style, scripts et fichiers publics
 
 ## Règles de travail du binôme

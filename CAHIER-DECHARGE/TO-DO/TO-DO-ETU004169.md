@@ -29,16 +29,16 @@
 - [ ] **[A+B]** Dessiner le modèle de données → `docs/modele-donnees.png`
 - [ ] **[A+B]** Lister attributs, types, clés, contraintes de chaque entité
 - [ ] **[A+B]** Valider les transitions de statut d'une commande (2.2)
-- [ ] Note de recherche — mes pistes (3 à 5 lignes + source) dans `docs/note-de-recherche.md` :
-  - [ ] Stocker un mot de passe en sécurité ; session ou jeton
-  - [ ] Authentification vs autorisation ; où vérifier les droits
-  - [ ] Où valider les données ; éviter le double envoi
-  - [ ] Suppression logique ou définitive ; données liées
-  - [ ] Indicateurs du métier ; quel graphique pour quelle donnée
-  - [ ] Modifications qui demandent une vérification supplémentaire
-  - [ ] Persona ; parcours utilisateur
+- [x] Note de recherche — mes pistes (3 à 5 lignes + source) dans `docs/note-de-recherche.md` :
+  - [x] Stocker un mot de passe en sécurité ; session ou jeton
+  - [x] Authentification vs autorisation ; où vérifier les droits
+  - [x] Où valider les données ; éviter le double envoi
+  - [x] Suppression logique ou définitive ; données liées
+  - [x] Indicateurs du métier ; quel graphique pour quelle donnée
+  - [x] Modifications qui demandent une vérification supplémentaire
+  - [x] Persona ; parcours utilisateur
   - [ ] **[A+B]** Outils de maquette ; test avec peu d'utilisateurs
-- [ ] **[A+B]** Section « Points laissés ouverts » de la note de recherche
+- [x] **[A+B]** Section « Points laissés ouverts » de la note de recherche
 - [ ] Relire les pistes de ETU004250
 - [ ] 2 personas (client sur téléphone, gestionnaire sur PC)
 - [ ] 2 parcours utilisateur (« commander un panier », « préparer une commande »)
