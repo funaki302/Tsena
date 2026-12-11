@@ -43,12 +43,18 @@ class CommandeClientController extends BaseController
     /** GET /commander */
     public function formCommander(): void
     {
+        if (!$this->emailVerifie()) {
+            return;
+        }
         $this->afficherFormulaire(bin2hex(random_bytes(32)), [], '', true);
     }
 
     /** POST /commander */
     public function commander(): void
     {
+        if (!$this->emailVerifie()) {
+            return;
+        }
         $userId = Auth::id();
         $customerId = Auth::customerId();
         if ($userId === null || $customerId === null) {
@@ -209,6 +215,26 @@ class CommandeClientController extends BaseController
      *
      * @param array<string, mixed> $ancienne
      */
+    /**
+     * Niveau 3, étape 2 (A — ETU004169) : la VALIDATION d'une commande exige une adresse e-mail vérifiée
+     * (c'est à cette adresse que partent les suivis de commande). Catalogue, panier et profil restent libres.
+     * Sinon : retour au panier (conservé) avec un bouton pour renvoyer le lien.
+     */
+    private function emailVerifie(): bool
+    {
+        $utilisateur = Auth::utilisateur();
+        if ($utilisateur === null || $utilisateur['email_verifie_at'] !== null) {
+            return true;
+        }
+        Flash::ajouter(
+            'alerte',
+            'Confirmez votre adresse e-mail ' . $utilisateur['email'] . ' avant de valider une commande : cliquez sur le lien reçu par e-mail. Votre panier est conservé.',
+            ['url' => '/profil/verification', 'libelle' => 'Renvoyer le lien']
+        );
+        $this->app->redirect('/panier');
+        return false;
+    }
+
     private function afficherFormulaire(string $jeton, array $ancienne, string $erreur, bool $verifierPanier): void
     {
         $customerId = Auth::customerId();

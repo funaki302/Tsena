@@ -36,8 +36,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -76,13 +76,15 @@ Si le lien n'expirait pas, un ancien e-mail intercepté ou oublié resterait uti
 | Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | … | ETU 1 |
 | Lien de vérification envoyé à l'inscription | [x] | … | ETU 1 |
 | Renvoi possible du lien | [x] | … | ETU 1 |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU 1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU 1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU 1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-État actuel : aucune fonction n'est bloquée tant que l'adresse n'est pas vérifiée — catalogue, panier, commande et profil restent accessibles ; l'utilisateur voit seulement un flash d'alerte à la connexion, un badge « Non vérifiée » sur son profil et le bouton de renvoi du lien. Justification provisoire : l'inscription connecte directement (le panier rempli avant l'inscription est conservé) et l'utilisateur peut vérifier ensuite ; le blocage éventuel de la validation de commande reste à trancher. Même limite pour le changement d'adresse : l'e-mail est remplacé immédiatement puis revérifié, l'ancienne adresse est seulement prévenue par e-mail.
+Seule la **validation d'une commande** est bloquée tant que l'adresse n'est pas vérifiée. Le catalogue, le panier et le profil restent libres. L'inscription connecte directement, ce qui garde le panier rempli avant l'inscription, mais `GET` et `POST /commander` renvoient au panier, qui est conservé, avec le message « Confirmez votre adresse e-mail avant de valider une commande » et un bouton « Renvoyer le lien ». Justification : c'est à cette adresse que partent les suivis de commande, et une commande engage le magasin (préparation, stock réservé). On ne gêne donc pas la découverte du site, et on exige une adresse prouvée au moment où elle sert vraiment.
+
+Changement d'adresse : la nouvelle adresse est rangée dans `users.email_en_attente`. L'ancienne reste l'adresse de connexion, et elle reste vérifiée. Chaque lien de vérification enregistre l'adresse qu'il confirme (`tokens.email`). Le remplacement n'a lieu qu'au clic sur le lien envoyé à la nouvelle adresse, et la fiche client suit. L'ancienne adresse est prévenue de la demande, puis du changement. La demande peut être annulée ou renvoyée depuis le profil. Si l'adresse a été prise par un autre compte entre-temps, rien ne change et un message l'explique.
 
 ---
 
@@ -146,7 +148,13 @@ Si le lien n'expirait pas, un ancien e-mail intercepté ou oublié resterait uti
 | Accès au journal avec un compte non administrateur | Refus (403) | … |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** Vérification de l'e-mail, le 11/12/2026 par ETU 1, tous conformes :
+
+- client4, dont l'adresse n'est pas vérifiée, est renvoyé au panier sur `GET` et sur `POST /commander`. Après « Renvoyer le lien » et le clic, l'adresse est vérifiée et la commande n'est plus bloquée.
+- client1 demande une nouvelle adresse. L'ancienne permet toujours de se connecter, pas la nouvelle, et le profil affiche « Changement en attente ». Après le clic, c'est l'inverse : la fiche client est mise à jour et l'ancienne adresse reçoit l'e-mail « adresse changée ». Recliquer sur le même lien est refusé.
+- client2 annule sa demande : le lien envoyé est alors refusé et l'adresse ne change pas.
+- La nouvelle adresse est prise par un autre compte avant le clic : rien n'est remplacé et un message clair s'affiche.
+- Le lien de l'adresse actuelle reste valable même si un changement est en cours.
 
 ---
 

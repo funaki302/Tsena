@@ -65,7 +65,7 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
   En démo, un e-mail connu produit donc un flash différent d'un e-mail inconnu.
   Trancher : test de l'étape 5 avec le flag à `false`, et/ou ne pas afficher le lien de
   reset à l'écran (juste le log). Documenter le choix.
-- [ ] 📝 **[A+B — à écrire dans l'avancement]** : durée 1 h et sa raison ; jeton **haché**
+- [x] 📝 **[A+B — à écrire dans l'avancement]** (déjà écrit) : durée 1 h et sa raison ; jeton **haché**
   (SHA-256, jamais en clair) et sa raison ; envoi **simulé** (`app/log/mails.log` + flash dev) ;
   explication en 3 lignes « pourquoi le jeton expire et ne sert qu'une fois ».
 
@@ -82,7 +82,10 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
 
 **Reste à faire :**
 
-- [ ] ⚠️ **[A] « Accès limité tant que l'adresse n'est pas vérifiée » : non appliqué.**
+- [x] ✅ **[A] Accès limité** — fait le 11/12/2026 : la validation de commande (`GET`/`POST /commander`)
+  est bloquée tant que l'e-mail n'est pas vérifié (`CommandeClientController::emailVerifie()`),
+  retour au panier avec un bouton « Renvoyer le lien » ; catalogue, panier et profil libres. Testé.
+  Ancienne description : « Accès limité tant que l'adresse n'est pas vérifiée » : non appliqué.
   Aucun middleware ni contrôleur ne bloque un compte non vérifié (vérifié par recherche
   dans `app/middlewares/` : aucune mention de `email_verifie_at`) : l'inscription connecte
   directement (`AuthController.php:193`), la connexion se contente d'un flash d'alerte
@@ -92,7 +95,11 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
   tant que l'e-mail n'est pas vérifié (contrôle dans `formCommander()`/`commander()` +
   message + bouton « Renvoyer le lien ») — puis l'appliquer et écrire la règle retenue
   dans l'avancement (étape 2, « Règle retenue pour l'accès avant vérification »).
-- [ ] ❌ **[A] Changement d'e-mail : non conforme aux deux lignes de l'avancement**
+- [x] ✅ **[A] Changement d'e-mail** — fait le 11/12/2026 : colonnes `users.email_en_attente` et
+  `tokens.email` (schéma), `UserModel::demanderChangementEmail()` / `confirmerEmail()` /
+  `annulerChangementEmail()`, routes `POST /profil/email/renvoyer` et `/profil/email/annuler`,
+  bloc « Changement en attente » dans le profil. Testé (5 scénarios).
+  Ancienne description : Changement d'e-mail non conforme aux deux lignes de l'avancement
   (« nouvelle adresse vérifiée avant remplacement » / « ancienne adresse conservée
   jusqu'à la confirmation »). Aujourd'hui `UserModel::changerEmail()` (`UserModel.php:188-205`)
   remplace **immédiatement** l'e-mail et remet `email_verifie_at = NULL` (la fiche client
@@ -102,7 +109,7 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
   vérification porte la nouvelle adresse, et l'échange a lieu uniquement quand le lien est
   cliqué (`verifierEmail()`) ; gérer expiration/annulation de la demande en attente et
   l'affichage « en attente de confirmation » dans le profil.
-- [ ] 📝 **[A] Rédiger la règle d'accès avant vérification** (fonctions bloquées ou non,
+- [x] 📝 **[A] Rédiger la règle d'accès avant vérification** (fait le 11/12/2026) (fonctions bloquées ou non,
   avec justification) dans l'avancement, étape 2.
 
 ## Étape 3 — Journal des actions sensibles
@@ -143,7 +150,7 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
   mot de passe, hash ou jeton — y compris le motif d'annulation saisi librement
   (consigne : ne jamais y coller de donnée sensible). À rattacher à la checklist 18.1,
   encore non cochée dans les deux TO-DO.
-- [ ] 📝 **[A] Remplir le tableau « actions journalisées et justification »** de l'avancement
+- [x] 📝 **[A] Remplir le tableau « actions journalisées et justification »** (déjà écrit) de l'avancement
   (étape 3) à partir des constantes de `AuditLogModel::ACTIONS`.
 
 ## Étape 4 — Historique des changements de statut des commandes

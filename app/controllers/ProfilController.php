@@ -6,7 +6,6 @@ namespace app\controllers;
 
 use app\models\{LoginAttemptModel, TokenModel, UserModel};
 use app\utils\{Auth, Flash, Mail, Validator};
-use PDOException;
 
 /**
  * Page /profil : UNE seule page, 4 sections (infos, e-mail, mot de passe, préférences) [Besoin 9].
@@ -108,32 +107,55 @@ class ProfilController extends BaseController
             return;
         }
 
+        // La nouvelle adresse est seulement MISE EN ATTENTE : l'actuelle reste l'adresse de connexion jusqu'au clic
+        // sur le lien envoyé à la nouvelle (qui prouve qu'elle appartient bien à l'utilisateur).
         $email = (string) $v->valeurs()['email'];
-        try {
-            $users->changerEmail($id, $email);
-        } catch (PDOException $e) {
-            if ($e->getCode() !== '23000') {
-                throw $e;
-            }
-            $v->ajouterErreur('email', 'Cette adresse e-mail est déjà utilisée par un autre compte.');
-            $this->afficherPage('email', $v->erreurs(), ['email' => $nouvel]);
-            return;
+        $ancienneDemande = $utilisateur['email_en_attente'];
+        $users->demanderChangementEmail($id, $email);
+        if ($ancienneDemande !== null) {
+            (new TokenModel($this->app))->invaliderVerification($id, (string) $ancienneDemande); // l'ancienne demande ne vaut plus
         }
+        $this->envoyerLienVerification($id, $email, $utilisateur['prenom'], true);
 
-        // L'ancienne adresse est prévenue : si ce n'est pas le titulaire du compte qui a fait le changement, il le saura.
+        // L'adresse actuelle est prévenue de la demande : si ce n'est pas le titulaire du compte, il le saura.
         Mail::envoyer(
             $utilisateur['email'],
-            'Tsena — votre adresse e-mail a été changée',
-            "Bonjour {$utilisateur['prenom']},\n\nL'adresse e-mail de votre compte Tsena est maintenant : $email\n"
-            . "Si vous n'êtes pas à l'origine de ce changement, contactez le magasin."
+            'Tsena — demande de changement de votre adresse e-mail',
+            "Bonjour {$utilisateur['prenom']},\n\nUne demande a été faite pour remplacer l'adresse e-mail de votre compte Tsena par : $email\n"
+            . "Votre adresse actuelle reste valable tant que la nouvelle n'est pas confirmée.\n"
+            . "Si vous n'êtes pas à l'origine de cette demande, changez votre mot de passe et contactez le magasin."
         );
-        (new TokenModel($this->app))->invaliderTous($id, TokenModel::VERIFICATION_EMAIL);
-        $this->envoyerLienVerification($id, $email, $utilisateur['prenom']);
 
         Auth::oublierCache();
-        Flash::ajouter('succes', "Votre adresse e-mail est maintenant $email.");
-        Flash::ajouter('alerte', 'Confirmez-la avec le lien que nous venons de vous envoyer.');
-        $this->app->redirect('/profil');
+        Flash::ajouter('succes', "Un lien de confirmation a été envoyé à $email.");
+        Flash::ajouter('info', 'Votre adresse actuelle reste valable (connexion comprise) tant que vous n\'avez pas cliqué sur ce lien.');
+        $this->app->redirect('/profil#email');
+    }
+
+    /** POST /profil/email/renvoyer — renvoyer le lien de confirmation à la nouvelle adresse en attente. */
+    public function renvoyerConfirmationEmail(): void
+    {
+        $utilisateur = Auth::utilisateur();
+        if ($utilisateur['email_en_attente'] === null) {
+            Flash::ajouter('info', "Aucun changement d'adresse e-mail n'est en cours.");
+        } else {
+            $this->envoyerLienVerification((int) $utilisateur['id'], (string) $utilisateur['email_en_attente'], $utilisateur['prenom'], true);
+            Flash::ajouter('succes', 'Un nouveau lien de confirmation a été envoyé à ' . $utilisateur['email_en_attente'] . '.');
+        }
+        $this->app->redirect('/profil#email');
+    }
+
+    /** POST /profil/email/annuler — abandonner le changement d'adresse en cours (le lien envoyé ne marchera plus). */
+    public function annulerChangementEmail(): void
+    {
+        $utilisateur = Auth::utilisateur();
+        if ($utilisateur['email_en_attente'] !== null) {
+            (new TokenModel($this->app))->invaliderVerification((int) $utilisateur['id'], (string) $utilisateur['email_en_attente']);
+            (new UserModel($this->app))->annulerChangementEmail((int) $utilisateur['id']);
+            Auth::oublierCache();
+            Flash::ajouter('succes', 'Le changement d\'adresse e-mail est annulé. Votre adresse reste ' . $utilisateur['email'] . '.');
+        }
+        $this->app->redirect('/profil#email');
     }
 
     /** POST /profil/verification — renvoyer le lien de vérification de l'e-mail. */
@@ -143,7 +165,6 @@ class ProfilController extends BaseController
         if ($utilisateur['email_verifie_at'] !== null) {
             Flash::ajouter('info', 'Votre adresse e-mail est déjà vérifiée.');
         } else {
-            (new TokenModel($this->app))->invaliderTous((int) $utilisateur['id'], TokenModel::VERIFICATION_EMAIL);
             $this->envoyerLienVerification((int) $utilisateur['id'], $utilisateur['email'], $utilisateur['prenom']);
             Flash::ajouter('succes', 'Un nouveau lien de vérification a été envoyé à ' . $utilisateur['email'] . '.');
         }
