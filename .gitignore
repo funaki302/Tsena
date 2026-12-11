@@ -17,3 +17,6 @@ app/log/*
 !app/log/.gitkeep
 public/uploads/produits/*
 !public/uploads/produits/.gitkeep
+
+# Fichiers temporaires du script de tests
+tests/tmp/
