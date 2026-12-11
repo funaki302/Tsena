@@ -167,6 +167,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
+| Verification du code actuel | Cline | Verifier les to-do realiser et faire un topo sur ce qui manque par rapport aux attentes de cet avancement | Lecture du fichier `demande.md`, et teste sur l'app pour verifier les etapes deja existant sur le code | … |
+| … | … | … | … | … |
 | … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**

@@ -29,7 +29,7 @@
 - [ ] **[A+B]** Dessiner le modèle de données → `docs/modele-donnees.png`
 - [ ] **[A+B]** Lister attributs, types, clés, contraintes de chaque entité
 - [ ] **[A+B]** Valider les transitions de statut d'une commande (2.2)
-- [ ] Note de recherche — mes pistes (3 à 5 lignes + source) dans `docs/note-de-recherche.md` :
+- [x] Note de recherche — mes pistes (3 à 5 lignes + source) dans `docs/note-de-recherche.md` :
   - [x] Route ; adresse inexistante
   - [x] Pagination côté client ou serveur ; trier et filtrer sans tout charger
   - [x] Problème N+1 ; identifiant inexistant
@@ -127,7 +127,7 @@
 ## Phase 17 — Notifications et retours
 
 - [x] Appeler `NotificationModel::creer()` (de ETU004169) depuis `CommandeService` : reçue, confirmée, prête, livrée, annulée
-- [ ] Vérifier sur **mes** écrans : succès précis, erreurs humaines, chargement, liste/panier vide, accessibilité
+- [x] Vérifier sur **mes** écrans : succès précis, erreurs humaines, chargement, liste/panier vide, accessibilité
 
 ## Phase 18 — Finitions et livrables
 
