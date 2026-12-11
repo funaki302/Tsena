@@ -183,10 +183,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 07/12/2026 | ≈ 4 h | ETU 1 (funaki302, commits de 14 h 45 à 18 h 37) : squelette du projet, cahier des charges, TO-DO, `schema.sql` (champ `email_verifie_at`, tables `tokens`, `audit_logs`, `order_status_history`), arborescence Phase 3, Phases 4-5 (connexion SQLite, session, utilitaires dont `Mail`), Phase 7 (authentification, vérification d'e-mail, mot de passe oublié complet) et Phase 8 (autorisation) | Limite des demandes de reset et accès non vérifié (relevés le 11/12/2026) | … |
-| 07/12/2026 | ≈ 1 h | ETU 1 (funaki302, commits de 20 h 20 à 21 h 10) : Phase 9 clients, Phase 14 profil (renvoi du lien de vérification, changement d'e-mail et de mot de passe), Phase 15 suppression logique/corbeille/journal des actions, Phase 16 comptes et rôles avec journalisation des changements de rôle | Connexions échouées absentes de `audit_logs` (enregistrées seulement dans `login_attempts`, relevé le 11/12/2026) | … |
-| 07/12/2026–08/12/2026 | ≈ 5 h 30 | ETU 2 (RAKOTOMALALA Sanorana Coralie Christnah, commits de 20 h 42 à 02 h 10) : Phases 1, 5 et 6 (organisation, utilitaires, layout/navigation), Phase 10 catégories/produits, Phases 11-12 boutique et commandes, dont historique des statuts (`OrderModel::historique()`, `TRANSITIONS`, enregistrement automatique dans `CommandeService`, affichage du suivi et du détail) | Tests de refus de transition à consigner (étape 5) | … |
-| 08/12/2026 | ≈ 3 h | ETU 2 (commits de 08 h 35 à 11 h 48) : Phase 15 côté produits/catégories (suppressions journalisées, corbeille), Phases 17-18 (notifications, finitions), avancement du projet | Tests de l'étape 5 et jalon de l'étape 6 à finir | … |
+| 07/12/2026 | ≈ 1 h | renvoi du lien de vérification, changement d'e-mail et de mot de passe, logique/corbeille/journal des actions | Connexions échouées absentes de `audit_logs` | … |
+| 08/12/2026 | ≈ 3 h | suppressions journalisées, corbeille, notifications, finitions, avancement du projet | Tests de l'étape 5 et jalon de l'étape 6 à finir | … |
 | 11/12/2026 | 5 min | Lecture de l'avancement partie 1 et des TO-DO (général + ETU004169 + ETU004250) | Verification etat actuel | Aucun blocage technique |
 | 11/12/2026 | 15 min | vérification du code existant par rapport aux étapes 1 à 4 | Implémenter les manques relevés | … |
 | 11/12/2026 | 5 min | rédaction de `CAHIER-DECHARGE/TO-DO/demande.md` (topo des points manquants et tâches restantes) | remplisage de avancement partie 3 | … |
