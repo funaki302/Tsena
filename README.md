@@ -99,6 +99,15 @@ Le bouton **Ouvrir le lien** est **seulement une aide pour la simulation**. Il �
 
 Les demandes « mot de passe oublié » sont limitées à 3 par compte et par heure (`reset_mdp_max`, `reset_mdp_fenetre_min`). Au-delà, aucun lien n'est créé et le message affiché reste le même.
 
+## Fonctions non terminées
+
+| Fonction | État |
+|---|---|
+| Choix de la langue | La langue choisie est enregistrée dans le profil, mais le site reste en français. La traduction n'a pas été faite. |
+| Saisir une commande par téléphone (bouton « Saisir une commande » sur la fiche d'un client) | Pas faite : le bouton mène à une page qui n'existe pas encore. Les commandes se passent seulement depuis la boutique. |
+| Prévenir les gestionnaires à chaque nouvelle commande | Pas faite : la notification est prête dans le code, mais elle n'est pas encore envoyée quand une commande est passée. |
+| Perte de connexion | Faite pour le cas courant : rien n'est envoyé si le serveur ne répond pas. Si le réseau coupe pendant l'envoi lui-même, le navigateur affiche sa propre page d'erreur. Pour les commandes, un numéro unique empêche quand même le doublon. |
+
 ## Réinitialiser la base de démonstration
 
 Pour repartir du jeu de données initial, depuis la racine :

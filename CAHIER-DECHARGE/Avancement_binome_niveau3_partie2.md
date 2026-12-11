@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 08/12/2026 |
 | 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
 | 3 | Préférences de l'utilisateur | En cours | … |
 | 4 | Gestion de la perte de connexion | Terminé | 11/12/2026 |
 | 5 | Contrôle qualité final | En cours | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 6 | Jalon final du niveau 3 et démonstration | En cours | … |
 
 ---
 
@@ -49,19 +49,26 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | … | ETU 1 |
-| Restauration d'un élément | [x] | … | ETU 1 |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | … | ETU 1 |
-| Restauration et suppression définitive écrites dans le journal | [x] | … | ETU 1 |
-| Règle appliquée aux données liées lors d'une restauration | [x] | … | ETU 1 |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 08/12/2026 | les deux |
+| Restauration d'un élément | [x] | 08/12/2026 | les deux |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 08/12/2026 | les deux |
+| Restauration et suppression définitive écrites dans le journal | [x] | 08/12/2026 | ETU 1 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 08/12/2026 | les deux |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Restaurer un élément ne ramène que cet élément.
+
+- Un client restauré retrouve ses commandes telles quelles : les commandes ne vont jamais dans la corbeille. Une commande s'annule, elle ne se supprime pas, pour garder l'historique des ventes.
+- Une catégorie ne peut pas aller dans la corbeille tant qu'elle contient des produits.
+- Un produit restauré revient dans la gestion. S'il est dans une catégorie encore dans la corbeille, il reste caché dans la boutique jusqu'à ce que la catégorie soit restaurée.
+- La suppression définitive est refusée si l'élément est encore utilisé : un produit déjà commandé, un client qui a des commandes, une catégorie qui a des produits. Un compte n'est jamais supprimé définitivement, car le journal doit toujours dire qui a fait quoi.
+
+Pourquoi : on ne veut jamais perdre ni fausser l'historique des commandes.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non. Une suppression définitive est irréversible. Elle doit être une décision de l'administrateur, prise élément par élément, avec une page de confirmation, et elle est notée dans le journal. Un vidage automatique effacerait des données sans que personne ne l'ait décidé. Une corbeille qui grossit ne gêne pas : les éléments supprimés n'apparaissent plus dans les listes.
 
 ---
 
@@ -143,30 +150,38 @@ Si le réseau coupe après l'arrivée de la demande au serveur, l'utilisateur ne
 - [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
 - [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
 - [ ] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :**
+
+- Le site est seulement en français. On peut choisir une langue dans le profil, mais elle ne change rien à l'affichage.
+- Le gestionnaire ne peut pas saisir une commande prise par téléphone : le bouton existe, mais la page n'est pas faite.
+- Les gestionnaires ne sont pas prévenus quand une nouvelle commande arrive : ils doivent regarder le tableau de bord.
+- Si le réseau coupe pendant l'envoi lui-même d'un formulaire, le navigateur affiche sa propre page d'erreur.
+- Les e-mails ne partent pas vraiment : ils sont écrits dans un fichier (`app/log/mails.log`).
+- Il n'y a pas de tests automatiques : tous les tests ont été faits à la main.
+- La relecture complète sur téléphone n'a pas encore été faite par le binôme.
 
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
 
-**Scénario de démonstration du niveau 3 réalisé sans erreur :**
+**Scénario de démonstration du niveau 3 réalisé sans erreur :** chaque étape a été essayée une par une le 11/12/2026, sans erreur. La répétition complète, d'un seul trait, reste à faire à deux.
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion (non fait : la traduction a été abandonnée)
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
 **Adresse du dernier commit : …**
 
@@ -178,15 +193,20 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Vérification de la partie 2 | Claude (Anthropic) | Conseils pour savoir ce qui était déjà fait dans le code et ce qui manquait encore. | Chaque point a été vérifié dans l'application avant d'être coché. | Des cases cochées par erreur (perte de connexion) ont été repérées et corrigées. |
+| Étape 2 (commandes en retard) | Claude (Anthropic) | Idée pour définir une commande en retard et pour que l'alerte mène à la bonne liste. Le code proposé par l'IA a été relu et compris. | La liste filtrée ne montre que la commande en retard de la base de démo. | Même règle que l'alerte du tableau de bord : en attente depuis plus de 24 h. |
+| Étape 4 (perte de connexion) | Claude (Anthropic) | Conseils et explications : comment savoir que le réseau est coupé, comment garder la saisie, comment éviter un doublon. Le code proposé par l'IA a été relu et compris. | Test dans le navigateur en arrêtant le serveur : message affiché, saisie gardée, « Réessayer » n'envoie qu'une fois. | Le message a été corrigé : il était trop serré à l'écran. |
+| Étapes 1, 5 et 6, README | Claude (Anthropic) | Aide pour écrire simplement la règle de la corbeille, les faiblesses du projet et la liste des fonctions non terminées. | Chaque règle a été vérifiée dans le code avant d'être écrite. | Texte simplifié. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Pour la perte de connexion, la première version proposée par l'IA cassait tout le site (erreur 500 sur toutes les pages) : une variable n'existait pas à l'endroit où elle était utilisée. On l'a vu tout de suite en testant, et le message d'erreur indiquait la ligne en cause. C'est corrigé.
+
+Autre cas : le message « Pas de connexion » était illisible, parce que l'icône prenait autant de place que le texte. On l'a vu sur une capture d'écran, et le style a été corrigé.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Quand on clique deux fois ou qu'on réessaie après une coupure, le serveur peut recevoir la même demande deux fois et l'enregistrer deux fois. Il faut donc vérifier que le serveur répond avant d'envoyer, bloquer le bouton pendant l'envoi, et donner un numéro unique à chaque commande pour qu'elle ne soit jamais enregistrée deux fois.
 
 ---
 
@@ -196,7 +216,10 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 08/12/2026 | ≈ 2 h | Corbeille et restauration, alertes du tableau de bord (stock bas, commandes en attente) | Commandes en retard, perte de connexion | Aucun |
+| 11/12/2026 | ≈ 15 min | Vérification de la partie 2 : ce qui est fait, ce qui manque | Coder les manques | Aucun |
+| 11/12/2026 | ≈ 45 min | Filtre « commandes en retard ». Perte de connexion : message, saisie gardée, « Réessayer », bandeau hors ligne. Tests dans le navigateur. | Rédaction des étapes 1, 5 et 6 | Une erreur qui cassait tout le site, corrigée tout de suite |
+| 11/12/2026 | ≈ 30 min | Droits vérifiés sur chaque route. Étapes 1, 5 et 6 remplies. Liste des fonctions non terminées dans le README. | Relecture sur téléphone, note de recherche, démo complète, bilan | Aucun |
 
 ---
 
@@ -204,19 +227,33 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | Corbeille et restauration |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Écran de la corbeille et restauration (clients, comptes), alertes du tableau de bord (stock bas, commandes en retard), gestion de la perte de connexion, vérification des droits sur chaque route, liste des fonctions non terminées dans le README |
+| Membre 2 (ETU 2) | Corbeille des produits et des catégories, blocage du double clic sur les boutons et numéro unique pour chaque commande (pas de doublon), vérification de ce qui manquait et suivi de l'avancement de la partie 2 |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** Corbeille et restauration, Alertes du tableau de bord, Gestion de la perte de connexion
+**Points réussis :** Corbeille et restauration, Alertes du tableau de bord (stock bas et commandes en retard), Gestion de la perte de connexion. Sur tout le projet : les comptes et leur sécurité, la boutique avec panier et commandes, l'espace gestion, le journal des actions. Chaque rôle n'a accès qu'à ce qui le concerne.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :**
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+- Garder des données justes : le stock, les commandes et leur historique ne doivent jamais être faussés, même après une suppression.
+- Penser aux cas où ça se passe mal : double clic, coupure du réseau, lien expiré, adresse déjà prise.
+- Travailler à deux sur les mêmes fichiers : il y a eu des conflits de fusion à régler à la main.
+- Le temps : la traduction du site a été abandonnée pour finir le reste correctement.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :**
 
-**Points à reprendre avec l'enseignant :** …
+- Une route relie une adresse (par exemple `/gestion/commandes`) à une action du serveur. On vérifie toujours qui a le droit d'y aller.
+- Les données envoyées par un formulaire peuvent être modifiées par n'importe qui : le serveur doit tout revérifier, même si la page le fait déjà.
+- On lit une page avec GET, et on modifie des données avec POST, protégé par un jeton contre les envois venant d'un autre site.
+- La base fait les calculs (totaux, alertes) avec des requêtes préparées, ce qui évite les injections SQL.
+
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** Au début, on demandait surtout des explications et de l'aide pour organiser les tâches. Au niveau 3, on s'en sert comme d'un conseiller : on lui demande des idées et des explications, mais on garde les décisions (par exemple ne pas dire si un compte existe, ou abandonner la traduction). On vérifie chaque proposition en testant dans l'application, et on déclare chaque usage. Les tests ont plusieurs fois montré des erreurs de l'IA, qui ont été corrigées.
+
+**Points à reprendre avec l'enseignant :**
+
+- Est-ce acceptable d'avoir abandonné la traduction du site ?
+- La gestion de la perte de connexion est-elle suffisante, sachant qu'une coupure pendant l'envoi lui-même n'est pas rattrapée ?
+- Le bouton « Ouvrir le lien », qui sert à simuler les e-mails : est-ce acceptable pour la démonstration ?
