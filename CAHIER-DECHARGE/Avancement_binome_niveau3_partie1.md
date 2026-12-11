@@ -39,9 +39,9 @@
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 4 | Historique des changements de statut des commandes | Terminé | 08/12/2026 |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 11/12/2026 |
+| 6 | Jalon de la partie 1 | En cours | … |
 
 ---
 
@@ -49,13 +49,14 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [x] | … | ETU 1 |
-| Jeton aléatoire stocké avec une date d'expiration | [x] | … | ETU 1 |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | … | ETU 1 |
-| Page de saisie du nouveau mot de passe | [x] | … | ETU 1 |
-| Jeton à usage unique, invalidé après emploi | [x] | … | ETU 1 |
-| Message identique que le compte existe ou non | [x] | … | ETU 1 |
+| Page de demande de réinitialisation | [x] | 07/12/2026 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 07/12/2026 | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 07/12/2026 | ETU 1 |
+| Page de saisie du nouveau mot de passe | [x] | 07/12/2026 | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [x] | 07/12/2026 | ETU 1 |
+| Message identique que le compte existe ou non | [x] | 07/12/2026 | ETU 1 |
 | Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 1 |
+
 
 **Choix à justifier :**
 
@@ -73,12 +74,13 @@ Si le lien n'expirait pas, un ancien e-mail intercepté ou oublié resterait uti
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | … | ETU 1 |
-| Lien de vérification envoyé à l'inscription | [x] | … | ETU 1 |
-| Renvoi possible du lien | [x] | … | ETU 1 |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 07/12/2026 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [x] | 07/12/2026 | ETU 1 |
+| Renvoi possible du lien | [x] | 07/12/2026 | ETU 1 |
 | Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU 1 |
 | Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU 1 |
 | Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU 1 |
+
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
@@ -92,13 +94,13 @@ Changement d'adresse : la nouvelle adresse est rangée dans `users.email_en_atte
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [x] | … | ETU 1 |
+| Table `AuditLog` ajoutée au schéma | [x] | 07/12/2026 | ETU 1 |
 | Connexions échouées enregistrées | [x] | 11/12/2026 | ETU 1 |
-| Suppressions (logiques et définitives) enregistrées | [x] | … | les deux |
-| Changements de rôle enregistrés | [x] | … | ETU 1 |
-| Écran `/admin/journal` réservé à l'administrateur | [x] | … | ETU 1 |
-| Liste paginée avec filtre par action, utilisateur et date | [x] | … | ETU 1 |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | … | les deux |
+| Suppressions (logiques et définitives) enregistrées | [x] | 07/12/2026 et 08/12/2026 | les deux |
+| Changements de rôle enregistrés | [x] | 07/12/2026 | ETU 1 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 07/12/2026 | ETU 1 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 07/12/2026 | ETU 1 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 07/12/2026 et 08/12/2026 | les deux |
 
 **Liste des actions journalisées et justification de chacune :**
 
@@ -120,10 +122,10 @@ Changement d'adresse : la nouvelle adresse est rangée dans `users.email_en_atte
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | … | les deux |
-| Enregistrement automatique à chaque changement de statut | [x] | … | ETU 2 |
-| Affichage chronologique dans le détail d'une commande | [x] | … | ETU 2 |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | … | ETU 2 |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 07/12/2026 | les deux |
+| Enregistrement automatique à chaque changement de statut | [x] | 08/12/2026 | ETU 2 |
+| Affichage chronologique dans le détail d'une commande | [x] | 08/12/2026 | ETU 2 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 08/12/2026 | ETU 2 |
 
 **Transitions autorisées (à compléter) :**
 
@@ -142,22 +144,20 @@ Changement d'adresse : la nouvelle adresse est rangée dans `users.email_en_atte
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | Conforme (11/12/2026, ETU 1) : 5 demandes de suite pour client1. Les 3 premières créent un lien, les 4ᵉ et 5ᵉ ne créent ni jeton ni e-mail (3 jetons en base, 3 e-mails dans `mails.log`), et le message affiché reste le même. Limite : 3 demandes par compte et par heure (`reset_mdp_max`, `reset_mdp_fenetre_min`). |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | OK (11/12/2026) : le lien renvoie vers « Mot de passe oublié » avec le message « Ce lien est invalide ou a expiré. Demandez-en un nouveau. » |
+| Jeton de réinitialisation déjà utilisé | Refusé | OK (11/12/2026) : le 1er usage change bien le mot de passe. Le 2e usage est refusé avec le même message, et le mot de passe ne change pas. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | OK (11/12/2026, test fait avec `afficher_liens_mail` à `false`) : le message est le même. Pour l'adresse inconnue, aucun lien n'est créé et aucun e-mail n'est envoyé. |
+| Plusieurs demandes rapprochées | Limite appliquée | OK (11/12/2026) : sur 5 demandes de suite, seules les 3 premières envoient un lien. Le message reste le même. Limite : 3 demandes par heure. |
+| Accès au journal avec un compte non administrateur | Refus (403) | OK (11/12/2026) : le visiteur est renvoyé vers la connexion. Le client et le gestionnaire reçoivent un refus (403). L'admin y a accès. |
+| Changement de statut non autorisé par un utilisateur | Refus | OK (11/12/2026) : « Livrée → En attente » et « En attente → Livrée » sont refusés avec un message. Un client ne peut pas changer le statut (403), ni annuler une commande déjà livrée. Statut et historique ne changent pas. |
 
-**Autres tests réalisés :** Vérification de l'e-mail, le 11/12/2026 par ETU 1, tous conformes :
+**Autres tests réalisés :** le 11/12/2026, tous OK.
 
-- client4, dont l'adresse n'est pas vérifiée, est renvoyé au panier sur `GET` et sur `POST /commander`. Après « Renvoyer le lien » et le clic, l'adresse est vérifiée et la commande n'est plus bloquée.
-- client1 demande une nouvelle adresse. L'ancienne permet toujours de se connecter, pas la nouvelle, et le profil affiche « Changement en attente ». Après le clic, c'est l'inverse : la fiche client est mise à jour et l'ancienne adresse reçoit l'e-mail « adresse changée ». Recliquer sur le même lien est refusé.
-- client2 annule sa demande : le lien envoyé est alors refusé et l'adresse ne change pas.
-- La nouvelle adresse est prise par un autre compte avant le clic : rien n'est remplacé et un message clair s'affiche.
-- Le lien de l'adresse actuelle reste valable même si un changement est en cours.
-
-Journal des connexions échouées, le 11/12/2026 par ETU 1, tous conformes : un e-mail inconnu, un mauvais mot de passe pour client1, un compte désactivé (client3) et un mot de passe actuel faux sur le profil (client2) donnent chacun une ligne « Connexion échouée » sur `/admin/journal`, filtrable par action. La ligne indique le motif, l'e-mail saisi et l'IP. Une recherche des trois mots de passe tapés dans `audit_logs` ne trouve aucun résultat.
+- Un client dont l'e-mail n'est pas vérifié ne peut pas valider de commande. Après avoir cliqué sur le lien, il le peut.
+- Changement d'e-mail : l'ancienne adresse marche jusqu'au clic sur le lien, puis c'est la nouvelle. Un lien ne sert qu'une fois.
+- Une demande de changement annulée rend le lien inutilisable.
+- Si la nouvelle adresse est prise par quelqu'un d'autre entre-temps, rien ne change.
+- Chaque connexion ratée apparaît dans le journal, sans le mot de passe tapé.
 
 ---
 
@@ -165,8 +165,8 @@ Journal des connexions échouées, le 11/12/2026 par ETU 1, tous conformes : un 
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
@@ -178,11 +178,15 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Verification du code actuel | Cline | Verifier les to-do realiser et faire un topo sur ce qui manque par rapport aux attentes de cet avancement | Lecture du fichier `demande.md`, et teste sur l'app pour verifier les etapes deja existant sur le code | … |
+| Étapes 1, 2 et 3 | Claude (Anthropic) | Conseils et idées pour finir ce qui manquait : limite des demandes de mot de passe oublié, vérification de la nouvelle adresse avant de la changer, connexions ratées dans le journal. Explications sur les risques (par exemple ne pas dire si un compte existe).  | Chaque fonction a été testée dans l'application (bons cas et cas d'erreur). | Choix gardés : bloquer seulement la validation de commande, garder le message identique pour tout le monde. |
+| Étape 5 et README | Claude (Anthropic) | Aide pour préparer les tests de sécurité et expliquer dans le README l'envoi simulé des e-mails. | Les 6 tests ont été lancés et leurs résultats notés. | Texte simplifié. Le bouton « Ouvrir le lien » est présenté comme une simple aide pour la simulation. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Pour le premier test de la limite des demandes, le script proposé par l'IA ne marchait pas : aucun lien n'était créé. On l'a vu parce que le résultat était 0 alors que la page marchait à la main. Le problème venait du script de test et non de l'application. Il a été corrigé, puis le test a été relancé.
+
+Autre cas : l'IA a d'abord proposé un message trop précis (« 3 demandes faites, réessayez dans 1 heure »). Ce message aurait montré qu'un compte existe avec cette adresse. Le message est donc resté le même pour tout le monde.
 
 ---
 
@@ -192,10 +196,16 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
+| 07/12/2026 | ≈ 1 h | renvoi du lien de vérification, changement d'e-mail et de mot de passe, logique/corbeille/journal des actions | Connexions échouées absentes de `audit_logs` | … |
+| 08/12/2026 | ≈ 3 h | suppressions journalisées, corbeille, notifications, finitions, avancement du projet | Tests de l'étape 5 et jalon de l'étape 6 à finir | … |
 | 11/12/2026 | 5 min | Lecture de l'avancement partie 1 et des TO-DO (général + ETU004169 + ETU004250) | Verification etat actuel | Aucun blocage technique |
 | 11/12/2026 | 15 min | vérification du code existant par rapport aux étapes 1 à 4 | Implémenter les manques relevés | … |
 | 11/12/2026 | 5 min | rédaction de `CAHIER-DECHARGE/TO-DO/demande.md` (topo des points manquants et tâches restantes) | remplisage de avancement partie 3 | … |
 | 11/12/2026 | 10 min | remplissage des étapes 1 à 4 de ce fichier selon l'état réel du code | remplir les etapes 5, 6, et les case manquantes | … |
+| 11/12/2026 | ≈ 20 min | Limite de 3 demandes « mot de passe oublié » par heure. Bouton « Ouvrir le lien » pour la simulation. | Vérification de l'e-mail | Aucun |
+| 11/12/2026 | ≈ 40 min | Commande bloquée tant que l'e-mail n'est pas vérifié. Nouvelle adresse confirmée avant de remplacer l'ancienne. | Connexions ratées dans le journal | Aucun |
+| 11/12/2026 | ≈ 20 min | Connexions ratées dans le journal. Section « envoi des e-mails » dans le README. | Tests de l'étape 5 | Un conflit de fusion avec la branche Coralie sur ce fichier, réglé à la main |
+| 11/12/2026 | ≈ 20 min | Les 6 tests de sécurité de l'étape 5, résultats notés | Jalon (étape 6) et bilan | Aucun |
 
 ---
 
@@ -203,17 +213,23 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) |  Mot de passe oublié, Vérification de l'adresse e-mail, Journal des actions |
+| Membre 2 (ETU 2) | Historique des changements de statut des commandes, Verification etat actuel du projet par rapport aux attentes, completer et gerer avancement |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** Mot de passe oublié, Vérification de l'adresse e-mail, Journal des actions, Historique des changements de statut des commandes. Les 6 tests de sécurité passent.
 
-**Difficultés principales :** …
+**Difficultés principales :**
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+- Le changement d'adresse e-mail : il fallait garder l'ancienne adresse tant que la nouvelle n'était pas confirmée.
+- Donner des messages clairs sans révéler si un compte existe.
+- Travailler à deux sur les mêmes fichiers : il y a eu des conflits de fusion à régler à la main.
 
-**Points à reprendre avec l'enseignant :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Un lien envoyé par e-mail est comme une clé. Il doit donc s'arrêter au bout d'un moment et ne servir qu'une fois. Et le site ne doit jamais dire à un inconnu si une adresse a un compte : sinon, quelqu'un pourrait deviner qui est client.
+
+**Points à reprendre avec l'enseignant :**
+
+- Le bouton « Ouvrir le lien » de la simulation : est-ce acceptable pour la démonstration ?

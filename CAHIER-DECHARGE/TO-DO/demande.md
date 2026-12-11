@@ -218,7 +218,8 @@ entièrement vide), et il n'existe aucun script de test dans le dépôt (recherc
   dans `audit_logs`) ; changement d'e-mail → ancien e-mail toujours valable tant que le
   lien n'est pas cliqué (après refonte étape 2) ; aucun mot de passe/jeton dans
   `audit_logs.details` après ces actions.
-- [ ] 📝 **[A+B] Consigner** chaque résultat constaté (date + « réalisé par ») dans le
+- [x] ✅ Les 6 tests de l'étape 5 ont été faits et notés le 11/12/2026, tous OK.
+- [x] 📝 **[A+B] Consigner** chaque résultat constaté (date + « réalisé par ») dans le
   tableau de l'étape 5 de l'avancement.
 
 ## Étape 6 — Jalon de la partie 1
