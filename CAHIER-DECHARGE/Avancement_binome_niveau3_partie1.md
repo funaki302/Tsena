@@ -49,12 +49,12 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [x] | … | ETU 1 |
-| Jeton aléatoire stocké avec une date d'expiration | [x] | … | ETU 1 |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | … | ETU 1 |
-| Page de saisie du nouveau mot de passe | [x] | … | ETU 1 |
-| Jeton à usage unique, invalidé après emploi | [x] | … | ETU 1 |
-| Message identique que le compte existe ou non | [x] | … | ETU 1 |
+| Page de demande de réinitialisation | [x] | 07/12/2026 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 07/12/2026 | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 07/12/2026 | ETU 1 |
+| Page de saisie du nouveau mot de passe | [x] | 07/12/2026 | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [x] | 07/12/2026 | ETU 1 |
+| Message identique que le compte existe ou non | [x] | 07/12/2026 | ETU 1 |
 | Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
 
 **Choix à justifier :**
@@ -73,9 +73,9 @@ Si le lien n'expirait pas, un ancien e-mail intercepté ou oublié resterait uti
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | … | ETU 1 |
-| Lien de vérification envoyé à l'inscription | [x] | … | ETU 1 |
-| Renvoi possible du lien | [x] | … | ETU 1 |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 07/12/2026 | ETU 1 |
+| Lien de vérification envoyé à l'inscription | [x] | 07/12/2026 | ETU 1 |
+| Renvoi possible du lien | [x] | 07/12/2026 | ETU 1 |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
 | Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
 | Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
@@ -90,13 +90,13 @@ Si le lien n'expirait pas, un ancien e-mail intercepté ou oublié resterait uti
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [x] | … | ETU 1 |
+| Table `AuditLog` ajoutée au schéma | [x] | 07/12/2026 | ETU 1 |
 | Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [x] | … | les deux |
-| Changements de rôle enregistrés | [x] | … | ETU 1 |
-| Écran `/admin/journal` réservé à l'administrateur | [x] | … | ETU 1 |
-| Liste paginée avec filtre par action, utilisateur et date | [x] | … | ETU 1 |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | … | les deux |
+| Suppressions (logiques et définitives) enregistrées | [x] | 07/12/2026 et 08/12/2026 | les deux |
+| Changements de rôle enregistrés | [x] | 07/12/2026 | ETU 1 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 07/12/2026 | ETU 1 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 07/12/2026 | ETU 1 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 07/12/2026 et 08/12/2026 | les deux |
 
 **Liste des actions journalisées et justification de chacune :**
 
@@ -117,10 +117,10 @@ Si le lien n'expirait pas, un ancien e-mail intercepté ou oublié resterait uti
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | … | les deux |
-| Enregistrement automatique à chaque changement de statut | [x] | … | ETU 2 |
-| Affichage chronologique dans le détail d'une commande | [x] | … | ETU 2 |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | … | ETU 2 |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 07/12/2026 | les deux |
+| Enregistrement automatique à chaque changement de statut | [x] | 08/12/2026 | ETU 2 |
+| Affichage chronologique dans le détail d'une commande | [x] | 08/12/2026 | ETU 2 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 08/12/2026 | ETU 2 |
 
 **Transitions autorisées (à compléter) :**
 
@@ -183,6 +183,10 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
+| 07/12/2026 | ≈ 4 h | ETU 1 (funaki302, commits de 14 h 45 à 18 h 37) : squelette du projet, cahier des charges, TO-DO, `schema.sql` (champ `email_verifie_at`, tables `tokens`, `audit_logs`, `order_status_history`), arborescence Phase 3, Phases 4-5 (connexion SQLite, session, utilitaires dont `Mail`), Phase 7 (authentification, vérification d'e-mail, mot de passe oublié complet) et Phase 8 (autorisation) | Limite des demandes de reset et accès non vérifié (relevés le 11/12/2026) | … |
+| 07/12/2026 | ≈ 1 h | ETU 1 (funaki302, commits de 20 h 20 à 21 h 10) : Phase 9 clients, Phase 14 profil (renvoi du lien de vérification, changement d'e-mail et de mot de passe), Phase 15 suppression logique/corbeille/journal des actions, Phase 16 comptes et rôles avec journalisation des changements de rôle | Connexions échouées absentes de `audit_logs` (enregistrées seulement dans `login_attempts`, relevé le 11/12/2026) | … |
+| 07/12/2026–08/12/2026 | ≈ 5 h 30 | ETU 2 (RAKOTOMALALA Sanorana Coralie Christnah, commits de 20 h 42 à 02 h 10) : Phases 1, 5 et 6 (organisation, utilitaires, layout/navigation), Phase 10 catégories/produits, Phases 11-12 boutique et commandes, dont historique des statuts (`OrderModel::historique()`, `TRANSITIONS`, enregistrement automatique dans `CommandeService`, affichage du suivi et du détail) | Tests de refus de transition à consigner (étape 5) | … |
+| 08/12/2026 | ≈ 3 h | ETU 2 (commits de 08 h 35 à 11 h 48) : Phase 15 côté produits/catégories (suppressions journalisées, corbeille), Phases 17-18 (notifications, finitions), avancement du projet | Tests de l'étape 5 et jalon de l'étape 6 à finir | … |
 | 11/12/2026 | 5 min | Lecture de l'avancement partie 1 et des TO-DO (général + ETU004169 + ETU004250) | Verification etat actuel | Aucun blocage technique |
 | 11/12/2026 | 15 min | vérification du code existant par rapport aux étapes 1 à 4 | Implémenter les manques relevés | … |
 | 11/12/2026 | 5 min | rédaction de `CAHIER-DECHARGE/TO-DO/demande.md` (topo des points manquants et tâches restantes) | remplisage de avancement partie 3 | … |
@@ -194,14 +198,14 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) |  Mot de passe oublié, Vérification de l'adresse e-mail, Journal des actions |
+| Membre 2 (ETU 2) | Historique des changements de statut des commandes, Verification etat actuel du projet par rapport aux attentes, completer et gerer avancement |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** Mot de passe oublié, Journal des actions, Historique des changements de statut des commandes
 
 **Difficultés principales :** …
 

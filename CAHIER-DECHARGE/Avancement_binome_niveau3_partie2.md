@@ -25,10 +25,10 @@
 - [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
 - [ ] Vérification de l'adresse e-mail fonctionnelle
 - [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
+- [x] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
+**Points de la partie 1 encore fragiles à corriger avant de continuer :** 1/5
 
 ---
 
@@ -49,11 +49,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | … | ETU 1 |
+| Restauration d'un élément | [x] | … | ETU 1 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | … | ETU 1 |
+| Restauration et suppression définitive écrites dans le journal | [x] | … | ETU 1 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | … | ETU 1 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -69,15 +69,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | … | ETU 1 |
 | Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | … | ETU 1 |
 | Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
 | Calcul des alertes réalisé côté base de données | [ ] | … | … |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur propre a chaque produit
 - Critère d'une commande en retard : …
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
@@ -191,7 +191,7 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
+| Membre 1 (ETU 1) | Corbeille et restauration |
 | Membre 2 (ETU 2) | … |
 
 ---
