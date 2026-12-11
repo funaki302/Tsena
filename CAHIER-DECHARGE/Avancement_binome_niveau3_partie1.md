@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -93,7 +93,7 @@ Changement d'adresse : la nouvelle adresse est rangée dans `users.email_en_atte
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | … | ETU 1 |
-| Connexions échouées enregistrées | [ ] | … | … |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU 1 |
 | Suppressions (logiques et définitives) enregistrées | [x] | … | les deux |
 | Changements de rôle enregistrés | [x] | … | ETU 1 |
 | Écran `/admin/journal` réservé à l'administrateur | [x] | … | ETU 1 |
@@ -112,6 +112,7 @@ Changement d'adresse : la nouvelle adresse est rangée dans `users.email_en_atte
 | Désactivation / réactivation de compte | Elle coupe ou rétablit l'accès d'un compte |
 | Ajustement de stock | Expliquer les entrées/sorties de stock hors commande |
 | Création de compte (gestionnaire par l'admin) | Savoir qui a créé un compte du personnel |
+| Connexion échouée (e-mail inconnu, mauvais mot de passe, compte désactivé, mot de passe actuel faux sur le profil) | Repérer une attaque par essais successifs sur un compte ou depuis une adresse IP. On note l'e-mail saisi, l'IP et le motif, jamais le mot de passe tapé. L'auteur est « Visiteur non connecté », puisque personne n'est connecté (`user_id` NULL). |
 
 ---
 
@@ -156,12 +157,14 @@ Changement d'adresse : la nouvelle adresse est rangée dans `users.email_en_atte
 - La nouvelle adresse est prise par un autre compte avant le clic : rien n'est remplacé et un message clair s'affiche.
 - Le lien de l'adresse actuelle reste valable même si un changement est en cours.
 
+Journal des connexions échouées, le 11/12/2026 par ETU 1, tous conformes : un e-mail inconnu, un mauvais mot de passe pour client1, un compte désactivé (client3) et un mot de passe actuel faux sur le profil (client2) donnent chacun une ligne « Connexion échouée » sur `/admin/journal`, filtrable par action. La ligne indique le motif, l'e-mail saisi et l'IP. Une recherche des trois mots de passe tapés dans `audit_logs` ne trouve aucun résultat.
+
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 

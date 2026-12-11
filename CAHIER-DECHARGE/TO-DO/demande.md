@@ -59,7 +59,10 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
   `LoginAttemptModel`) : au-delà, **ne pas** créer de jeton ni d'e-mail, mais afficher
   **le même message générique** (sinon on révèle que le compte existe). Ajouter les clés
   dans `config_sample.php` et le test associé (étape 5).
-- [ ] ⚠️ **[A] Corriger/vérifier le cas « message identique » en développement** :
+- [x] ✅ **[A] Cas « message identique » en développement** — tranché le 11/12/2026 : le bouton
+  « Ouvrir le lien » est gardé comme simple aide à la simulation, documenté dans le README ;
+  `afficher_liens_mail` à `false` en production et pour le test de l'étape 5.
+  Ancienne description : Corriger/vérifier le cas « message identique » en développement :
   `montrerLienEnDev()` (`AuthController.php:248`) n'affiche le lien que si le compte existe,
   et `afficher_liens_mail => true` est la valeur par défaut de `config_sample.php:86`.
   En démo, un e-mail connu produit donc un flash différent d'un e-mail inconnu.
@@ -133,7 +136,11 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
 
 **Reste à faire :**
 
-- [ ] ⚠️ **[A] Connexions échouées : enregistrées, mais pas dans le journal.**
+- [x] ✅ **[A] Connexions échouées dans le journal** — fait le 11/12/2026 : `audit_logs.user_id` et
+  `cible_id` acceptent NULL, action `connexion_echouee` (`AuditLogModel::connexionEchouee()`) appelée
+  à la connexion (e-mail inconnu, mauvais mot de passe, compte désactivé) et sur le profil
+  (mot de passe actuel faux) ; `LEFT JOIN` dans `lister()`, auteur « Visiteur non connecté ». Testé.
+  Ancienne description : Connexions échouées : enregistrées, mais pas dans le journal.
   Les échecs sont bien écrits dans `login_attempts` (`LoginAttemptModel`, via
   `AuthController.php:91` et `ProfilController.php:231`) — c'est ce qui alimente le blocage
   après 5 échecs/15 min et la « dernière connexion » des comptes. En revanche, **aucune
@@ -227,7 +234,10 @@ entièrement vide), et il n'existe aucun script de test dans le dépôt (recherc
   usage de l'IA, journal de séance, répartition du travail et bilan. Les prérequis niveau 2
   sont déjà cochés dans la copie de travail — attention, le 5ᵉ (« README à jour ») n'est
   vrai qu'après l'ajout ci-dessous.
-- [ ] ⚠️ **[A] `README.md` : ajouter la méthode d'envoi des e-mails** (exigée par l'étape 6,
+- [x] ✅ **[A] `README.md` : méthode d'envoi des e-mails** — fait le 11/12/2026 : section
+  « Envoi des e-mails (simulé) » (mails.log, `url_site`, `afficher_liens_mail`, bouton « Ouvrir le
+  lien » présenté comme simple aide à la simulation, `false` en production, limite des demandes).
+  Ancienne description : ajouter la méthode d'envoi des e-mails (exigée par l'étape 6,
   absente aujourd'hui) : envoi **simulé** dans `app/log/mails.log` (pas de serveur SMTP),
   rôle de `url_site` et d'`afficher_liens_mail` dans `config.php` (copie de
   `config_sample.php`), où trouver les liens en démo, et avertissement « false en production ».
