@@ -94,9 +94,9 @@
 |---|---|---|---|
 | Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
 | Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Activation et désactivation des notifications | [x] | … | ETU 1 |
+| Préférences enregistrées côté serveur | [x] | … | ETU 1 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | … | ETU 1 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
@@ -108,9 +108,9 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | … | … |
+| Saisie du formulaire conservée après l'échec | [x] | … | … |
+| Bouton pour réessayer | [x] | … | … |
 | Détection de l'état en ligne ou hors ligne | [ ] | … | … |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
 
@@ -198,7 +198,7 @@ Une ligne par séance de travail.
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** Corbeille et restauration, Alertes du tableau de bord, Gestion de la perte de connexion
 
 **Difficultés principales du projet :** …
 
