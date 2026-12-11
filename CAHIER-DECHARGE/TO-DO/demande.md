@@ -48,7 +48,10 @@ reset, accès non vérifié, changement d'e-mail), **1 manque de traçabilité**
 
 **Reste à faire :**
 
-- [ ] ❌ **[A] Limite du nombre de demandes de réinitialisation** (ligne « Limite du nombre
+- [x] ✅ **[A] Limite du nombre de demandes de réinitialisation** — fait le 11/12/2026 :
+  `TokenModel::nbRecents()` + contrôle dans `mdpOublie()`, 3 demandes/heure par compte
+  (clés `reset_mdp_max` et `reset_mdp_fenetre_min` dans `config_sample.php`), testé.
+  Ancienne description : (ligne « Limite du nombre
   de demandes par adresse ou par période » de l'avancement) : aujourd'hui `mdpOublie()`
   (`AuthController.php:226-254`) crée un jeton et un e-mail **à chaque POST**, sans aucun
   compteur — spam de liens illimité. Implémenter p. ex. max. 3 demandes/heure par e-mail

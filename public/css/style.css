@@ -40,13 +40,14 @@ svg { flex: none; }
 /* ── Messages (icône + texte + couleur, jamais la couleur seule) — design/Comptes.dc.html ─────── */
 .messages { display: flex; flex-direction: column; gap: 12px; }
 .flash { display: flex; gap: 12px; align-items: center; padding: 14px 16px 14px 18px; border-radius: 4px; border: 1px solid transparent; font-size: 14px; line-height: 1.5; }
-.flash > span { flex: 1; }
+.flash > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } /* un mot très long (adresse) revient à la ligne au lieu de déborder */
 .flash-succes { background: #E6F4EA; color: #14532D; border-color: #B7DFC3; }
 .flash-erreur { background: #FDECEC; color: #8A1C14; border-color: #F0C7C3; align-items: flex-start; }
 .flash-alerte { background: #FFF4DB; color: #5C3A00; border-color: #F0D9A8; }
 .flash-info   { background: #E6F0FF; color: #173E80; align-items: flex-start; padding: 14px 16px; }
 .flash-action { margin: 0 0 0 auto; }
-.flash-action .lien-bouton { min-height: 24px; font-weight: 600; color: inherit; }
+.flash-action .lien-bouton, a.flash-action { min-height: 24px; font-weight: 600; color: inherit; white-space: nowrap; }
+a.flash-action { align-self: center; text-decoration: underline; }
 .flash-fermer { width: 44px; min-width: 44px; height: 44px; border: 0; border-radius: 4px; background: transparent; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
 .flash-fermer:hover { background: rgb(0 0 0 / 8%); }
 

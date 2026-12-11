@@ -55,7 +55,7 @@
 | Page de saisie du nouveau mot de passe | [x] | … | ETU 1 |
 | Jeton à usage unique, invalidé après emploi | [x] | … | ETU 1 |
 | Message identique que le compte existe ou non | [x] | … | ETU 1 |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 1 |
 
 **Choix à justifier :**
 
@@ -142,7 +142,7 @@ Si le lien n'expirait pas, un ancien e-mail intercepté ou oublié resterait uti
 | Jeton de réinitialisation expiré | Refusé avec un message clair | … |
 | Jeton de réinitialisation déjà utilisé | Refusé | … |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
+| Plusieurs demandes rapprochées | Limite appliquée | Conforme (11/12/2026, ETU 1) : 5 demandes de suite pour client1. Les 3 premières créent un lien, les 4ᵉ et 5ᵉ ne créent ni jeton ni e-mail (3 jetons en base, 3 e-mails dans `mails.log`), et le message affiché reste le même. Limite : 3 demandes par compte et par heure (`reset_mdp_max`, `reset_mdp_fenetre_min`). |
 | Accès au journal avec un compte non administrateur | Refus (403) | … |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 

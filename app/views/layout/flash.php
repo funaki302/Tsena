@@ -19,7 +19,9 @@ if ($messagesFlash === []) {
 		<div class="flash flash-<?= e($m['type']) ?>" role="<?= $m['type'] === 'erreur' ? 'alert' : 'status' ?>">
 			<?= icone_message($m['type']) ?>
 			<span><?= e($m['message']) ?></span>
-			<?php if (!empty($m['action'])): ?>
+			<?php if (!empty($m['action']) && ($m['action']['methode'] ?? 'post') === 'get'): ?>
+				<a class="flash-action lien-bouton" href="<?= e($m['action']['url']) ?>"><?= e($m['action']['libelle']) ?></a>
+			<?php elseif (!empty($m['action'])): ?>
 				<form method="post" data-anti-double action="<?= e($m['action']['url']) ?>" class="flash-action">
 					<?= Csrf::champ() ?>
 					<button type="submit" class="lien-bouton"><?= e($m['action']['libelle']) ?></button>

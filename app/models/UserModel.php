@@ -19,7 +19,7 @@ use Throwable;
 class UserModel implements Corbeillable
 {
     /** Colonnes « publiques » d'un compte (JAMAIS mot_de_passe). */
-    private const COLONNES = 'u.id, u.nom, u.prenom, u.email, u.role, u.email_verifie_at, u.langue, u.notif_email, u.actif, u.created_at';
+    private const COLONNES = 'u.id, u.nom, u.prenom, u.email, u.role, u.email_verifie_at, u.email_en_attente, u.langue, u.notif_email, u.actif, u.created_at';
 
     protected PdoWrapper $db;
 
@@ -182,16 +182,58 @@ class UserModel implements Corbeillable
     }
 
     /**
-     * Nouvel e-mail : il redevient NON vérifié (un nouveau lien est envoyé) ; la fiche client suit.
-     * Lève une PDOException 23000 si l'adresse a été prise entre-temps (contrainte UNIQUE).
+     * Changement d'e-mail, 1re étape : la nouvelle adresse est seulement MISE EN ATTENTE.
+     * L'adresse actuelle reste celle de connexion (et reste vérifiée) jusqu'à la confirmation par le lien.
      */
-    public function changerEmail(int $id, string $email): void
+    public function demanderChangementEmail(int $id, string $email): void
     {
+        $this->db->runQuery(
+            'UPDATE users SET email_en_attente = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
+            [trim($email), $id]
+        );
+    }
+
+    /** Annule la demande de changement d'e-mail en cours (l'adresse actuelle ne bouge pas). */
+    public function annulerChangementEmail(int $id): void
+    {
+        $this->db->runQuery(
+            'UPDATE users SET email_en_attente = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND email_en_attente IS NOT NULL',
+            [$id]
+        );
+    }
+
+    /**
+     * Clic sur un lien de vérification qui confirme l'adresse $email :
+     * - c'est l'adresse actuelle      → elle est marquée vérifiée ;
+     * - c'est l'adresse en attente    → elle REMPLACE l'adresse actuelle (vérifiée), la fiche client suit ;
+     * - ni l'une ni l'autre (demande annulée ou remplacée entre-temps) → rien, renvoie null.
+     * Lève une PDOException 23000 si la nouvelle adresse a été prise entre-temps par un autre compte (contrainte UNIQUE).
+     *
+     * @return array{resultat: 'verifiee'|'remplacee', ancienne: string}|null
+     */
+    public function confirmerEmail(int $id, ?string $email): ?array
+    {
+        $compte = $this->trouverParId($id);
+        if ($compte === null) {
+            return null;
+        }
+        $ancienne = (string) $compte['email'];
+        // Ancien lien sans adresse enregistrée : il confirme l'adresse actuelle.
+        if ($email === null || mb_strtolower($email) === mb_strtolower($ancienne)) {
+            $this->marquerEmailVerifie($id);
+            return ['resultat' => 'verifiee', 'ancienne' => $ancienne];
+        }
+        if ($compte['email_en_attente'] === null || mb_strtolower($email) !== mb_strtolower((string) $compte['email_en_attente'])) {
+            return null;
+        }
+
         $this->db->beginTransaction();
         try {
             $this->db->runQuery(
-                'UPDATE users SET email = ?, email_verifie_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND deleted_at IS NULL',
-                [$email, $id]
+                'UPDATE users SET email = email_en_attente, email_en_attente = NULL, email_verifie_at = CURRENT_TIMESTAMP,
+                        updated_at = CURRENT_TIMESTAMP
+                  WHERE id = ? AND email_en_attente = ? AND deleted_at IS NULL',
+                [$id, $email]
             );
             $this->db->runQuery(
                 'UPDATE customers SET email = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND deleted_at IS NULL',
@@ -202,6 +244,7 @@ class UserModel implements Corbeillable
             $this->db->rollBack();
             throw $e;
         }
+        return ['resultat' => 'remplacee', 'ancienne' => $ancienne];
     }
 
     /** Préférences enregistrées EN BASE (elles suivent l'utilisateur d'un appareil à l'autre) [Besoin 9]. */

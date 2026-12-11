@@ -88,6 +88,8 @@ return [
 		'session_duree_inactivite' => 1800,  // 30 min sans activité → déconnexion [Besoin 1]
 		'tentatives_max'           => 5,     // échecs de connexion avant blocage [Besoin 1]
 		'tentatives_fenetre_min'   => 15,    // durée du blocage, en minutes
+		'reset_mdp_max'            => 3,     // demandes « mot de passe oublié » par compte sur la fenêtre ci-dessous
+		'reset_mdp_fenetre_min'    => 60,    // fenêtre de la limite, en minutes
 		'par_page'                 => 12,    // 12 cartes produit = grille 4×3 ou 3×4 [Besoin 4]
 		'frais_livraison'          => 3000,  // Ar
 		'commande_minimum'         => 5000,  // Ar
