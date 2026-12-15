@@ -19,7 +19,7 @@
 | 3 | Codes HTTP et erreurs JSON | Fait | 20 | feat(api): réponses d'erreur JSON |
 | 4 | POST, PUT, DELETE | Fait | 40 | feat(api): création, modification, suppression |
 | 5 | Validation et format d'erreur v1 | Fait | 35 | feat(api): validation partagée |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 6 | Pourquoi versionner (exercice) | À faire | 22 | suivi: Partie 6 |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
