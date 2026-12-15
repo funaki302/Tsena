@@ -188,12 +188,12 @@ Content-Type: application/json
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` |  | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | L'ajout de nouveau champ ne touche aux champs deja existant; donc, cela ne cause pas vraiment deconflit. |
+| 2 | Renommer `date_cmd` en `date_commande` | cassant | Lors de la recuperation ou affichage des donnees, les fonctions d'avant ne reconnaitrons pas que `date_cmd` deviens `date_commande`, ce qui necessite des mofications tres precis. |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | cassant | Le changement de type d'un champ provoque des erreurs dans l'utilisation de ce champ au paravant. |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Comme il est facultatif, ca ne derrange pas. |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | cassant | Pour ceux qui attendait les donnees brut (ex: $commandes), ils auront besoin de lire data pour obtinir $commandes, ce qui entraine des erreurs d'interpretation. |
+| 6 | Renvoyer 404 au lieu d'une liste vide | cassant | Cela pourait perturber l'interpretation du client, il croit qu'il y a erreur alors que la liste est simplement vide. |
 
 ---
 
