@@ -11,6 +11,7 @@
  * @var flight\net\Router $router
  */
 
+use app\api\DeprecationMiddleware;
 use app\api\v1\CommandeControllerV1;
 use app\api\v2\CommandeControllerV2;
 use flight\net\Router;
@@ -21,7 +22,7 @@ $router->group('/api/v1', function (Router $router) {
 	$router->post('/commandes', [CommandeControllerV1::class, 'creer']);
 	$router->put('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'modifier']);
 	$router->delete('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'supprimer']);
-});
+}, [DeprecationMiddleware::class]); // v1 dépréciée : en-têtes Deprecation, Sunset et Link (partie 8)
 
 $router->group('/api/v2', function (Router $router) {
 	$router->get('/commandes', [CommandeControllerV2::class, 'lister']);

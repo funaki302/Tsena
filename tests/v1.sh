@@ -61,6 +61,11 @@ appel 14_verbe_non_prevu    -X PATCH "$BASE/commandes/1"
 
 php DATA-BASE/init.php >/dev/null
 
+# Partie 8 : les en-têtes de dépréciation doivent être sur la v1, et seulement sur elle.
+entetes() { curl -s -i "$1" | tr -d '\r' | grep -ciE '^(Deprecation|Sunset|Link):'; }
+echo "En-têtes de dépréciation (Deprecation, Sunset, Link) :"
+echo "  v1 : $(entetes "$BASE/commandes")/3   v1 route inconnue : $(entetes "$BASE/inconnu")/3   v2 : $(entetes "${BASE%/v1}/v2/commandes")/0"
+
 if [ "$DOSSIER" = "$REFERENCE" ]; then
 	echo "Référence enregistrée dans $REFERENCE ($(ls "$REFERENCE" | wc -l) réponses)."
 	exit 0

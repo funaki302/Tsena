@@ -19,9 +19,9 @@
 | 3 | Codes HTTP et erreurs JSON | Fait | 20 | feat(api): réponses d'erreur JSON |
 | 4 | POST, PUT, DELETE | Fait | 40 | feat(api): création, modification, suppression |
 | 5 | Validation et format d'erreur v1 | Fait | 35 | feat(api): validation partagée |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 6 | Pourquoi versionner (exercice) | Fait | | (dans le commit de la partie 8) |
 | 7 | Version 2 | Fait | 50 | feat(api): version 2 |
-| 8 | Dépréciation de la v1 | À faire | | |
+| 8 | Dépréciation de la v1 | Fait | 12 | feat(api): dépréciation de la v1 |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
 
@@ -192,8 +192,23 @@ Codes d'erreur v2 : `VALIDATION` et `CORPS_INVALIDE` (400), `INTROUVABLE` et `RO
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+$ curl -i http://localhost:8000/api/v1/commandes | head -n 12
+HTTP/1.1 200 OK
+...
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2/commandes>; rel="successor-version"
+Content-Type: application/json
+
+$ curl -i http://localhost:8000/api/v1/commandes/3      → Link: </api/v2/commandes/3>; rel="successor-version"
+$ curl -i http://localhost:8000/api/v1/inconnu          → 404, mêmes en-têtes, Link: </api/v2>
+$ curl -i http://localhost:8000/api/v2/commandes        → 200, aucun en-tête de dépréciation
+$ curl -i http://localhost:8000/api/v9/commandes        → 404 {"erreur":{"code":"ROUTE_INTROUVABLE",...}}
 ```
+
+`app/api/DeprecationMiddleware.php` est posé sur le groupe `/api/v1`. Les erreurs générales de la v1 (route inconnue, verbe non prévu, erreur interne) ne passent pas par les middlewares du groupe : elles reçoivent les mêmes en-têtes depuis `Reponse::erreurSelonVersion()`. Le lien `Link` donne la même ressource en v2 quand elle existe.
+
+`tests/v1.sh` relancé : les 14 corps et codes sont toujours identiques à la référence, et le script vérifie maintenant les en-têtes (3/3 sur la v1, 0 sur la v2). `tests/v2.sh` : 32/32.
 
 ---
 
@@ -201,12 +216,12 @@ Codes d'erreur v2 : `VALIDATION` et `CORPS_INVALIDE` (400), `INTROUVABLE` et `RO
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` |  | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | Compatible | Un client existant ignore un champ qu'il ne connaît pas : tous les champs qu'il lisait sont toujours là, avec le même nom et le même type. |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Un client qui lit `date_cmd` ne le trouve plus et reçoit une valeur vide. |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | Cassant | Le champ garde son nom mais change de type : un client qui fait un calcul ou un affichage avec un nombre reçoit un objet. |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Un client qui ne l'envoie pas reçoit exactement la même réponse qu'avant. |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | Cassant | Le client attend une liste et reçoit un objet : sa boucle sur les commandes ne fonctionne plus. |
+| 6 | Renvoyer 404 au lieu d'une liste vide | Cassant | Un client qui recevait `200` et `[]` voit maintenant une erreur : il affiche un message d'erreur au lieu de « aucune commande ». |
 
 ---
 

@@ -51,6 +51,9 @@ final class Reponse
 	{
 		$chemin = parse_url($this->app->request()->url, PHP_URL_PATH) ?: '/';
 		if ($chemin === '/api/v1' || str_starts_with($chemin, '/api/v1/')) {
+			// Ces erreurs ne passent pas par le middleware du groupe. Une route v1 inconnue n'a pas d'équivalent
+			// en v2 : le lien de remplacement pointe alors vers la racine de la v2.
+			DeprecationMiddleware::ajouterEntetes($this->app, $code === 404 ? '/api/v2' : null);
 			$this->erreur($message, $code);
 			return;
 		}
