@@ -20,7 +20,7 @@
 | 4 | POST, PUT, DELETE | Fait | 40 | feat(api): création, modification, suppression |
 | 5 | Validation et format d'erreur v1 | Fait | 35 | feat(api): validation partagée |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | Fait | | |
+| 7 | Version 2 | Fait | 50 | feat(api): version 2 |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
