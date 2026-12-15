@@ -197,6 +197,68 @@ class OrderModel
         );
     }
 
+    /**
+     * Règles de gestion d'une commande (partie 5 du TP), communes à l'API et au formulaire web.
+     *
+     * Champs adaptés à notre schéma, avec les noms du format v1 : customer_id (clé étrangère vers
+     * customers — le « client » du TP est un nom libre, inexprimable ici), montant (colonne total,
+     * en Ariary), statut (liste self::STATUTS) et date_cmd (jour local de created_at, AAAA-MM-JJ).
+     * Sans $complete, seuls les champs présents sont contrôlés : c'est ce qu'utilise le formulaire
+     * web du statut, qui ne soumet que ce champ. L'appelant API (POST/PUT, partie 4) passera
+     * $complete = true pour exiger aussi customer_id et montant.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, string> erreurs par champ, message SANS le préfixe « champ : »
+     */
+    public function valider(array $data, bool $complete = false): array
+    {
+        $erreurs = [];
+
+        $clientId = $data['customer_id'] ?? null;
+        if ($clientId === null || $clientId === '') {
+            if ($complete) {
+                $erreurs['customer_id'] = 'obligatoire';
+            }
+        } elseif (($entier = $this->entierOuNull($clientId)) === null || $entier < 1) {
+            $erreurs['customer_id'] = 'entier positif attendu';
+        }
+
+        $montantPresent = array_key_exists('montant', $data) || array_key_exists('total', $data);
+        if (!$montantPresent) {
+            if ($complete) {
+                $erreurs['montant'] = 'obligatoire';
+            }
+        } elseif (($entier = $this->entierOuNull($data['montant'] ?? $data['total'])) === null || $entier < 0) {
+            $erreurs['montant'] = 'entier positif attendu';
+        }
+
+        if (array_key_exists('statut', $data)) {
+            $statut = $data['statut'];
+            if (!is_string($statut) || !in_array($statut, self::STATUTS, true)) {
+                $erreurs['statut'] = 'statut invalide';
+            }
+        }
+
+        if (array_key_exists('date_cmd', $data) && $data['date_cmd'] !== null) {
+            $date = $data['date_cmd'];
+            $jour = is_string($date) ? DateTimeImmutable::createFromFormat('!Y-m-d', $date) : false;
+            if ($jour === false || $jour->format('Y-m-d') !== $date) {
+                $erreurs['date_cmd'] = 'date invalide (AAAA-MM-JJ attendu)';
+            }
+        }
+
+        return $erreurs;
+    }
+
+    /** Entier JSON ou chaîne d'entiers (« 15000 »), null sinon — les montants sont des entiers, jamais des flottants. */
+    private function entierOuNull(mixed $valeur): ?int
+    {
+        if (is_int($valeur)) {
+            return $valeur;
+        }
+        return is_string($valeur) && preg_match('/^-?\d{1,15}$/', trim($valeur)) === 1 ? (int) trim($valeur) : null;
+    }
+
     /** Commande pour le personnel, ou null si elle n’existe pas ou a été supprimée. */
     public function trouver(int $id): ?array
     {

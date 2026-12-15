@@ -132,6 +132,15 @@ class OrderController extends BaseController
     public function changerStatut(string $id): void
     {
         $nouveau = $this->champ('statut');
+
+        // Même règle que l'API (partie 5 du TP) : la liste des statuts autorisés vit dans OrderModel::valider().
+        $erreurs = $this->commandes->valider(['statut' => $nouveau]);
+        if ($erreurs !== []) {
+            Flash::ajouter('erreur', 'statut : ' . reset($erreurs));
+            $this->app->redirect('/gestion/commandes/' . (int) $id);
+            return;
+        }
+
         $userId = Auth::id();
         try {
             if ($userId === null) {
