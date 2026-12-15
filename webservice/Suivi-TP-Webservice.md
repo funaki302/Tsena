@@ -16,7 +16,7 @@
 | 0 | Préparation | Fait | 5 | les todo |
 | 1 | Isoler le modèle | Fait | | deja adapter a notre structure de depart |
 | 2 | Première route API v1 | Fait | 55 | feat(api): GET /api/v1/commandes |
-| 3 | Codes HTTP et erreurs JSON | Fait | | |
+| 3 | Codes HTTP et erreurs JSON | Fait | 20 | feat(api): réponses d'erreur JSON |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
