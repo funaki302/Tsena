@@ -190,3 +190,6 @@ $router->group('', function (Router $router) {
 	}, [AuthMiddleware::class]);
 
 }, [SecurityHeadersMiddleware::class, CsrfMiddleware::class]);
+
+// API REST (TP webservices) : groupes /api/v1 et /api/v2, sans jeton CSRF.
+require dirname(__DIR__) . '/api/routes.php';

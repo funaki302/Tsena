@@ -1,6 +1,6 @@
 # Suivi — TP Webservices REST avec versions
 
-**Binôme** : ………………………………………………
+**Binôme** : ETU004169 et ETU004250
 **Classe / promotion** : ………………………………………………
 **Dépôt Git** : ………………………………………………
 
@@ -13,9 +13,9 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
-| 1 | Isoler le modèle | À faire | | |
-| 2 | Première route API v1 | À faire | | |
+| 0 | Préparation | Fait | | tag `v0` |
+| 1 | Isoler le modèle | Fait (déjà en place) | | — |
+| 2 | Première route API v1 | Fait | | |
 | 3 | Codes HTTP et erreurs JSON | À faire | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
@@ -34,8 +34,21 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+$ curl -i http://localhost:8000/api/v1/commandes
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+[{"id":1,"numero":"CMD-2026-000001","client":"Hery Randria","montant":38500,"statut":"livree","date_cmd":"2026-11-17"},
+ {"id":2,"numero":"CMD-2026-000002","client":"Fanja Rabe","montant":30000,"statut":"livree","date_cmd":"2026-11-20"}, ...]
+
+$ curl -i http://localhost:8000/api/v1/commandes/2
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{"id":2,"numero":"CMD-2026-000002","client":"Fanja Rabe","montant":30000,"statut":"livree","date_cmd":"2026-11-20"}
 ```
+
+Partie 1 : rien à faire. Le SQL était déjà dans les modèles (`app/models/OrderModel.php`, `app/services/CommandeService.php`), aucune route ni vue n'en contient. L'API réutilise ces mêmes fonctions.
 
 ### Partie 3 — 404 JSON
 
@@ -86,7 +99,11 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Elle renvoie `[]` (une liste vide) avec le code 200. C'est du JSON valide : testé en masquant toutes les commandes de la base.
+
+**Partie 2 — Comparez la page `/gestion/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?**
+
+Identiques : le numéro, le nom du client, le montant total et le statut de chaque commande. Différences : la page montre le montant mis en forme (« 38 500 Ar »), le statut en français (« Livrée »), la date avec l'heure, le nombre d'articles et le mode de réception ; elle est paginée et protégée (personnel connecté). Le JSON donne des valeurs brutes (montant en nombre entier, statut en code `livree`, date `AAAA-MM-JJ`), toutes les commandes d'un coup, et ne montre ni e-mail ni téléphone du client.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
