@@ -37,6 +37,22 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 (commande + réponse)
 curl.exe -i http://localhost:8000/api/v1/commandes :
 [{"id":1,"numero":"CMD-2026-000001","client":"Hery Randria","montant":38500,"statut":"livree","date_cmd":"2026-11-17"},{"id":2,"numero":"CMD-2026-000002","client":"Fanja Rabe","montant":30000,"statut":"livree","date_cmd":"2026-11-20"},{"id":3,"numero":"CMD-2026-000003","client":"Jean Rakotobe","montant":104000,"statut":"livree","date_cmd":"2026-11-23"},{"id":4,"numero":"CMD-2026-000004","client":"Tojo Andrianina","montant":51000,"statut":"livree","date_cmd":"2026-11-27"},{"id":5,"numero":"CMD-2026-000005","client":"Hery Randria","montant":50200,"statut":"livree","date_cmd":"2026-12-01"},{"id":6,"numero":"CMD-2026-000006","client":"Mialy Razafy","montant":26000,"statut":"annulee","date_cmd":"2026-12-03"},{"id":7,"numero":"CMD-2026-000007","client":"Fanja Rabe","montant":23600,"statut":"prete","date_cmd":"2026-12-10"},{"id":8,"numero":"CMD-2026-000008","client":"Lalao Ravao","montant":30500,"statut":"prete","date_cmd":"2026-12-11"},{"id":9,"numero":"CMD-2026-000009","client":"Tojo Andrianina","montant":38500,"statut":"en_preparation","date_cmd":"2026-12-12"},{"id":10,"numero":"CMD-2026-000010","client":"Hery Randria","montant":32200,"statut":"en_preparation","date_cmd":"2026-12-13"},{"id":11,"numero":"CMD-2026-000011","client":"Mialy Razafy","montant":35000,"statut":"confirmee","date_cmd":"2026-12-13"},{"id":12,"numero":"CMD-2026-000012","client":"Jean Rakotobe","montant":22500,"statut":"confirmee","date_cmd":"2026-12-14"},{"id":13,"numero":"CMD-2026-000013","client":"Fanja Rabe","montant":18000,"statut":"en_attente","date_cmd":"2026-12-14"},{"id":14,"numero":"CMD-2026-000014","client":"Tojo Andrianina","montant":13500,"statut":"en_attente","date_cmd":"2026-12-15"},{"id":15,"numero":"CMD-2026-000015","client":"Lalao Ravao","montant":42000,"statut":"en_attente","date_cmd":"2026-12-15"},{"id":16,"numero":"CMD-2026-000016","client":"Funaki Live","montant":12000,"statut":"en_attente","date_cmd":"2026-12-15"}]
+
+
+curl.exe -i http://localhost:8000/api/v1/commandes/2
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:09:57 GMT
+Connection: close
+X-Powered-By: PHP/8.2.12
+Set-Cookie: tracy-session=ab5ce38888; expires=Wed, 15 Dec 2027 13:09:57 GMT; Max-Age=31557600; path=/; HttpOnly
+Set-Cookie: tsena_session=5ffuh2cfe3ns0ettv8o1p3163s; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"id":2,"numero":"CMD-2026-000002","client":"Fanja Rabe","montant":30000,"statut":"livree","date_cmd":"2026-11-20"}
 ```
 
 ### Partie 3 — 404 JSON
