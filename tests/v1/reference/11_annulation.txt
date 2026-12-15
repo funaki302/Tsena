@@ -1,0 +1,2 @@
+HTTP 200
+{"id":16,"numero":"CMD-2026-000016","client":"Hery Randria","montant":19600,"statut":"annulee","date_cmd":"AAAA-MM-JJ"}

@@ -20,7 +20,7 @@
 | 4 | POST, PUT, DELETE | Fait | 40 | feat(api): création, modification, suppression |
 | 5 | Validation et format d'erreur v1 | Fait | 35 | feat(api): validation partagée |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
-| 7 | Version 2 | À faire | | |
+| 7 | Version 2 | Fait | | |
 | 8 | Dépréciation de la v1 | À faire | | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
@@ -173,8 +173,21 @@ Content-Type: application/json
 ### Partie 7 — Liste v2 avec pagination et filtre
 
 ```
-(commande + réponse)
+$ curl -s "http://localhost:8000/api/v2/commandes?page=1&limite=2&statut=livree"
+{"data":[{"id":1,"numero":"CMD-2026-000001","client":"Hery Randria","montant":{"valeur":38500,"devise":"MGA"},"statut":"livree","date_commande":"2026-11-17"},
+         {"id":2,"numero":"CMD-2026-000002","client":"Fanja Rabe","montant":{"valeur":30000,"devise":"MGA"},"statut":"livree","date_commande":"2026-11-20"}],
+ "meta":{"page":1,"limite":2,"total":5}}
+
+$ curl -s "http://localhost:8000/api/v2/commandes?statut=payee&limite=500"
+{"erreur":{"code":"VALIDATION","message":"Paramètres de liste invalides","champs":{"limite":"entier entre 1 et 100 attendu","statut":"statut invalide"}}}
+
+$ curl -s http://localhost:8000/api/v1/commandes      # inchangé
+[{"id":1,"numero":"CMD-2026-000001","client":"Hery Randria","montant":38500,"statut":"livree","date_cmd":"2026-11-17"}, ...]
 ```
+
+Tests : `bash tests/v2.sh` vérifie les six changements du cahier (32 vérifications, toutes réussies) ; `bash tests/v1.sh` compare la v1 à sa référence (14 réponses, toutes identiques).
+
+Codes d'erreur v2 : `VALIDATION` et `CORPS_INVALIDE` (400), `INTROUVABLE` et `ROUTE_INTROUVABLE` (404), `METHODE_NON_AUTORISEE` (405), `CONFLIT` (409), `ERREUR_INTERNE` (500). Une version inexistante (`/api/v9/...`) répond au format v2.
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
@@ -205,15 +218,15 @@ Content-Type: application/json
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+Parce que les deux versions demandent les mêmes données : seule leur présentation change. Le SQL est dans `OrderModel` et `CommandeService`, appelés par la v1, la v2 et les pages web. La différence est faite après, par un présentateur par version (`CommandePresenterV1` / `CommandePresenterV2`). Notre modèle avait même déjà le filtre par statut, la limite et le décalage : la pagination de la v2 n'a demandé aucune modification du modèle.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+Un seul fichier : `app/models/OrderModel.php`, dans `valider()` (ou `CommandeService` pour une règle liée au stock ou aux étapes du statut). La règle s'applique alors à la fois à la v1, à la v2 et au formulaire web. Seule la façon d'afficher l'erreur diffère : un message en v1, le détail par champ en v2.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Le filtre `?statut=` (changement 5) : c'est un paramètre facultatif, un client v1 qui ne l'envoie pas reçoit la même réponse. On ne l'a pas fait parce que la v1 est figée : elle va être dépréciée (partie 8), et toute nouveauté va dans la v2 pour pousser les clients à y passer. La pagination, elle, aurait cassé la v1 : sans paramètre, un client ne recevrait plus que 10 commandes au lieu de toutes.
 
 ---
 
@@ -221,12 +234,14 @@ Content-Type: application/json
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | oui | |
+| Un élément | oui | |
+| Élément inexistant (404) | oui | |
+| Création | oui | |
+| Validation (400) | oui | |
+| Suppression | oui | |
+
+Le script `tests/v1.sh` compare 14 réponses (code + corps) : les 6 ci-dessus, plus route inconnue, corps JSON cassé, changement de statut, transition interdite, suppression refusée, annulation, lecture après suppression et verbe non prévu (405). Référence enregistrée **avant** d'écrire la v2 (`tests/v1/reference/`), puis comparée après chaque étape : aucune différence. Seule adaptation : les dates du seed dépendent du jour, le script remplace donc une date bien formée par `AAAA-MM-JJ` avant de comparer.
 
 ---
 
@@ -237,9 +252,9 @@ Content-Type: application/json
 | 4 | Le format du TP (montant libre, client en texte) ne convient pas à nos commandes : le montant est calculé et le stock doit suivre. | Le POST reçoit le client, les produits et les quantités ; le montant reste calculé par le serveur. Le PUT ne change que le statut. |
 | 4 | Une commande en cours ne peut pas être supprimée sans fausser le stock. | DELETE refusé (409) tant qu'elle n'est pas livrée ou annulée. 409 n'est pas dans le tableau du TP : il signifie « demande correcte mais impossible dans l'état actuel ». |
 | 4 | Flight répond aux verbes non prévus (405) et aux erreurs (500) en texte ou en HTML. | Réponses JSON pour toutes les adresses `/api`, sans détail technique. |
-| | | |
-| | | |
-| | | |
+| 7 | `tests/v1.sh` disait « le serveur ne répond pas » alors qu'il tournait : sous Git Bash, l'option `MSYS_NO_PATHCONV=1` faisait passer `/dev/null` tel quel au curl de Windows, qui ne pouvait pas y écrire. | Option retirée du script : elle n'y servait à rien. |
+| 7 | Dans `tests/v2.sh`, la condition à vérifier était passée à PHP en trois morceaux : tous les tests échouaient alors que les réponses étaient justes. | La condition est passée comme un seul argument ; vérifié qu'une condition fausse est bien vue comme un échec. |
+| 7 | Les dates du seed changent chaque jour : la référence de la v1 aurait été fausse dès le lendemain. | `tests/v1.sh` remplace une date au bon format par `AAAA-MM-JJ` avant de comparer. |
 
 ---
 
@@ -249,13 +264,12 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| 2 et 4 | Claude (Anthropic) | Réutiliser les fonctions existantes du modèle pour l'API plutôt que d'en écrire de nouvelles ; écrire les routes POST, PUT, DELETE. | Adaptée : le format du TP a été changé pour nos commandes (montant calculé par le serveur, seul le statut modifiable, suppression seulement des commandes terminées). | curl sur chaque route et chaque code d'erreur ; commande créée par l'API vérifiée sur la page web du gestionnaire. |
+| 7 | Claude (Anthropic) | Écrire la v2 (présentateur, contrôleur, erreurs détaillées) et les scripts `tests/v1.sh` et `tests/v2.sh`. | Adaptée : référence de la v1 enregistrée avant d'écrire la v2, dates normalisées dans la comparaison. | `tests/v1.sh` (14 réponses identiques) et `tests/v2.sh` (32 vérifications réussies). |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+Le script `tests/v2.sh` proposé passait la condition à vérifier à PHP en trois morceaux séparés au lieu d'un seul texte : PHP refusait le code et les 31 tests échouaient, alors que les réponses de l'API étaient justes. On l'a vu en lisant le message d'erreur (« Unclosed '(' ») et en regardant les réponses affichées. Après correction, on a aussi vérifié qu'une condition fausse donne bien un échec, pour être sûr que le test ne réussit pas toujours.
 
 ---
 

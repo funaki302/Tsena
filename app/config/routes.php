@@ -29,9 +29,10 @@ $app->map('notFound', static function () use ($app): void {
     (new SecurityHeadersMiddleware($app))->before([]);
     $app->response()->cache(0);
 
-    // API (partie 3 du TP) : une URL inconnue sous /api répond en JSON, jamais en page HTML.
+    // API (partie 3 du TP) : une URL inconnue sous /api répond en JSON, jamais en page HTML
+    // (format d'erreur v1 sous /api/v1, format v2 ailleurs — /api/v9 compris).
     if (Reponse::estRequeteApi($app)) {
-        (new Reponse($app))->erreur('Route introuvable', 404);
+        (new Reponse($app))->erreurSelonVersion('ROUTE_INTROUVABLE', 'Route introuvable', 404);
         return;
     }
 
@@ -64,7 +65,7 @@ $app->map('methodNotFound', static function (flight\net\Route $route) use ($app)
         }
         $methodes = array_values(array_unique($methodes));
         $app->response()->header('Allow', implode(', ', $methodes));
-        (new Reponse($app))->erreur('Méthode non autorisée sur cette route. Méthodes acceptées : ' . implode(', ', $methodes), 405);
+        (new Reponse($app))->erreurSelonVersion('METHODE_NON_AUTORISEE', 'Méthode non autorisée sur cette route. Méthodes acceptées : ' . implode(', ', $methodes), 405);
         $app->response()->send();
         return;
     }
@@ -93,7 +94,7 @@ $app->map('error', static function (Throwable $erreur) use ($app): void {
     // API : même journal, mais réponse JSON sans aucun détail technique (seulement le code d'incident).
     if (Reponse::estRequeteApi($app)) {
         $app->response()->clearBody();
-        (new Reponse($app))->erreur('Erreur interne. Code d’incident : ' . $codeIncident, 500);
+        (new Reponse($app))->erreurSelonVersion('ERREUR_INTERNE', 'Erreur interne. Code d’incident : ' . $codeIncident, 500);
         $app->response()->send();
         return;
     }
