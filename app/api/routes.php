@@ -1,0 +1,20 @@
+<?php
+
+/**
+ * Routes de l'API REST (TP webservices).
+ *
+ * Elles sont volontairement hors du groupe des pages web : pas de jeton CSRF ni de session à fournir.
+ * Les contrôleurs d'API appellent les mêmes modèles que les pages web ; seule la sortie change (JSON).
+ *
+ * Chargé à la fin de app/config/routes.php.
+ *
+ * @var flight\net\Router $router
+ */
+
+use app\api\v1\CommandeControllerV1;
+use flight\net\Router;
+
+$router->group('/api/v1', function (Router $router) {
+	$router->get('/commandes', [CommandeControllerV1::class, 'lister']);
+	$router->get('/commandes/@id:[0-9]+', [CommandeControllerV1::class, 'lire']);
+});
