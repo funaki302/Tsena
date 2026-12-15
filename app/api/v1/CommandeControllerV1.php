@@ -68,6 +68,9 @@ class CommandeControllerV1
 			return;
 		}
 
+		if ($this->repondreSiInvalide($data)) {
+			return;
+		}
 		if (!isset($data['client_id']) || !is_int($data['client_id'])) {
 			$this->reponse->erreur('client_id : entier obligatoire', 400);
 			return;
@@ -116,6 +119,9 @@ class CommandeControllerV1
 			return;
 		}
 
+		if ($this->repondreSiInvalide($data)) {
+			return;
+		}
 		if (!isset($data['statut']) || !is_string($data['statut'])) {
 			$this->reponse->erreur('statut : obligatoire', 400);
 			return;
@@ -168,6 +174,24 @@ class CommandeControllerV1
 		);
 
 		$this->app->response()->status(204); // aucun corps avec un 204
+	}
+
+	/**
+	 * Validation partagée du modèle (partie 5) : OrderModel::valider() ne contrôle que les champs
+	 * présents (le POST calcule montant/statut/date côté serveur, le PUT ne modifie que le statut) ;
+	 * les champs obligatoires du contrat sont vérifiés ensuite, dans chaque méthode.
+	 * Format v1 imposé : UN seul message « champ : message ».
+	 * Retourne true si une réponse 400 a été envoyée.
+	 */
+	private function repondreSiInvalide(array $data): bool
+	{
+		$erreurs = (new OrderModel($this->app))->valider($data);
+		if ($erreurs === []) {
+			return false;
+		}
+		$champ = array_key_first($erreurs);
+		$this->reponse->erreur($champ . ' : ' . $erreurs[$champ], 400);
+		return true;
 	}
 
 	/** Corps JSON décodé en tableau, ou null après avoir répondu 400. */

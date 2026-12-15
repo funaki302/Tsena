@@ -200,36 +200,33 @@ class OrderModel
     /**
      * Règles de gestion d'une commande (partie 5 du TP), communes à l'API et au formulaire web.
      *
-     * Champs adaptés à notre schéma, avec les noms du format v1 : customer_id (clé étrangère vers
-     * customers — le « client » du TP est un nom libre, inexprimable ici), montant (colonne total,
-     * en Ariary), statut (liste self::STATUTS) et date_cmd (jour local de created_at, AAAA-MM-JJ).
-     * Sans $complete, seuls les champs présents sont contrôlés : c'est ce qu'utilise le formulaire
-     * web du statut, qui ne soumet que ce champ. L'appelant API (POST/PUT, partie 4) passera
-     * $complete = true pour exiger aussi customer_id et montant.
+     * Champs adaptés à notre schéma, avec les noms du format v1 : le client est une clé étrangère
+     * (customer_id dans le modèle, client_id dans le corps du POST — le « client » du TP est un nom
+     * libre, inexprimable ici), montant (colonne total, en Ariary), statut (liste self::STATUTS)
+     * et date_cmd (jour local de created_at, AAAA-MM-JJ).
+     * Seuls les champs PRÉSENTS sont contrôlés : le POST calcule montant, statut et date côté
+     * serveur, le PUT ne modifie que le statut et le formulaire web du statut ne soumet que ce
+     * champ. L'obligation d'un champ propre à chaque contrat (client_id entier du POST, statut
+     * du PUT) reste vérifiée par l'appelant.
      *
      * @param array<string, mixed> $data
      * @return array<string, string> erreurs par champ, message SANS le préfixe « champ : »
      */
-    public function valider(array $data, bool $complete = false): array
+    public function valider(array $data): array
     {
         $erreurs = [];
 
-        $clientId = $data['customer_id'] ?? null;
-        if ($clientId === null || $clientId === '') {
-            if ($complete) {
-                $erreurs['customer_id'] = 'obligatoire';
-            }
-        } elseif (($entier = $this->entierOuNull($clientId)) === null || $entier < 1) {
-            $erreurs['customer_id'] = 'entier positif attendu';
+        // Le nom « client » du format v1 (un nom affichable) n'est jamais un identifiant : ignoré ici.
+        $cleClient = array_key_exists('customer_id', $data) ? 'customer_id'
+            : (array_key_exists('client_id', $data) ? 'client_id' : null);
+        if ($cleClient !== null && (($entier = $this->entierOuNull($data[$cleClient])) === null || $entier < 1)) {
+            $erreurs[$cleClient] = 'entier positif attendu';
         }
 
-        $montantPresent = array_key_exists('montant', $data) || array_key_exists('total', $data);
-        if (!$montantPresent) {
-            if ($complete) {
-                $erreurs['montant'] = 'obligatoire';
+        if (array_key_exists('montant', $data) || array_key_exists('total', $data)) {
+            if (($entier = $this->entierOuNull($data['montant'] ?? $data['total'])) === null || $entier < 0) {
+                $erreurs['montant'] = 'entier positif attendu';
             }
-        } elseif (($entier = $this->entierOuNull($data['montant'] ?? $data['total'])) === null || $entier < 0) {
-            $erreurs['montant'] = 'entier positif attendu';
         }
 
         if (array_key_exists('statut', $data)) {

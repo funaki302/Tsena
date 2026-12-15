@@ -2,7 +2,7 @@
 
 **Binôme** : funaki302(ETU004169), Coralie(ETU004250)
 **Classe / promotion** : Prom 18
-**Dépôt Git** : (https://github.com/funaki302/Tsena.git)
+**Dépôt Git** : https://github.com/funaki302/Tsena.git
 
 > Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
 > Statuts possibles : `À faire` · `En cours` · `Fait` · `Bloqué`
@@ -18,7 +18,7 @@
 | 2 | Première route API v1 | Fait | 55 | feat(api): GET /api/v1/commandes |
 | 3 | Codes HTTP et erreurs JSON | Fait | 20 | feat(api): réponses d'erreur JSON |
 | 4 | POST, PUT, DELETE | Fait | 40 | feat(api): création, modification, suppression |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 5 | Validation et format d'erreur v1 | Fait | 35 | feat(api): validation partagée |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
@@ -154,6 +154,20 @@ Preuve que le web et l'API partagent le modèle : une commande créée par l'API
 
 ```
 (commande + réponse)
+curl -i -X POST http://localhost:8000/api/v1/commandes -H "Content-Type: application/json" -d "{\"client\":\"\",\"montant\":-5}"
+HTTP/1.1 400 Bad Request
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:05:41 GMT
+Connection: close
+X-Powered-By: PHP/8.3.32
+Set-Cookie: tracy-session=40aa407f13; expires=Wed, 15 Dec 2027 14:05:41 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: tsena_session=gfcil7euotem06t6a6ee5jf0c7; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"montant : entier positif attendu"}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
