@@ -24,4 +24,14 @@ final class Reponse
 	{
 		$this->app->json(['erreur' => $message], $code, true, 'utf-8', JSON_UNESCAPED_UNICODE);
 	}
+
+	/**
+	 * Vrai si la requête vise l'API (/api ou /api/...) : les erreurs 404, 405 et 500 répondent alors en JSON.
+	 * parse_url() retire la query string, comme dans les vues (layout/menu.php).
+	 */
+	public static function estRequeteApi(Engine $app): bool
+	{
+		$chemin = parse_url($app->request()->url, PHP_URL_PATH) ?: '/';
+		return $chemin === '/api' || str_starts_with($chemin, '/api/');
+	}
 }

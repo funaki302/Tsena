@@ -30,9 +30,7 @@ $app->map('notFound', static function () use ($app): void {
     $app->response()->cache(0);
 
     // API (partie 3 du TP) : une URL inconnue sous /api répond en JSON, jamais en page HTML.
-    // parse_url() retire la query string, comme dans les vues (layout/menu.php).
-    $chemin = parse_url($app->request()->url, PHP_URL_PATH) ?: '/';
-    if ($chemin === '/api' || str_starts_with($chemin, '/api/')) {
+    if (Reponse::estRequeteApi($app)) {
         (new Reponse($app))->erreur('Route introuvable', 404);
         return;
     }
@@ -52,6 +50,28 @@ $app->map('notFound', static function () use ($app): void {
     $response->write($html)->send();
 });
 
+// API : verbe non prévu sur une route qui existe (ex. PATCH /api/v1/commandes/1) → 405 en JSON.
+// Les pages web gardent le comportement de Flight (texte « Method Not Allowed »).
+$app->map('methodNotFound', static function (flight\net\Route $route) use ($app): void {
+    if (Reponse::estRequeteApi($app)) {
+        // Flight ne retient que la dernière route trouvée : on rassemble les verbes de toutes les routes de cette adresse.
+        $url = $app->request()->url;
+        $methodes = [];
+        foreach ($app->router()->getRoutes() as $candidate) {
+            if ((clone $candidate)->matchUrl($url)) {
+                array_push($methodes, ...array_diff($candidate->methods, ['OPTIONS']));
+            }
+        }
+        $methodes = array_values(array_unique($methodes));
+        $app->response()->header('Allow', implode(', ', $methodes));
+        (new Reponse($app))->erreur('Méthode non autorisée sur cette route. Méthodes acceptées : ' . implode(', ', $methodes), 405);
+        $app->response()->send();
+        return;
+    }
+    $app->response()->header('Allow', implode(', ', $route->methods));
+    $app->halt(405, 'Method Not Allowed. Allowed Methods are: ' . implode(', ', $route->methods));
+});
+
 $app->map('error', static function (Throwable $erreur) use ($app): void {
     (new SecurityHeadersMiddleware($app))->before([]);
     $codeIncident = strtoupper(bin2hex(random_bytes(6)));
@@ -68,6 +88,14 @@ $app->map('error', static function (Throwable $erreur) use ($app): void {
     $cheminJournal = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'log' . DIRECTORY_SEPARATOR . 'errors.log';
     if ($entree === false || @file_put_contents($cheminJournal, $entree . PHP_EOL, FILE_APPEND | LOCK_EX) === false) {
         error_log(sprintf('Tsena 500 [%s]: impossible d’écrire le journal d’erreurs.', $codeIncident));
+    }
+
+    // API : même journal, mais réponse JSON sans aucun détail technique (seulement le code d'incident).
+    if (Reponse::estRequeteApi($app)) {
+        $app->response()->clearBody();
+        (new Reponse($app))->erreur('Erreur interne. Code d’incident : ' . $codeIncident, 500);
+        $app->response()->send();
+        return;
     }
 
     $html = $app->view()->fetch('errors/500', ['code' => $codeIncident]);

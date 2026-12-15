@@ -27,6 +27,11 @@ INSERT INTO users (id, nom, prenom, email, mot_de_passe, role, email_verifie_at,
  -- client4 : e-mail NON vérifié (pour tester l'alerte « vérifiez votre e-mail »)
  (6, 'Razafy',     'Mialy', 'client4@supermarche.test', '$2y$10$MVpc16E6.M4LvSF5yCxDWehct/eaT/hXC6B0rfKZJvzBa/XjKWKFm', 'client',       NULL,                       datetime('now','-20 days'));
 
+-- Compte technique de l'API REST (TP webservices) : l'historique des statuts indique « API » quand un
+-- changement vient de l'API. Désactivé, et « ! » n'est pas un hachage valide : aucune connexion possible.
+INSERT INTO users (id, nom, prenom, email, mot_de_passe, role, email_verifie_at, actif, notif_email, created_at) VALUES
+ (7, 'REST', 'API', 'api@supermarche.test', '!', 'gestionnaire', datetime('now','-60 days'), 0, 0, datetime('now','-60 days'));
+
 -- ---------------------------------------------------------------------
 -- 2. Fiches clients : 4 liées à un compte, 2 sans compte (commandes par téléphone)
 -- ---------------------------------------------------------------------
