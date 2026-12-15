@@ -212,7 +212,7 @@ class OrderModel
               WHERE o.id = ? AND o.deleted_at IS NULL',
             [$id]
         );
-        return count($ligne) > 0 ? $ligne->getData() : null;
+        return $ligne !== null && count($ligne) > 0 ? $ligne->getData() : null;
     }
 
     /**
@@ -231,7 +231,7 @@ class OrderModel
               WHERE o.id = ? AND c.user_id = ? AND o.deleted_at IS NULL',
             [$id, $userId]
         );
-        return count($ligne) > 0 ? $ligne->getData() : null;
+        return $ligne !== null && count($ligne) > 0 ? $ligne->getData() : null;
     }
 
     /** Lignes et prix copiés au moment de la commande. @return list<array<string, mixed>> */

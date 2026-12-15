@@ -1,5 +1,6 @@
 <?php
 
+use app\api\Reponse;
 use app\controllers\AuthController;
 use app\controllers\NotificationController;
 use app\controllers\ProfilController;
@@ -26,6 +27,16 @@ $app->set('flight.handle_errors', true);
 
 $app->map('notFound', static function () use ($app): void {
     (new SecurityHeadersMiddleware($app))->before([]);
+    $app->response()->cache(0);
+
+    // API (partie 3 du TP) : une URL inconnue sous /api répond en JSON, jamais en page HTML.
+    // parse_url() retire la query string, comme dans les vues (layout/menu.php).
+    $chemin = parse_url($app->request()->url, PHP_URL_PATH) ?: '/';
+    if ($chemin === '/api' || str_starts_with($chemin, '/api/')) {
+        (new Reponse($app))->erreur('Route introuvable', 404);
+        return;
+    }
+
     $contenu = $app->view()->fetch('errors/404');
     $html = $app->view()->fetch(MiseEnPage::choisir(), [
         'titre'      => 'Page introuvable',
