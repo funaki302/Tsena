@@ -17,7 +17,7 @@
 | 1 | Isoler le modèle | Fait | | deja adapter a notre structure de depart |
 | 2 | Première route API v1 | Fait | 55 | feat(api): GET /api/v1/commandes |
 | 3 | Codes HTTP et erreurs JSON | Fait | 20 | feat(api): réponses d'erreur JSON |
-| 4 | POST, PUT, DELETE | Fait | | |
+| 4 | POST, PUT, DELETE | Fait | 40 | feat(api): création, modification, suppression |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
@@ -174,7 +174,7 @@ Preuve que le web et l'API partagent le modèle : une commande créée par l'API
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
+| 1 | Ajouter le champ `email` |  | |
 | 2 | Renommer `date_cmd` en `date_commande` | | |
 | 3 | Passer `montant` à un objet `{valeur, devise}` | | |
 | 4 | Ajouter le paramètre facultatif `?statut=` | | |
