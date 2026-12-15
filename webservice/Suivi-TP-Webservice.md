@@ -22,7 +22,7 @@
 | 6 | Pourquoi versionner (exercice) | Fait | | (dans le commit de la partie 8) |
 | 7 | Version 2 | Fait | 50 | feat(api): version 2 |
 | 8 | Dépréciation de la v1 | Fait | 12 | feat(api): dépréciation de la v1 |
-| 9 | Documentation | À faire | | |
+| 9 | Documentation | Fait | | docs(api): documentation de l’API |
 | 10 | Facultatif | À faire | | |
 
 ---
@@ -229,7 +229,12 @@ $ curl -i http://localhost:8000/api/v9/commandes        → 404 {"erreur":{"code
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Elle renvoie `[]` (une liste vide) avec le code `200`. C'est du JSON valide. Testé en masquant toutes les commandes de la base : `curl -i http://localhost:8000/api/v1/commandes` → `HTTP/1.1 200 OK`, `Content-Type: application/json`, corps `[]`. Une liste vide n'est pas une erreur : il n'y a simplement aucune commande.
+
+**Partie 2 — Comparez la page `/gestion/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?**
+
+Identiques : le numéro, le nom du client, le montant total et le statut de chaque commande (elles viennent du même modèle, `OrderModel`).
+Différences : la page montre le montant mis en forme (« 38 500 Ar »), le statut en français (« Livrée »), la date avec l'heure, le nombre d'articles et le mode de réception ; elle est paginée, filtrable et réservée au personnel connecté. Le JSON donne des valeurs brutes (montant en nombre entier, statut en code `livree`, date `AAAA-MM-JJ`), toutes les commandes d'un coup, sans e-mail ni téléphone du client.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
