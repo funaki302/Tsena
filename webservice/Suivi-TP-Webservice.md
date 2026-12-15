@@ -16,7 +16,7 @@
 | 0 | Préparation | Fait | 5 | les todo |
 | 1 | Isoler le modèle | Fait | | deja adapter a notre structure de depart |
 | 2 | Première route API v1 | Fait | 55 | feat(api): GET /api/v1/commandes |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
+| 3 | Codes HTTP et erreurs JSON | Fait | | |
 | 4 | POST, PUT, DELETE | À faire | | |
 | 5 | Validation et format d'erreur v1 | À faire | | |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
@@ -41,6 +41,48 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 ```
 (commande + réponse)
+curl -i http://localhost:8000/api/v1/commandes/99999
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:24:06 GMT
+Connection: close
+X-Powered-By: PHP/8.3.32
+Set-Cookie: tracy-session=8eabf54779; expires=Wed, 15 Dec 2027 13:24:06 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: tsena_session=bdd8h8q02bp4d79khfu738doi3; path=/; HttpOnly; SameSite=Lax
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-13c81b5a4fbd782d310ea0d4b955bc09' 'strict-dynamic'; style-src 'self'  'unsafe-inline'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Expires: Mon, 26 Jul 1997 05:00:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+Pragma: no-cache
+Content-Type: application/json
+{"erreur":"Route introuvable"}
+
+
+curl -i http://localhost:8000/api/v1/inconnu
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 07:24:52 GMT
+Connection: close
+X-Powered-By: PHP/8.3.32
+Set-Cookie: tracy-session=e19ef58306; expires=Wed, 15 Dec 2027 13:24:52 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: tsena_session=kqbp7j7lu8cn6ha8v5rap0dg6o; path=/; HttpOnly; SameSite=Lax
+X-Frame-Options: SAMEORIGIN
+Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-3e259b132d5a7d400e73e67131e30b04' 'strict-dynamic'; style-src 'self'  'unsafe-inline'; img-src 'self' data:;
+X-XSS-Protection: 1; mode=block
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer-when-downgrade
+Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+Permissions-Policy: geolocation=()
+Expires: Mon, 26 Jul 1997 05:00:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+Pragma: no-cache
+Content-Type: application/json
+{"erreur":"Route introuvable"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
