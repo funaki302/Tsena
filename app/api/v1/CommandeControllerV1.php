@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\api\v1;
 
+use app\api\CorpsCommande;
 use app\api\Reponse;
 use app\models\AuditLogModel;
 use app\models\OrderModel;
@@ -75,7 +76,7 @@ class CommandeControllerV1
 			$this->reponse->erreur('client_id : entier obligatoire', 400);
 			return;
 		}
-		$lignes = $this->lignesDuCorps($data['lignes'] ?? null);
+		$lignes = CorpsCommande::lignes($data['lignes'] ?? null);
 		if (is_string($lignes)) {
 			$this->reponse->erreur($lignes, 400);
 			return;
@@ -197,35 +198,11 @@ class CommandeControllerV1
 	/** Corps JSON décodé en tableau, ou null après avoir répondu 400. */
 	private function lireCorps(): ?array
 	{
-		$data = json_decode($this->app->request()->getBody(), true);
-		if (!is_array($data) || array_is_list($data) && $data !== []) {
+		$data = CorpsCommande::decoder($this->app->request()->getBody());
+		if ($data === null) {
 			$this->reponse->erreur('Corps JSON invalide', 400);
-			return null;
 		}
 		return $data;
-	}
-
-	/**
-	 * [{"produit_id": 3, "quantite": 2}, …] → [3 => 2, …], ou un message d'erreur.
-	 *
-	 * @return array<int, int>|string
-	 */
-	private function lignesDuCorps(mixed $lignes): array|string
-	{
-		if (!is_array($lignes) || $lignes === [] || !array_is_list($lignes)) {
-			return 'lignes : liste non vide attendue, par exemple [{"produit_id": 1, "quantite": 2}]';
-		}
-		$resultat = [];
-		foreach ($lignes as $i => $ligne) {
-			if (!is_array($ligne) || !is_int($ligne['produit_id'] ?? null) || !is_int($ligne['quantite'] ?? null)) {
-				return "lignes[$i] : produit_id et quantite entiers obligatoires";
-			}
-			if (isset($resultat[$ligne['produit_id']])) {
-				return "lignes[$i] : le produit {$ligne['produit_id']} est déjà dans la commande";
-			}
-			$resultat[$ligne['produit_id']] = $ligne['quantite'];
-		}
-		return $resultat;
 	}
 
 	/**

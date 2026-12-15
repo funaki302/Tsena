@@ -20,3 +20,7 @@ public/uploads/produits/*
 
 # Fichiers temporaires du script de tests
 tests/tmp/
+
+# Réponses du dernier passage de tests/v1.sh (la référence, elle, est versionnée)
+tests/v1/actuel/
+tests/v2_corps.tmp

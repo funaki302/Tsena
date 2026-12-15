@@ -20,9 +20,44 @@ final class Reponse
 		$this->app->json($data, $code, true, 'utf-8', JSON_UNESCAPED_UNICODE);
 	}
 
+	/** Format d'erreur v1 : un simple message. */
 	public function erreur(string $message, int $code): void
 	{
 		$this->app->json(['erreur' => $message], $code, true, 'utf-8', JSON_UNESCAPED_UNICODE);
+	}
+
+	/**
+	 * Format d'erreur v2 : {"erreur": {"code": "VALIDATION", "message": "...", "champs": {"champ": "message"}}}.
+	 * « champs » est toujours présent (objet vide s'il n'y a pas d'erreur de champ) : un client peut le lire sans test.
+	 *
+	 * @param array<string, string> $champs
+	 */
+	public function erreurV2(string $codeErreur, string $message, int $code, array $champs = []): void
+	{
+		$this->app->json(
+			['erreur' => ['code' => $codeErreur, 'message' => $message, 'champs' => (object) $champs]],
+			$code,
+			true,
+			'utf-8',
+			JSON_UNESCAPED_UNICODE
+		);
+	}
+
+	/**
+	 * Erreurs générales (route inconnue, verbe non prévu, erreur interne) : format v1 sous /api/v1,
+	 * format v2 partout ailleurs sous /api (v2, mais aussi une version inexistante comme /api/v9).
+	 */
+	public function erreurSelonVersion(string $codeErreur, string $message, int $code): void
+	{
+		$chemin = parse_url($this->app->request()->url, PHP_URL_PATH) ?: '/';
+		if ($chemin === '/api/v1' || str_starts_with($chemin, '/api/v1/')) {
+			// Ces erreurs ne passent pas par le middleware du groupe. Une route v1 inconnue n'a pas d'équivalent
+			// en v2 : le lien de remplacement pointe alors vers la racine de la v2.
+			DeprecationMiddleware::ajouterEntetes($this->app, $code === 404 ? '/api/v2' : null);
+			$this->erreur($message, $code);
+			return;
+		}
+		$this->erreurV2($codeErreur, $message, $code);
 	}
 
 	/**

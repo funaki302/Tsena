@@ -20,9 +20,9 @@
 | 4 | POST, PUT, DELETE | Fait | 40 | feat(api): création, modification, suppression |
 | 5 | Validation et format d'erreur v1 | Fait | 35 | feat(api): validation partagée |
 | 6 | Pourquoi versionner (exercice) | À faire | 22 | suivi: Partie 6 |
-| 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
-| 9 | Documentation | À faire | | |
+| 7 | Version 2 | Fait | 50 | feat(api): version 2 |
+| 8 | Dépréciation de la v1 | Fait | 12 | feat(api): dépréciation de la v1 |
+| 9 | Documentation | Fait | | docs(api): documentation de l’API |
 | 10 | Facultatif | À faire | | |
 
 ---
@@ -173,14 +173,42 @@ Content-Type: application/json
 ### Partie 7 — Liste v2 avec pagination et filtre
 
 ```
-(commande + réponse)
+$ curl -s "http://localhost:8000/api/v2/commandes?page=1&limite=2&statut=livree"
+{"data":[{"id":1,"numero":"CMD-2026-000001","client":"Hery Randria","montant":{"valeur":38500,"devise":"MGA"},"statut":"livree","date_commande":"2026-11-17"},
+         {"id":2,"numero":"CMD-2026-000002","client":"Fanja Rabe","montant":{"valeur":30000,"devise":"MGA"},"statut":"livree","date_commande":"2026-11-20"}],
+ "meta":{"page":1,"limite":2,"total":5}}
+
+$ curl -s "http://localhost:8000/api/v2/commandes?statut=payee&limite=500"
+{"erreur":{"code":"VALIDATION","message":"Paramètres de liste invalides","champs":{"limite":"entier entre 1 et 100 attendu","statut":"statut invalide"}}}
+
+$ curl -s http://localhost:8000/api/v1/commandes      # inchangé
+[{"id":1,"numero":"CMD-2026-000001","client":"Hery Randria","montant":38500,"statut":"livree","date_cmd":"2026-11-17"}, ...]
 ```
+
+Tests : `bash tests/v2.sh` vérifie les six changements du cahier (32 vérifications, toutes réussies) ; `bash tests/v1.sh` compare la v1 à sa référence (14 réponses, toutes identiques).
+
+Codes d'erreur v2 : `VALIDATION` et `CORPS_INVALIDE` (400), `INTROUVABLE` et `ROUTE_INTROUVABLE` (404), `METHODE_NON_AUTORISEE` (405), `CONFLIT` (409), `ERREUR_INTERNE` (500). Une version inexistante (`/api/v9/...`) répond au format v2.
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+$ curl -i http://localhost:8000/api/v1/commandes | head -n 12
+HTTP/1.1 200 OK
+...
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2/commandes>; rel="successor-version"
+Content-Type: application/json
+
+$ curl -i http://localhost:8000/api/v1/commandes/3      → Link: </api/v2/commandes/3>; rel="successor-version"
+$ curl -i http://localhost:8000/api/v1/inconnu          → 404, mêmes en-têtes, Link: </api/v2>
+$ curl -i http://localhost:8000/api/v2/commandes        → 200, aucun en-tête de dépréciation
+$ curl -i http://localhost:8000/api/v9/commandes        → 404 {"erreur":{"code":"ROUTE_INTROUVABLE",...}}
 ```
+
+`app/api/DeprecationMiddleware.php` est posé sur le groupe `/api/v1`. Les erreurs générales de la v1 (route inconnue, verbe non prévu, erreur interne) ne passent pas par les middlewares du groupe : elles reçoivent les mêmes en-têtes depuis `Reponse::erreurSelonVersion()`. Le lien `Link` donne la même ressource en v2 quand elle existe.
+
+`tests/v1.sh` relancé : les 14 corps et codes sont toujours identiques à la référence, et le script vérifie maintenant les en-têtes (3/3 sur la v1, 0 sur la v2). `tests/v2.sh` : 32/32.
 
 ---
 
@@ -188,12 +216,13 @@ Content-Type: application/json
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | Compatible | L'ajout de nouveau champ ne touche aux champs deja existant; donc, cela ne cause pas vraiment deconflit. |
-| 2 | Renommer `date_cmd` en `date_commande` | cassant | Lors de la recuperation ou affichage des donnees, les fonctions d'avant ne reconnaitrons pas que `date_cmd` deviens `date_commande`, ce qui necessite des mofications tres precis. |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | cassant | Le changement de type d'un champ provoque des erreurs dans l'utilisation de ce champ au paravant. |
-| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Comme il est facultatif, ca ne derrange pas. |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | cassant | Pour ceux qui attendait les donnees brut (ex: $commandes), ils auront besoin de lire data pour obtinir $commandes, ce qui entraine des erreurs d'interpretation. |
-| 6 | Renvoyer 404 au lieu d'une liste vide | cassant | Cela pourait perturber l'interpretation du client, il croit qu'il y a erreur alors que la liste est simplement vide. |
+
+| 1 | Ajouter le champ `email` | Compatible | Un client existant ignore un champ qu'il ne connaît pas : tous les champs qu'il lisait sont toujours là, avec le même nom et le même type. |
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | Un client qui lit `date_cmd` ne le trouve plus et reçoit une valeur vide. |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | Cassant | Le champ garde son nom mais change de type : un client qui fait un calcul ou un affichage avec un nombre reçoit un objet. |
+| 4 | Ajouter le paramètre facultatif `?statut=` | Compatible | Un client qui ne l'envoie pas reçoit exactement la même réponse qu'avant. |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | Cassant | Le client attend une liste et reçoit un objet : sa boucle sur les commandes ne fonctionne plus. |
+| 6 | Renvoyer 404 au lieu d'une liste vide | Cassant | Un client qui recevait `200` et `[]` voit maintenant une erreur : il affiche un message d'erreur au lieu de « aucune commande ». |
 
 ---
 
@@ -201,19 +230,24 @@ Content-Type: application/json
 
 **Partie 2 — Que renvoie l'API quand la table est vide ? Est-ce du JSON valide ?**
 
-…
+Elle renvoie `[]` (une liste vide) avec le code `200`. C'est du JSON valide. Testé en masquant toutes les commandes de la base : `curl -i http://localhost:8000/api/v1/commandes` → `HTTP/1.1 200 OK`, `Content-Type: application/json`, corps `[]`. Une liste vide n'est pas une erreur : il n'y a simplement aucune commande.
+
+**Partie 2 — Comparez la page `/gestion/commandes` et la réponse JSON : quelles données sont identiques, lesquelles diffèrent ?**
+
+Identiques : le numéro, le nom du client, le montant total et le statut de chaque commande (elles viennent du même modèle, `OrderModel`).
+Différences : la page montre le montant mis en forme (« 38 500 Ar »), le statut en français (« Livrée »), la date avec l'heure, le nombre d'articles et le mode de réception ; elle est paginée, filtrable et réservée au personnel connecté. Le JSON donne des valeurs brutes (montant en nombre entier, statut en code `livree`, date `AAAA-MM-JJ`), toutes les commandes d'un coup, sans e-mail ni téléphone du client.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
 
-…
+Parce que les deux versions demandent les mêmes données : seule leur présentation change. Le SQL est dans `OrderModel` et `CommandeService`, appelés par la v1, la v2 et les pages web. La différence est faite après, par un présentateur par version (`CommandePresenterV1` / `CommandePresenterV2`). Notre modèle avait même déjà le filtre par statut, la limite et le décalage : la pagination de la v2 n'a demandé aucune modification du modèle.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
+Un seul fichier : `app/models/OrderModel.php`, dans `valider()` (ou `CommandeService` pour une règle liée au stock ou aux étapes du statut). La règle s'applique alors à la fois à la v1, à la v2 et au formulaire web. Seule la façon d'afficher l'erreur diffère : un message en v1, le détail par champ en v2.
 
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
 
-…
+Le filtre `?statut=` (changement 5) : c'est un paramètre facultatif, un client v1 qui ne l'envoie pas reçoit la même réponse. On ne l'a pas fait parce que la v1 est figée : elle va être dépréciée (partie 8), et toute nouveauté va dans la v2 pour pousser les clients à y passer. La pagination, elle, aurait cassé la v1 : sans paramètre, un client ne recevrait plus que 10 commandes au lieu de toutes.
 
 ---
 
@@ -221,12 +255,14 @@ Content-Type: application/json
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | oui | |
+| Un élément | oui | |
+| Élément inexistant (404) | oui | |
+| Création | oui | |
+| Validation (400) | oui | |
+| Suppression | oui | |
+
+Le script `tests/v1.sh` compare 14 réponses (code + corps) : les 6 ci-dessus, plus route inconnue, corps JSON cassé, changement de statut, transition interdite, suppression refusée, annulation, lecture après suppression et verbe non prévu (405). Référence enregistrée **avant** d'écrire la v2 (`tests/v1/reference/`), puis comparée après chaque étape : aucune différence. Seule adaptation : les dates du seed dépendent du jour, le script remplace donc une date bien formée par `AAAA-MM-JJ` avant de comparer.
 
 ---
 
@@ -237,9 +273,9 @@ Content-Type: application/json
 | 4 | Le format du TP (montant libre, client en texte) ne convient pas à nos commandes : le montant est calculé et le stock doit suivre. | Le POST reçoit le client, les produits et les quantités ; le montant reste calculé par le serveur. Le PUT ne change que le statut. |
 | 4 | Une commande en cours ne peut pas être supprimée sans fausser le stock. | DELETE refusé (409) tant qu'elle n'est pas livrée ou annulée. 409 n'est pas dans le tableau du TP : il signifie « demande correcte mais impossible dans l'état actuel ». |
 | 4 | Flight répond aux verbes non prévus (405) et aux erreurs (500) en texte ou en HTML. | Réponses JSON pour toutes les adresses `/api`, sans détail technique. |
-| | | |
-| | | |
-| | | |
+| 7 | `tests/v1.sh` disait « le serveur ne répond pas » alors qu'il tournait : sous Git Bash, l'option `MSYS_NO_PATHCONV=1` faisait passer `/dev/null` tel quel au curl de Windows, qui ne pouvait pas y écrire. | Option retirée du script : elle n'y servait à rien. |
+| 7 | Dans `tests/v2.sh`, la condition à vérifier était passée à PHP en trois morceaux : tous les tests échouaient alors que les réponses étaient justes. | La condition est passée comme un seul argument ; vérifié qu'une condition fausse est bien vue comme un échec. |
+| 7 | Les dates du seed changent chaque jour : la référence de la v1 aurait été fausse dès le lendemain. | `tests/v1.sh` remplace une date au bon format par `AAAA-MM-JJ` avant de comparer. |
 
 ---
 
@@ -249,13 +285,12 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| 2 et 4 | Claude (Anthropic) | Réutiliser les fonctions existantes du modèle pour l'API plutôt que d'en écrire de nouvelles ; écrire les routes POST, PUT, DELETE. | Adaptée : le format du TP a été changé pour nos commandes (montant calculé par le serveur, seul le statut modifiable, suppression seulement des commandes terminées). | curl sur chaque route et chaque code d'erreur ; commande créée par l'API vérifiée sur la page web du gestionnaire. |
+| 7 | Claude (Anthropic) | Écrire la v2 (présentateur, contrôleur, erreurs détaillées) et les scripts `tests/v1.sh` et `tests/v2.sh`. | Adaptée : référence de la v1 enregistrée avant d'écrire la v2, dates normalisées dans la comparaison. | `tests/v1.sh` (14 réponses identiques) et `tests/v2.sh` (32 vérifications réussies). |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+Le script `tests/v2.sh` proposé passait la condition à vérifier à PHP en trois morceaux séparés au lieu d'un seul texte : PHP refusait le code et les 31 tests échouaient, alors que les réponses de l'API étaient justes. On l'a vu en lisant le message d'erreur (« Unclosed '(' ») et en regardant les réponses affichées. Après correction, on a aussi vérifié qu'une condition fausse donne bien un échec, pour être sûr que le test ne réussit pas toujours.
 
 ---
 
@@ -264,7 +299,7 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
 | funaki302 ETU004169 | Partie 0, Partie 2, Partie 3, Partie 4, Partie 6, Partie 7, Partie 8 | Partie 4, Partie 6 |
-| Coralie ETU004250 | Partie 1, Partie 3, Partie 5, Partie 6, Partie 9 | Partie 3, Partie 5 |
+| Coralie ETU004250 | Partie 1, Partie 3, Partie 5, Partie 6 | Partie 3, Partie 5 |
 
 ---
 
