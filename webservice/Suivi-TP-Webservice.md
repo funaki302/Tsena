@@ -263,8 +263,8 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 | Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
 |--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| funaki302 ETU004169 | Partie 0, Partie 2, Partie 3, Partie 4, Partie 6, Partie 7, Partie 8 | Partie 4, Partie 6 |
+| Coralie ETU004250 | Partie 1, Partie 3, Partie 5, Partie 6, Partie 9 | Partie 3, Partie 5 |
 
 ---
 
