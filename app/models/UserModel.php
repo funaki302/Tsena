@@ -21,6 +21,12 @@ class UserModel implements Corbeillable
     /** Colonnes « publiques » d'un compte (JAMAIS mot_de_passe). */
     private const COLONNES = 'u.id, u.nom, u.prenom, u.email, u.role, u.email_verifie_at, u.email_en_attente, u.langue, u.notif_email, u.actif, u.created_at';
 
+    /**
+     * Compte technique au nom duquel l'API REST agit (historique des statuts, commandes sans compte client).
+     * Il est désactivé et n'a pas de vrai mot de passe : personne ne peut s'y connecter.
+     */
+    public const EMAIL_COMPTE_API = 'api@supermarche.test';
+
     protected PdoWrapper $db;
 
     public function __construct(Engine $app)
@@ -41,6 +47,13 @@ class UserModel implements Corbeillable
             [trim($email)]
         );
         return count($ligne) > 0 ? $ligne->getData() : null;
+    }
+
+    /** Identifiant du compte technique de l'API, ou null s'il manque (base créée sans le seed). */
+    public function idCompteApi(): ?int
+    {
+        $id = $this->db->fetchField('SELECT id FROM users WHERE email = ? AND deleted_at IS NULL', [self::EMAIL_COMPTE_API]);
+        return $id === false || $id === null ? null : (int) $id;
     }
 
     /** @return array<string, mixed>|null le compte SANS le hash ; null si inconnu ou supprimé */

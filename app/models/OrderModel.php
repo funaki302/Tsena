@@ -260,6 +260,36 @@ class OrderModel
         ));
     }
 
+    /** Statuts pour lesquels une commande peut être supprimée : elle est terminée, le stock n'est plus en jeu. */
+    public const STATUTS_SUPPRIMABLES = ['livree', 'annulee'];
+
+    /**
+     * Raison pour laquelle la commande ne peut pas être supprimée, ou null si elle peut l'être.
+     * Une commande en cours garde du stock réservé : il faut d'abord l'annuler (le stock est alors remis).
+     */
+    public function raisonRefusSuppression(int $id): ?string
+    {
+        $statut = $this->db->fetchField('SELECT statut FROM orders WHERE id = ? AND deleted_at IS NULL', [$id]);
+        if ($statut === false || $statut === null) {
+            return 'Cette commande est introuvable.';
+        }
+        if (!in_array($statut, self::STATUTS_SUPPRIMABLES, true)) {
+            return 'Seule une commande livrée ou annulée peut être supprimée. Annulez-la d’abord.';
+        }
+        return null;
+    }
+
+    /** Suppression logique : la commande disparaît des listes, mais son historique reste en base. */
+    public function supprimer(int $id): bool
+    {
+        return $this->db->runQuery(
+            "UPDATE orders
+                SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+              WHERE id = ? AND deleted_at IS NULL AND statut IN ('livree', 'annulee')",
+            [$id]
+        )->rowCount() === 1;
+    }
+
     private function dateLocaleEnUtc(mixed $valeur, bool $lendemain): string
     {
         if (!is_string($valeur) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $valeur) !== 1) {

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace app\services;
 
 use app\models\AuditLogModel;
+use app\models\CustomerModel;
 use app\models\NotificationModel;
 use app\models\OrderModel;
+use app\models\UserModel;
 use flight\database\PdoWrapper;
 use flight\Engine;
 use DomainException;
@@ -196,6 +198,64 @@ class CommandeService
             }
             throw $e;
         }
+    }
+
+    /**
+     * Crée une commande pour une fiche client, sans personne connectée (API REST).
+     * L'auteur est le compte du client s'il en a un, sinon le compte technique de l'API.
+     * Le numéro anti-doublon est créé ici s'il n'est pas fourni.
+     *
+     * @param array<int|string, int|string> $lignes [product_id => quantite]
+     */
+    public function passerPourClient(
+        int $customerId,
+        array $lignes,
+        string $modeReception,
+        ?string $adresse,
+        ?string $jetonEnvoi = null
+    ): int {
+        $client = $customerId > 0 ? (new CustomerModel($this->app))->trouver($customerId) : null;
+        if ($client === null) {
+            throw new InvalidArgumentException('Ce client est introuvable.');
+        }
+        $saisiePar = $client['user_id'] !== null ? (int) $client['user_id'] : $this->idCompteApi();
+
+        return $this->passer(
+            $customerId,
+            $saisiePar,
+            $lignes,
+            $modeReception,
+            $adresse,
+            $jetonEnvoi ?? bin2hex(random_bytes(32))
+        );
+    }
+
+    /**
+     * Applique un nouveau statut en choisissant la bonne opération :
+     * « annulee » passe par annuler() (le stock est remis), les autres par changerStatut().
+     * Un statut identique à l'actuel ne change rien.
+     */
+    public function appliquerStatut(int $orderId, string $statut, int $parUserId): void
+    {
+        $actuel = (new OrderModel($this->app))->trouver($orderId)['statut'] ?? null;
+        if ($actuel === $statut) {
+            return;
+        }
+        if ($statut === 'annulee') {
+            $this->annuler($orderId, $parUserId, null);
+            return;
+        }
+        $this->changerStatut($orderId, $statut, $parUserId);
+    }
+
+    /** Compte technique de l'API ; erreur claire s'il manque dans la base. */
+    public function idCompteApi(): int
+    {
+        $id = (new UserModel($this->app))->idCompteApi();
+        if ($id === null) {
+            throw new RuntimeException('Le compte technique de l’API est absent : relancez php DATA-BASE/init.php.');
+        }
+        return $id;
     }
 
     /** Annule une commande non livrée, remet le stock et inscrit historique, journal et notification. */
